@@ -67,11 +67,15 @@ export function App({ opening }: { opening: boolean }) {
   // 标签页标题
   useEffect(() => {
     if (!open || !s.doc) return void (document.title = s.name || folder.name || 'Quokkadown')
-    const id = setTimeout(() => {
-      const parsed = apiOf()?.parsed()
+    let id: ReturnType<typeof setTimeout>
+    const show = () => {
+      const parsed = apiOf()?.parsed(true)
       const title = parsed ? titleOf(parsed, s.doc!.name) : s.doc!.name
       document.title = `${dirty ? '● ' : ''}${title === s.doc!.name ? title : `${title} — ${s.doc!.name}`}`
-    }, 120)
+      // 长文档还没解析完，标题可能在后面。
+      if (parsed?.partial && title === s.doc!.name) id = setTimeout(show, 500)
+    }
+    id = setTimeout(show, 120)
     return () => clearTimeout(id)
   }, [open, s.doc, s.name, s.text, dirty, folder.name])
 

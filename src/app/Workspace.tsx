@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { countChars } from '../core/count'
 import type { OutlineItem } from '../core/outline'
 import { DocumentParser, parseDocument, type ParsedDoc } from '../core/parse'
 import { interleave } from '../core/bilingual'
@@ -20,11 +21,18 @@ import { Icon, useDark } from './ui'
 export interface WorkspaceApi {
   editor(): Editor | null
   preview(): Preview | null
-  parsed(): ParsedDoc
+  /** 全文的解析结果。长文档刚打开时还没解析完，会当场补完；接受不完整的结果就传 true。 */
+  parsed(partial?: boolean): ParsedDoc
   jumpToSource(offset: number): void
   /** 切换模式，并停在同一处 */
   setMode(mode: Mode): void
 }
+
+/** 超过这么多字符，第一次打开时先显示开头，其余分批解析，不让页面卡住 */
+const LONG = 200_000
+const HEAD = 60_000
+/** 每批的毫秒数，两批之间能响应输入 */
+const SLICE = 24
 
 export const sideWidth = (x: number) => Math.min(480, Math.max(160, x))
 
@@ -69,6 +77,16 @@ export async function loadImageBytes(src: string, session: Session): Promise<Uin
   } catch {
     return null
   }
+}
+
+/** 尽快再执行，但让输入和绘制先行。setTimeout 在后台标签页里会被降到每秒一次，所以不用它。 */
+function soon(run: () => void): void {
+  const { port1, port2 } = new MessageChannel()
+  port1.onmessage = () => {
+    port1.close()
+    run()
+  }
+  port2.postMessage(0)
 }
 
 /** 一个标签的编辑器和预览。切到别的标签时只是藏起来，撤销历史、光标和位置都留着。 */
@@ -174,7 +192,10 @@ export function Workspace({ tab, active: visible }: { tab: Tab; active: boolean 
     api.current = {
       editor: () => editor.current,
       preview: () => preview.current,
-      parsed: () => parsed.current ?? parseDocument(''),
+      parsed: (partial) => {
+        const doc = parsed.current ?? parseDocument('')
+        return doc.partial && !partial ? parsers.source.parse(doc.text) : doc
+      },
       jumpToSource: host.jumpToSource,
       setMode: (mode) => {
         remember()
@@ -201,7 +222,7 @@ export function Workspace({ tab, active: visible }: { tab: Tab; active: boolean 
       session.onReplace = undefined
       api.current = null
     }
-  }, [api, host, remember, session, translation])
+  }, [api, host, parsers, remember, session, translation])
 
   // 打开新文件或切换原文/译文时，编辑器换内容。
   const shown = useRef('')
@@ -240,22 +261,46 @@ export function Workspace({ tab, active: visible }: { tab: Tab; active: boolean 
 
   // 渲染：短文档几乎即时，长文档按上次耗时自动放缓。
   const cost = useRef(0)
+  /** 哪一次打开的内容已经全部解析过 */
+  const whole = useRef(-1)
   useEffect(() => {
     // 看不见的标签不排版，切过来时再补。
     if (!visible) return
+    let stopped = false
+    let id: ReturnType<typeof setTimeout> | undefined
     const run = () => {
+      if (tr.view === 'source' && s.text.length > LONG && whole.current !== s.revision) return begin()
+      full()
+    }
+    const begin = () => {
+      parsed.current = parsers.source.parse(s.text, true, HEAD)
+      if (mode !== 'edit') preview.current?.update(parsed.current)
+      const rest = parsers.source.warm(s.text)
+      const step = () => {
+        if (stopped) return
+        const until = performance.now() + SLICE
+        while (performance.now() < until) if (rest.next().done) return full()
+        soon(step)
+      }
+      soon(step)
+    }
+    const full = () => {
       const t = performance.now()
       const { source, target } = parsers
       const doc = tr.view === 'both' && tr.text !== null ? interleave(source.parse(s.text), target.parse(tr.text)) : (tr.view === 'target' ? target : source).parse(activeText)
       parsed.current = doc
       if (mode !== 'edit') preview.current?.update(doc)
+      if (tr.view !== 'target') whole.current = s.revision
       cost.current = performance.now() - t
     }
     const wait = cost.current < 12 ? 0 : Math.min(600, cost.current * 4)
-    if (!wait) return run()
-    const id = setTimeout(run, wait)
-    return () => clearTimeout(id)
-  }, [activeText, tr.view, s.text, tr.text, mode, parsers, visible])
+    if (wait) id = setTimeout(run, wait)
+    else run()
+    return () => {
+      stopped = true
+      clearTimeout(id)
+    }
+  }, [activeText, tr.view, s.text, s.revision, tr.text, mode, parsers, visible])
 
   useEffect(() => preview.current?.setDark(dark), [dark])
   useEffect(() => preview.current?.setBreaks(prefs.breaks), [prefs.breaks])
@@ -297,10 +342,15 @@ export function Workspace({ tab, active: visible }: { tab: Tab; active: boolean 
   }
 
   const drive = (side: 'editor' | 'preview') => () => void (driver.current = side)
-  const counts = useMemo(() => {
-    const t = activeText
-    return { chars: (t.match(/\p{Script=Han}/gu)?.length ?? 0) + (t.match(/[A-Za-z0-9]+/g)?.length ?? 0) }
+  // 长文档停下输入后再数。
+  const [settled, setSettled] = useState('')
+  useEffect(() => {
+    if (activeText.length <= LONG) return
+    const id = setTimeout(() => setSettled(activeText), 300)
+    return () => clearTimeout(id)
   }, [activeText])
+  const counted = activeText.length > LONG ? settled : activeText
+  const chars = useMemo(() => countChars(counted), [counted])
 
   return (
     <div className={`workspace mode-${mode}`} hidden={!visible} style={{ '--outline-w': `${prefs.outlineWidth}px`, '--split': `${prefs.split * 100}%` } as React.CSSProperties}>
@@ -320,7 +370,7 @@ export function Workspace({ tab, active: visible }: { tab: Tab; active: boolean 
         <div
           className={`pane pane-preview font-${prefs.font}`}
           ref={scroller}
-          tabIndex={0}
+          tabIndex={mode === 'edit' ? -1 : 0}
           onWheel={drive('preview')}
           onPointerDown={drive('preview')}
           onKeyDown={drive('preview')}
@@ -335,7 +385,7 @@ export function Workspace({ tab, active: visible }: { tab: Tab; active: boolean 
             <Icon name="more" size={12} /> {mathErrors} 个公式有误
           </button>
         )}
-        <span>{counts.chars.toLocaleString()} 字</span>
+        <span>{chars.toLocaleString()} 字</span>
         {mode !== 'read' && (
           <span>
             第 {cursor.line} 行，第 {cursor.column} 列{cursor.selected ? `，选中 ${cursor.selected}` : ''}

@@ -40,6 +40,32 @@ describe('分段解析', () => {
     expect(b.blocks[2].node).toBe(a.blocks[2].node)
     expect(b.blocks[1].node).not.toBe(a.blocks[1].node)
   })
+  it('内容相同的几段共用节点，再次解析时都不算新的', () => {
+    const p = new DocumentParser()
+    const text = '甲\n\n---\n\n乙\n\n---\n\n甲\n'
+    const a = p.parse(text)
+    const b = p.parse(text)
+    expect(b.blocks.every((x, i) => x.node === a.blocks[i].node)).toBe(true)
+  })
+  it.each([
+    '[文][A  b] 与 ![图][c\\]d]，[e]，[f][]\n\n段\n\n[a b]: https://a.com\n[c\\]d]: https://c.com\n[e]: https://e.com\n[F]: https://f.com\n',
+    '[外 [内] 文][x][^脚 注]\n\n段 \\[y]\n\n[x]: https://x.com\n[y]: https://y.com\n[内]: https://n.com\n\n[^脚 注]: 注\n',
+    '[跨\n行]\n\n段\n\n[跨 行]: https://e.com\n',
+  ])('定义在别处的各种引用写法：与整篇解析一致 %#', (text) => expect(shape(text, true)).toEqual(shape(text, false)))
+  it('分批解析：先给开头，走完后与一次解析的结果相同，开头的节点不变', () => {
+    const text = Array.from({ length: 300 }, (_, i) => `## 第 ${i} 节\n\n见[文][r${i}]和[^n]。`).join('\n\n') + '\n\n' + Array.from({ length: 300 }, (_, i) => `[r${i}]: https://e.com/${i}`).join('\n') + '\n\n[^n]: 注\n'
+    const p = new DocumentParser()
+    const head = p.parse(text, true, 500)
+    expect(head.partial).toBe(true)
+    expect(head.blocks.length).toBeLessThan(100)
+    let steps = 0
+    for (const _ of p.warm(text)) steps++
+    expect(steps).toBeGreaterThan(300)
+    const all = p.parse(text)
+    expect(all.partial).toBeUndefined()
+    expect(all).toEqual(new DocumentParser().parse(text))
+    expect(head.blocks.every((b, i) => b.node === all.blocks[i].node)).toBe(true)
+  })
   it('未闭合的 $$ 不影响后文', () => {
     const d = parseDocument('$$ 没有结束\n\n# 标题\n\n文')
     expect(d.blocks.map((b) => b.node.type)).toEqual(['paragraph', 'heading', 'paragraph'])

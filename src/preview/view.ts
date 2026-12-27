@@ -30,6 +30,8 @@ interface Mounted {
   line: number
   endLine: number
   mathErrors: number
+  /** 其中的标题对应的目录项 */
+  heads: OutlineItem[]
 }
 
 const EAGER = 40
@@ -40,6 +42,7 @@ export class Preview {
   onOutline?: (items: OutlineItem[]) => void
   onErrors?: (count: number) => void
   private mounted: Mounted[] = []
+  private byEl = new WeakMap<Element, Mounted>()
   private notes: HTMLElement
   private ctx: RenderContext = { definitions: new Map(), footnotes: new Map(), macros: new Map() }
   private sig = ''
@@ -50,6 +53,8 @@ export class Preview {
   private idle = 0
   private io: IntersectionObserver | null = null
   private doc: ParsedDoc | null = null
+  /** 全文还没有解析完时，要去的位置在后面；补齐后再去。用户自己动了就作废。 */
+  private later: (() => void) | null = null
 
   constructor(readonly scroller: HTMLElement, private host: PreviewHost) {
     this.root = document.createElement('article')
@@ -57,13 +62,14 @@ export class Preview {
     this.notes = document.createElement('section')
     this.notes.className = 'footnotes'
     scroller.append(this.root)
+    for (const type of ['wheel', 'pointerdown', 'keydown', 'touchstart']) scroller.addEventListener(type, this.forget, { passive: true })
     this.root.addEventListener('click', this.click)
     this.root.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.target as Element).classList?.contains('math-error')) this.click(e)
     })
     if (typeof IntersectionObserver === 'function') {
       this.io = new IntersectionObserver((entries) => {
-        for (const e of entries) if (e.isIntersecting) this.fill(this.mounted.find((m) => m.el === e.target))
+        for (const e of entries) if (e.isIntersecting) this.fill(this.byEl.get(e.target))
       }, { root: scroller, rootMargin: '1200px 0px' })
     }
   }
@@ -71,8 +77,11 @@ export class Preview {
   destroy(): void {
     this.cancelIdle()
     this.io?.disconnect()
+    for (const type of ['wheel', 'pointerdown', 'keydown', 'touchstart']) this.scroller.removeEventListener(type, this.forget)
     this.root.remove()
   }
+
+  private forget = () => void (this.later = null)
 
   setBreaks(on: boolean): void {
     if (this.breaks === on) return
@@ -99,13 +108,16 @@ export class Preview {
   }
 
   update(doc: ParsedDoc): void {
+    // 补齐全文时，开头这些已经显示出来的块不能退回占位。
+    const eager = this.doc?.partial ? Math.max(EAGER, this.mounted.length) : EAGER
     this.doc = doc
     const footnotes = numberFootnotes(doc.blocks, doc.footnotes)
     const macros = collectMacros(doc)
     this.ctx = { definitions: doc.definitions, footnotes, macros, breaks: this.breaks }
     // 影响全文的上下文变了，相关的块才需要重画；用签名区分。
     const defs = JSON.stringify([[...doc.definitions].map(([k, d]) => [k, d.url, d.title]), [...footnotes], [...macros], this.breaks])
-    this.sig = defs
+    // 内容相同就沿用原来的字符串：逐块比较时只比引用，不必每次比完整个签名。
+    if (this.sig !== defs) this.sig = defs
     const units = toUnits(doc.blocks.filter((b) => b.node.type !== 'definition' && b.node.type !== 'footnoteDefinition'))
     const same = (m: Mounted, u: Unit) => m.sig === this.sig && m.key.length === u.blocks.length && u.blocks.every((b, i) => b.node === m.key[i])
 
@@ -132,9 +144,10 @@ export class Preview {
       }
       const el = document.createElement('div')
       el.className = 'block'
-      const m: Mounted = { key: unit.blocks.map((b) => b.node), sig: this.sig, unit, el, ready: false, line: 0, endLine: 0, mathErrors: 0 }
+      const m: Mounted = { key: unit.blocks.map((b) => b.node), sig: this.sig, unit, el, ready: false, line: 0, endLine: 0, mathErrors: 0, heads: [] }
+      this.byEl.set(el, m)
       fresh.push(m)
-      if (head + i < EAGER || units.length - head - tail < EAGER) this.fill(m)
+      if (head + i < eager || units.length - head - tail < EAGER) this.fill(m)
       else {
         el.style.minHeight = `${Math.max(1, blockEndLine(unit.blocks[unit.blocks.length - 1]) - blockLine(unit.blocks[0]) + 1) * 1.6}em`
         this.io?.observe(el)
@@ -161,6 +174,11 @@ export class Preview {
     this.onOutline?.(this.outline)
     this.reportErrors()
     this.schedule()
+    const { later } = this
+    if (later && !doc.partial) {
+      this.later = null
+      later()
+    }
   }
 
   private reportErrors() {
@@ -180,7 +198,7 @@ export class Preview {
     this.loadImages(m.el)
     this.loadDiagrams(m.el)
     this.fillToc(m.el)
-    if (m.el.querySelector('[data-heading]')) this.assignHeadings()
+    this.nameHeadings(m)
   }
 
   private renderUnit(unit: Unit): { fragment: DocumentFragment; errors: number } {
@@ -223,9 +241,11 @@ export class Preview {
       this.notes.remove()
       return
     }
+    // 倒着放：两段完全相同时共用节点，以前面的为准。
+    const holders = new Map(doc.blocks.map((b) => [b.node, b] as const).reverse())
     const items = [...numbers].map(([id, no]) => {
       const def = doc.footnotes.get(id) as FootnoteDefinition
-      const holder = doc.blocks.find((b) => b.node === def)!
+      const holder = holders.get(def)!
       const { fragment } = this.renderUnit({ blocks: def.children.map((node) => ({ node, baseOffset: holder.baseOffset, baseLine: holder.baseLine })) })
       const li = document.createElement('li')
       li.id = `fn-${no}`
@@ -250,16 +270,21 @@ export class Preview {
   private assignHeadings(): void {
     // 只有顶层标题参与目录；其顺序与 outline 一致。
     let i = 0
-    for (const m of this.mounted)
-      for (const b of m.unit.blocks) {
-        if (b.node.type !== 'heading') continue
-        const item = this.outline[i++]
-        if (!item || !m.ready) continue
-        const heads = m.el.querySelectorAll<HTMLElement>('[data-heading]')
-        const h = m.unit.blocks.length === 1 ? heads[0] : [...heads].find((x) => x.textContent?.trim() === headingText(b.node as Heading))
-        if (h) h.id = 'u-' + item.id
-      }
+    for (const m of this.mounted) {
+      m.heads = m.unit.blocks.filter((b) => b.node.type === 'heading').map(() => this.outline[i++])
+      this.nameHeadings(m)
+    }
     for (const el of this.root.querySelectorAll<HTMLElement>('[data-toc]')) this.fillToc(el.parentElement!)
+  }
+
+  /** 给一个单元里的标题加上锚点。还没填好的，填的时候再加。 */
+  private nameHeadings(m: Mounted): void {
+    if (!m.ready || !m.heads.length) return
+    const found = m.el.querySelectorAll<HTMLElement>('[data-heading]')
+    m.unit.blocks.filter((b) => b.node.type === 'heading').forEach((b, k) => {
+      const h = m.unit.blocks.length === 1 ? found[0] : [...found].find((x) => x.textContent?.trim() === headingText(b.node as Heading))
+      if (h && m.heads[k]) h.id = 'u-' + m.heads[k].id
+    })
   }
 
   private fillToc(scope: HTMLElement): void {
@@ -358,9 +383,12 @@ export class Preview {
   private schedule(): void {
     this.cancelIdle()
     let next = 0
+    let ended = performance.now()
     const step = (deadline?: IdleDeadline) => {
       this.idle = 0
-      const until = performance.now() + Math.min(12, deadline?.timeRemaining() ?? 8)
+      const now = performance.now()
+      // 文档很长时，每批之后浏览器排版的时间比这一批本身还长；批量随之加大，总时间才不会成倍增加。
+      const until = now + Math.max(Math.min(12, deadline?.timeRemaining() ?? 8), Math.min(40, (now - ended) / 3))
       let worked = false
       // 补齐视口上方的块会改变高度；浏览器的滚动锚定会保持当前位置。
       while (next < this.mounted.length) {
@@ -371,6 +399,7 @@ export class Preview {
         if (performance.now() > until) break
       }
       if (worked) this.reportErrors()
+      ended = performance.now()
       if (next < this.mounted.length) this.idle = request(step)
     }
     const request = (f: (d?: IdleDeadline) => void): number => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 200 }) : (setTimeout(f, 16) as unknown as number))
@@ -386,7 +415,7 @@ export class Preview {
   private click = (e: Event) => {
     const target = e.target as Element
     const block = target.closest<HTMLElement>('.block')
-    const m = block && this.mounted.find((x) => x.el === block)
+    const m = block && this.byEl.get(block)
     const base = m ? m.unit.blocks[0].baseOffset : 0
 
     const copy = target.closest<HTMLElement>('[data-copy]')
@@ -444,6 +473,7 @@ export class Preview {
   }
 
   gotoAnchor(id: string): boolean {
+    this.later = null
     let name = id
     try {
       name = decodeURIComponent(id)
@@ -452,6 +482,7 @@ export class Preview {
     if (item) this.scrollToLine(item.line)
     const el = this.root.querySelector(`[id="${CSS.escape('u-' + (item?.id ?? name))}"], [name="${CSS.escape('u-' + name)}"]`)
     if (el) el.scrollIntoView({ block: 'start' })
+    if (!item && !el && this.doc?.partial) this.later = () => this.gotoAnchor(id)
     return !!(item || el)
   }
 
@@ -482,7 +513,9 @@ export class Preview {
 
   scrollToLine(line: number): void {
     const list = this.mounted
+    this.later = null
     if (!list.length) return
+    if (this.doc?.partial && line > list[list.length - 1].endLine) this.later = () => this.scrollToLine(line)
     let i = list.findIndex((m) => m.line > line) - 1
     if (i === -2) i = list.length - 1
     if (i < 0) {

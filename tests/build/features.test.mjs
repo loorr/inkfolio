@@ -468,3 +468,21 @@ test('标签：停在主页时，从后台交来的文件也会显示出来', as
   ch.close()
   await p.close()
 })
+
+test('长文档：先显示开头，分批补全，期间的锚点和输入都不丢', async () => {
+  const text = Array.from({ length: 1500 }, (_, i) => `## 第 ${i} 节\n\n第 ${i} 段正文，${'文字'.repeat(70)}，见[引用][r]。`).join('\n\n') + '\n\n[r]: https://e.com/r\n'
+  assert.ok(text.length > 200_000)
+  const f = write('长文.md', text)
+  const p = await openPage(page(f) + '#' + encodeURIComponent('第-1490-节'))
+  await until(() => p.text('.doc h2') === '第 0 节', '开头')
+  assert.ok(p.$$('.doc .block').length < 1000, '先只有开头')
+  // 还没补全时就输入。
+  await p.paste('# 新标题\n\n')
+  await until(() => p.$$('.doc .block').length === 3001, '补全', 20_000)
+  assert.equal(p.text('.doc h1'), '新标题')
+  assert.equal(p.$('#u-第-1490-节')?.textContent, '第 1490 节', '锚点所在的块已经填好')
+  assert.equal(p.$('.doc p a')?.getAttribute('href'), 'https://e.com/r', '定义在文末的引用也对')
+  assert.match(p.$('.doc-name').textContent, /未保存/)
+  assert.equal(p.$$('.outline li').length, 1501)
+  await p.close()
+})

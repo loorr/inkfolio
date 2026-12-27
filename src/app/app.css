@@ -93,7 +93,8 @@ button.link:hover, a.link:hover { text-decoration: underline; }
 .mode-split .pane-editor { display: block; }
 .mode-split .split-grip { display: block; }
 .mode-edit .pane-editor { display: block; width: 100%; background: var(--paper); }
-.mode-edit .pane-preview { display: none; }
+/* 藏起来但保留排版结果，理由同 .workspace[hidden]。 */
+.mode-edit .pane-preview { position: absolute; inset: 0; z-index: -1; content-visibility: hidden; }
 .grip { flex: none; width: 9px; margin: 0 -4px; z-index: 5; cursor: col-resize; position: relative; touch-action: none; }
 .grip::after { content: ""; position: absolute; inset: 0 4px; background: var(--line); }
 .grip:hover::after, .grip:focus-visible::after { background: var(--accent); inset: 0 3px; }
@@ -102,7 +103,9 @@ button.link:hover, a.link:hover { text-decoration: underline; }
 .status button { pointer-events: auto; border: 0; background: none; padding: 0; color: var(--danger); font-size: 12px; }
 
 .main { flex: 1; min-height: 0; display: flex; position: relative; }
-.workspace[hidden] { display: none; }
+/* 不用 display: none：那样会丢掉整篇的布局，切回长文档要重新排版几秒。
+   也不加 visibility、pointer-events 这类会继承的属性，每次切换都会让全文重算样式。 */
+.workspace[hidden] { position: absolute; inset: 0; z-index: -1; content-visibility: hidden; }
 .main > .home { flex: 1; }
 .main-empty { margin: auto; color: var(--ink-3); }
 

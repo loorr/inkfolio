@@ -27,6 +27,8 @@ export interface ParsedDoc {
   blocks: Block[]
   definitions: Map<string, Definition>
   footnotes: Map<string, FootnoteDefinition>
+  /** 只有开头一部分，后面的还没有解析 */
+  partial?: boolean
 }
 
 export const blockStart = (b: Block) => b.baseOffset + (b.node.position?.start.offset ?? 0)
@@ -199,7 +201,7 @@ export function scan(text: string, from: number, split = true): Scan {
       }
       const def = /^ {0,3}\[(\^?)((?:[^[\]\\]|\\.)+)\]:/.exec(line)
       if (def) {
-        const id = def[2].trim().replace(/\s+/g, ' ').toLowerCase()
+        const id = normalize(def[2])
         const map = def[1] ? footnoteIds : definitionIds
         if (!map.has(id)) map.set(id, def[1] ? `[^${def[2]}]: .` : `[${def[2]}]: <x>`)
       }
@@ -247,10 +249,30 @@ function looseLinks(node: Nodes): void {
   }
 }
 
+// 引用标签里不能有未转义的方括号，所以最内层的一对方括号就是全部可能的标签。
+const LABEL = /\[\^?((?:[^[\]\\]|\\.)+)\]/g
+const normalize = (label: string) => label.trim().replace(/\s+/g, ' ').toLowerCase()
+
+/** 这一段可能引用到的定义，按出现顺序。逐个定义去找会随“段数 × 定义数”变慢。 */
+function stubsFor(source: string, { definitionIds, footnoteIds }: Scan): string {
+  if (!definitionIds.size && !footnoteIds.size) return ''
+  const out = new Set<string>()
+  for (const m of source.matchAll(LABEL)) {
+    const id = normalize(m[1])
+    const stub = (m[0][1] === '^' ? footnoteIds : definitionIds).get(id)
+    if (stub) out.add(stub)
+  }
+  return [...out].join('\n\n')
+}
+
+// 长文档要解析几万段，语法扩展只建一次。
+const SYNTAX = [gfm({ singleTilde: false }), cjkFriendlyExtension(), gfmStrikethroughCjkFriendly({ singleTilde: false })]
+const MDAST = [gfmFromMarkdown(), mathFromMarkdown()]
+
 function parseChunk(source: string, stubs: string, math: Map<number, number>): Root {
   const root = fromMarkdown(stubs ? source + '\n\n' + stubs : source, {
-    extensions: [gfm({ singleTilde: false }), cjkFriendlyExtension(), gfmStrikethroughCjkFriendly({ singleTilde: false }), mathSyntax(math)],
-    mdastExtensions: [gfmFromMarkdown(), mathFromMarkdown()],
+    extensions: [...SYNTAX, mathSyntax(math)],
+    mdastExtensions: MDAST,
   })
   if (source.includes('](')) looseLinks(root)
   return root
@@ -259,24 +281,34 @@ function parseChunk(source: string, stubs: string, math: Map<number, number>): R
 export class DocumentParser {
   private cache = new Map<string, RootContent[]>()
 
-  /** split=false 时整篇一次解析，只用于测试分段结果是否一致。 */
-  parse(text: string, split = true): ParsedDoc {
+  private nodesOf(text: string, chunk: Chunk, found: Scan, next = this.cache): { key: string; nodes: RootContent[] } {
+    const source = text.slice(chunk.start, chunk.end)
+    // 只补上这一段真正提到、但定义在别处的引用。
+    const stubs = chunk.open ? '' : stubsFor(source, found)
+    const key = `${stubs}\u0000${source}`
+    return { key, nodes: next.get(key) ?? this.cache.get(key) ?? parseChunk(source, stubs, chunk.math).children.filter((n) => (n.position?.start.offset ?? 0) < source.length) }
+  }
+
+  /**
+   * split=false 时整篇一次解析，只用于测试分段结果是否一致。
+   * head：只要正文开头大约这么多字符，剩下的不解析（结果标上 partial）。
+   */
+  parse(text: string, split = true, head = Infinity): ParsedDoc {
     const { data, end } = parseFrontmatter(text)
     const headLines = text.slice(0, end).split('\n').length - 1
-    const { chunks, definitionIds, footnoteIds } = scan(text, end, split)
+    const found = scan(text, end, split)
     const next = new Map<string, RootContent[]>()
     const blocks: Block[] = []
     const definitions = new Map<string, Definition>()
     const footnotes = new Map<string, FootnoteDefinition>()
-    const allStubs = [...definitionIds, ...footnoteIds]
-    for (const chunk of chunks) {
-      const source = text.slice(chunk.start, chunk.end)
-      // 只补上这一段真正提到、但定义在别处的引用。
-      const lower = source.toLowerCase()
-      const stubs = chunk.open ? '' : allStubs.filter(([id]) => lower.includes(id)).map(([, s]) => s).join('\n\n')
-      const key = `${stubs}\u0000${source}`
-      const nodes = this.cache.get(key) ?? parseChunk(source, stubs, chunk.math).children.filter((n) => (n.position?.start.offset ?? 0) < source.length)
-      // 完全相同的两段共用节点没有问题：位置都是相对的。
+    let partial = false
+    for (const chunk of found.chunks) {
+      if (chunk.start - end > head) {
+        partial = true
+        break
+      }
+      // 完全相同的两段共用节点没有问题：位置都是相对的。各用各的反而会让下次解析时前面几段被当成新的。
+      const { key, nodes } = this.nodesOf(text, chunk, found, next)
       next.set(key, nodes)
       for (const node of nodes) {
         if (node.type === 'definition') {
@@ -287,8 +319,19 @@ export class DocumentParser {
         blocks.push({ node, baseOffset: chunk.start, baseLine: chunk.line + headLines })
       }
     }
-    this.cache = next
-    return { text, frontmatter: data, bodyStart: end, blocks, definitions, footnotes }
+    if (partial) for (const [key, nodes] of next) this.cache.set(key, nodes)
+    else this.cache = next
+    return { text, frontmatter: data, bodyStart: end, blocks, definitions, footnotes, ...(partial && { partial }) }
+  }
+
+  /** 逐段解析并存进缓存，每解析一段停一下。走完以后再 parse() 几乎不花时间。 */
+  *warm(text: string): Generator<void> {
+    const found = scan(text, parseFrontmatter(text).end)
+    for (const chunk of found.chunks) {
+      const { key, nodes } = this.nodesOf(text, chunk, found)
+      this.cache.set(key, nodes)
+      yield
+    }
   }
 }
 
