@@ -26,7 +26,7 @@ INTRO = f"""# 墨笺 {version}
 | `inkfolio-extension` | 扩展本体，直接加载到 Chrome |
 | `文档` | 安装和使用、开发文档、验收清单、第三方许可 |
 | `样例` | 7 份 Markdown 样例，以及用墨笺导出的 PDF |
-| `inkfolio-source` | 完整源代码工程，构建方法见里面的 README |
+| `inkfolio-source` | 完整源代码工程，构建方法见里面的 README.zh-CN.md |
 
 ## 第一次安装
 
