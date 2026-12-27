@@ -1,0 +1,28 @@
+name: 问题反馈 / Bug report
+description: 某个功能不正常 / Something does not work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: 请不要贴出 API 密钥或私密文档。Please do not include API keys or private documents.
+  - type: textarea
+    id: what
+    attributes:
+      label: 发生了什么 / What happened
+      description: 操作步骤、预期结果和实际结果 / Steps, expected and actual result
+    validations: { required: true }
+  - type: textarea
+    id: sample
+    attributes:
+      label: 能重现问题的最小 Markdown / Minimal Markdown to reproduce
+      render: markdown
+  - type: input
+    id: version
+    attributes:
+      label: 墨笺、Chrome 和系统版本 / Inkfolio, Chrome and OS versions
+    validations: { required: true }
+  - type: textarea
+    id: selftest
+    attributes:
+      label: 自检报告 / Self-test report
+      description: 主页底部“自检”→“复制报告” / Home page → 自检 → 复制报告

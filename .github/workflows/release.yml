@@ -1,0 +1,35 @@
+# 推送 v1.2.3 这样的标签时，构建扩展并发布到 Releases。
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: 核对标签与版本号
+        run: |
+          for f in package.json public/manifest.json; do
+            test "v$(jq -r .version "$f")" = "$GITHUB_REF_NAME" || { echo "$f 的版本号与标签 $GITHUB_REF_NAME 不一致"; exit 1; }
+          done
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:build
+      - name: 打包
+        run: |
+          mv dist inkfolio-extension
+          cp LICENSE inkfolio-extension/
+          zip -qr "inkfolio-extension-$GITHUB_REF_NAME.zip" inkfolio-extension
+      - name: 发布
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" "inkfolio-extension-$GITHUB_REF_NAME.zip" --verify-tag --generate-notes
