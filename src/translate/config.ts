@@ -1,0 +1,168 @@
+/** 翻译服务的设置。密钥只存在本机的扩展存储里，不进入源码、日志和导出文件。 */
+import type { Lang } from '../core/language'
+
+export type ServiceId = 'google' | 'youdao' | 'llm'
+export type DocStyle = 'auto' | 'technical' | 'academic' | 'business' | 'literary' | 'general'
+
+export interface LlmConfig {
+  baseUrl: string
+  key: string
+  model: string
+  /** 空字符串表示不传，使用服务的默认值 */
+  temperature: string
+  /** 要求返回 JSON；服务不支持时自动改为普通文本 */
+  json: boolean
+  /** 附加到请求里的 JSON 字段 */
+  extra: string
+  concurrency: number
+}
+
+export interface TranslateConfig {
+  service: ServiceId
+  /** auto：中文译成英文，其他译成中文 */
+  target: 'auto' | Lang
+  style: DocStyle
+  /** 每行一条：原文 = 译文 */
+  glossary: string
+  /** 大模型翻译前先通读全文，统一术语和语气 */
+  survey: boolean
+  google: { key: string }
+  youdao: { appKey: string; secret: string; vocabId: string }
+  llm: LlmConfig
+  /** 关闭浏览器后忘掉密钥 */
+  sessionOnly: boolean
+}
+
+export const DEFAULT_CONFIG: TranslateConfig = {
+  service: 'google', target: 'auto', style: 'auto', glossary: '', survey: true,
+  google: { key: '' }, youdao: { appKey: '', secret: '', vocabId: '' },
+  llm: { baseUrl: '', key: '', model: '', temperature: '', json: true, extra: '', concurrency: 3 },
+  sessionOnly: false,
+}
+
+/** 常用服务的地址和推荐参数。模型名称会更新，以服务商控制台为准。 */
+export const LLM_PRESETS: { id: string; name: string; baseUrl: string; model: string; extra: string; temperature: string; keyUrl: string }[] = [
+  { id: 'deepseek', name: 'DeepSeek', baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash', extra: '{"thinking":{"type":"disabled"}}', temperature: '1', keyUrl: 'https://platform.deepseek.com' },
+  { id: 'minimax', name: 'MiniMax（国内）', baseUrl: 'https://api.minimax.cn/v1', model: 'MiniMax-M3.1-Flash', extra: '{"reasoning_effort":"low"}', temperature: '', keyUrl: 'https://platform.minimax.cn' },
+  { id: 'minimax-intl', name: 'MiniMax（国际）', baseUrl: 'https://api.minimax.io/v1', model: 'MiniMax-M3.1-Flash', extra: '{"reasoning_effort":"low"}', temperature: '', keyUrl: 'https://platform.minimax.io' },
+  { id: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: '', extra: '', temperature: '', keyUrl: 'https://platform.openai.com' },
+  { id: 'local', name: '本机模型（Ollama 等）', baseUrl: 'http://localhost:11434/v1', model: '', extra: '', temperature: '', keyUrl: '' },
+]
+
+export const SERVICE_NAMES: Record<ServiceId, string> = { google: '谷歌云翻译', youdao: '有道智云', llm: '大模型接口' }
+
+/** 价格和额度取自各家官网，2026 年 12 月 27 日查看。 */
+export const SERVICE_NOTES: Record<ServiceId, { key: string; price: string; limit: string; link: string }> = {
+  google: {
+    key: '需要谷歌云项目和 API 密钥，并启用 Cloud Translation API。建议把密钥限制为只能调用这个 API。',
+    price: '每月前 50 万字符免费，之后每 100 万字符 20 美元，记号和空格也计费。',
+    limit: '中国大陆的网络通常无法直接访问。',
+    link: 'https://cloud.google.com/translate/pricing',
+  },
+  youdao: {
+    key: '需要有道智云的应用 ID 和应用密钥，应用里要绑定“文本翻译”服务。',
+    price: '中英互译每 100 万字符 48 元，新用户有 50 元体验金。',
+    limit: '单次最多 5000 字符，墨页会自动分批。',
+    link: 'https://ai.youdao.com/DOCSIRMA/html/trans/price/wbfy/index.html',
+  },
+  llm: {
+    key: '兼容 OpenAI 对话接口的服务都可以用，例如 DeepSeek、MiniMax，或者本机运行的模型。',
+    price: '按服务商的 token 价格计费，费用以对方账单为准。',
+    limit: '质量和速度取决于模型。',
+    link: '',
+  },
+}
+
+const KEY = 'translate'
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+
+export function mergeConfig(stored: unknown): TranslateConfig {
+  const fill = <T,>(base: T, v: unknown): T => {
+    if (!isObject(base)) return typeof v === typeof base ? (v as T) : base
+    return Object.fromEntries(Object.entries(base).map(([k, d]) => [k, fill(d, isObject(v) ? v[k] : undefined)])) as T
+  }
+  const c = fill(DEFAULT_CONFIG, stored)
+  if (!(c.service in SERVICE_NAMES)) c.service = 'google'
+  if (!['auto', 'zh', 'en'].includes(c.target)) c.target = 'auto'
+  c.llm.concurrency = Math.min(8, Math.max(1, Math.round(c.llm.concurrency) || 3))
+  return c
+}
+
+const withoutSecrets = (c: TranslateConfig): TranslateConfig => ({ ...c, google: { key: '' }, youdao: { ...c.youdao, appKey: '', secret: '' }, llm: { ...c.llm, key: '' } })
+
+export async function loadConfig(): Promise<TranslateConfig> {
+  const local = mergeConfig((await chrome.storage.local.get(KEY))[KEY])
+  if (!local.sessionOnly) return local
+  const session = (await chrome.storage.session.get(KEY))[KEY]
+  return session ? { ...mergeConfig(session), sessionOnly: true } : local
+}
+
+export async function saveConfig(c: TranslateConfig): Promise<void> {
+  if (c.sessionOnly) {
+    await chrome.storage.session.set({ [KEY]: c })
+    await chrome.storage.local.set({ [KEY]: withoutSecrets(c) })
+  } else {
+    await chrome.storage.local.set({ [KEY]: c })
+    await chrome.storage.session?.remove(KEY)
+  }
+}
+
+/** 还差什么才能用；都齐了返回 null。 */
+export function missing(c: TranslateConfig): string | null {
+  if (c.service === 'google') return c.google.key.trim() ? null : '还没有填写谷歌云的 API 密钥'
+  if (c.service === 'youdao') return c.youdao.appKey.trim() && c.youdao.secret.trim() ? null : '还没有填写有道智云的应用 ID 和应用密钥'
+  if (!c.llm.baseUrl.trim()) return '还没有填写接口地址'
+  try {
+    const u = new URL(c.llm.baseUrl)
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname) || /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(u.hostname)
+    if (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) return '接口地址要用 https，只有本机和内网地址可以用 http'
+  } catch {
+    return '接口地址格式不对，应当类似 https://api.deepseek.com'
+  }
+  if (!c.llm.model.trim()) return '还没有填写模型名称'
+  if (c.llm.extra.trim()) {
+    try {
+      if (!isObject(JSON.parse(c.llm.extra))) throw 0
+    } catch {
+      return '附加参数不是合法的 JSON 对象'
+    }
+  }
+  return null
+}
+
+export const GOOGLE_URL = 'https://translation.googleapis.com/language/translate/v2'
+export const YOUDAO_URL = 'https://openapi.youdao.com'
+
+/** 需要向 Chrome 申请访问权限的网址。只申请所选服务的那一个。 */
+export function originOf(c: TranslateConfig): string {
+  if (c.service === 'google') return new URL(GOOGLE_URL).origin + '/*'
+  if (c.service === 'youdao') return YOUDAO_URL + '/*'
+  // 匹配规则里不能带端口。
+  const u = new URL(c.llm.baseUrl)
+  return `${u.protocol}//${u.hostname}/*`
+}
+
+export interface Term {
+  from: string
+  to: string
+}
+
+/** 术语表：每行“原文 = 译文”，也接受制表符、箭头和冒号。 */
+export function parseGlossary(text: string): Term[] {
+  const out: Term[] = []
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim() || line.trim().startsWith('#')) continue
+    const m = /^(.+?)\s*(?:=>|->|→|=|\t|：|:)\s*(.+)$/.exec(line.trim())
+    if (m) out.push({ from: m[1].trim(), to: m[2].trim() })
+  }
+  return out
+}
+
+/** 只挑出这段文字里真正出现的术语；两个方向都认。 */
+export function termsIn(terms: Term[], text: string, target: Lang): Term[] {
+  const low = text.toLowerCase()
+  const isTarget = (s: string) => (target === 'zh') === /\p{Script=Han}/u.test(s)
+  return terms
+    .map((t) => (isTarget(t.from) && !isTarget(t.to) ? { from: t.to, to: t.from } : t))
+    .filter((t) => low.includes(t.from.toLowerCase()))
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 170" width="640" height="170" font-family="Noto Sans SC, sans-serif" font-size="15">
+  <g fill="#f4f7fb" stroke="#5b7ea6"><rect x="10" y="55" width="140" height="60" rx="6"/><rect x="250" y="55" width="140" height="60" rx="6"/><rect x="490" y="10" width="140" height="60" rx="6"/><rect x="490" y="100" width="140" height="60" rx="6"/></g>
+  <g fill="#22303f" text-anchor="middle"><text x="80" y="90">Markdown</text><text x="320" y="90">语法树</text><text x="560" y="45">阅读页</text><text x="560" y="135">PDF</text></g>
+  <g stroke="#5b7ea6" fill="none" stroke-width="1.5"><path d="M150 85H250M390 85H440V40H490M390 85H440V130H490"/></g>
+</svg>

@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "墨页 — Markdown 阅读、编辑与排版",
+  "short_name": "墨页",
+  "version": "1.0.0",
+  "description": "打开本地 Markdown 就是排好版的文档：LaTeX 公式、实时编辑、出版级 PDF 导出、中英互译。文档默认只在本机处理。",
+  "minimum_chrome_version": "116",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
+  "action": { "default_title": "打开墨页" },
+  "background": { "service_worker": "background.js" },
+  "options_page": "app.html",
+  "permissions": ["storage"],
+  "host_permissions": ["file:///*"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "content_scripts": [
+    {
+      "matches": ["file:///*.md", "file:///*.markdown", "file:///*.mdown", "file:///*.mkd", "file:///*.MD", "file:///*.Markdown"],
+      "js": ["redirect.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [{ "resources": ["app.html"], "matches": ["file:///*"] }],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: file: http: https:; font-src 'self' data: blob:; connect-src 'self' data: blob: file: http: https:; worker-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}

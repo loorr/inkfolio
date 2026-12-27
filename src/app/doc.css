@@ -1,0 +1,110 @@
+/* 阅读排版 */
+@font-face { font-family: "Inkpage Serif"; src: url("/fonts/NotoSerifSC-Regular.ttf"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-3FFFF; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url("/fonts/SourceSerif4-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url("/fonts/SourceSerif4-Italic.ttf"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url("/fonts/SourceSerif4-SemiBold.ttf"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Source Serif 4"; src: url("/fonts/SourceSerif4-SemiBoldItalic.ttf"); font-weight: 600 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-Bold.ttf"); font-weight: 700; font-display: swap; }
+
+.pane-preview {
+  --serif: "Source Serif 4", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Inkpage Serif", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+}
+.doc { max-width: calc(var(--page-w) + 80px); margin: 0 auto; padding: 44px 40px 38vh; font: var(--doc-size) / var(--doc-line) var(--serif); zoom: var(--doc-zoom); overflow-wrap: break-word; text-autospace: normal; line-break: strict; hanging-punctuation: allow-end; }
+.font-sans .doc { font-family: var(--sans); }
+.block { margin: 0 0 1em; }
+.block:last-child { margin-bottom: 0; }
+.block > :first-child { margin-top: 0; }
+.block > :last-child { margin-bottom: 0; }
+.doc p { margin: 0 0 1em; }
+
+.doc :is(h1, h2, h3, h4, h5, h6) { font-family: var(--sans); font-weight: 650; line-height: 1.38; margin: 0; text-wrap: balance; scroll-margin-top: 16px; }
+.font-serif .doc :is(h1, h2, h3, h4, h5, h6):lang(en) { font-family: var(--serif); }
+.doc h1 { font-size: 1.86em; margin-bottom: 0.7em; letter-spacing: -0.005em; }
+.doc h2 { font-size: 1.42em; }
+.doc h3 { font-size: 1.18em; }
+.doc h4 { font-size: 1.04em; }
+.doc :is(h5, h6) { font-size: 1em; color: var(--ink-2); }
+.block:has(> h2) { margin-top: 2.1em; margin-bottom: 0.75em; }
+.block:has(> h3) { margin-top: 1.7em; margin-bottom: 0.6em; }
+.block:has(> :is(h4, h5, h6)) { margin-top: 1.4em; margin-bottom: 0.5em; }
+.block:first-child { margin-top: 0; }
+
+.doc a { color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.doc a:hover { text-decoration-color: currentColor; }
+.link-blocked { color: var(--ink-3); text-decoration: line-through; }
+.doc strong { font-weight: 650; }
+.doc mark { background: var(--mark); color: inherit; padding: 0 0.1em; }
+.doc hr { border: 0; border-top: 1px solid var(--line-strong); width: 34%; margin: 2.2em auto; }
+.doc blockquote { margin: 0 0 1em; padding: 0.1em 0 0.1em 1.15em; border-left: 3px solid var(--line-strong); color: var(--ink-2); }
+.doc blockquote > :last-child, .alert > :last-child { margin-bottom: 0; }
+.doc :is(ul, ol) { margin: 0 0 1em; padding-left: 1.7em; }
+.doc li { margin: 0.25em 0; }
+.doc li > :is(ul, ol) { margin: 0.25em 0; }
+.doc li > p { margin: 0.5em 0; }
+.doc li::marker { color: var(--ink-3); }
+.doc ul.tasks { padding-left: 0.3em; }
+.doc li.task { list-style: none; }
+.doc li.task > input, .doc li.task > p > input { margin: 0 0.6em 0 0; vertical-align: -0.08em; width: 0.95em; height: 0.95em; accent-color: var(--accent); }
+
+.doc :not(pre) > code { font: 0.86em var(--mono); font-variant-ligatures: none; background: color-mix(in srgb, var(--ink) 6%, transparent); padding: 0.16em 0.36em; border-radius: 4px; overflow-wrap: anywhere; }
+.code-block { position: relative; margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.code-bar { position: absolute; right: 8px; top: 6px; display: flex; align-items: center; gap: 8px; font: 12px var(--sans); color: var(--ink-3); }
+.code-copy { border: 0; background: var(--surface); color: var(--ink-3); padding: 2px 7px; font-size: 12px; opacity: 0; }
+.code-block:hover .code-copy, .code-copy:focus-visible { opacity: 1; }
+.code-copy:hover { color: var(--ink); }
+.code-block pre { margin: 0; padding: 0.95em 1.15em; overflow-x: auto; font: 0.82em/1.62 var(--mono); font-variant-ligatures: none; tab-size: 4; }
+.code-block code { font: inherit; }
+.tk-keyword { color: var(--tk-keyword); } .tk-string { color: var(--tk-string); } .tk-number { color: var(--tk-number); }
+.tk-comment { color: var(--tk-comment); } .tk-title { color: var(--tk-title); } .tk-type { color: var(--tk-type); }
+.tk-attr { color: var(--tk-attr); } .tk-meta { color: var(--tk-meta); } .tk-variable { color: var(--tk-variable); }
+.tk-addition { background: var(--tk-add); } .tk-deletion { background: var(--tk-del); }
+
+.table-wrap { overflow-x: auto; margin: 0; }
+.doc table { border-collapse: collapse; margin: 0 auto; font-size: 0.92em; line-height: 1.6; border-top: 1.5px solid var(--ink-2); border-bottom: 1.5px solid var(--ink-2); }
+.doc :is(th, td) { padding: 0.5em 0.85em; border-top: 1px solid var(--line); text-align: left; vertical-align: top; min-width: 3em; }
+.doc th { font-weight: 600; border-top: 0; border-bottom: 1px solid var(--ink-3); white-space: nowrap; font-family: var(--sans); font-size: 0.96em; }
+.doc .ta-center { text-align: center; } .doc .ta-right { text-align: right; font-variant-numeric: tabular-nums; } .doc .ta-left { text-align: left; }
+
+.doc img { max-width: 100%; height: auto; }
+.doc figure { margin: 1.4em 0; text-align: center; }
+.doc figure img { display: inline-block; vertical-align: top; border-radius: 3px; }
+.doc figcaption { margin-top: 0.6em; font: 0.86em/1.5 var(--sans); color: var(--ink-2); }
+.img-blocked { display: inline-block; font: 0.84em var(--sans); color: var(--ink-3); border: 1px dashed var(--line-strong); border-radius: 6px; padding: 0.4em 0.8em; background: none; white-space: normal; }
+button.img-blocked:hover { color: var(--accent); border-color: var(--accent); }
+
+.alert { border-left: 3px solid var(--a); background: color-mix(in srgb, var(--a) 7%, transparent); padding: 0.75em 1.1em; border-radius: 0 6px 6px 0; }
+.alert-title { font: 600 0.9em var(--sans); color: var(--a); margin-bottom: 0.35em !important; }
+.alert-note { --a: #1a66c2; } .alert-tip { --a: #1a7f45; } .alert-important { --a: #7a4bc2; } .alert-warning { --a: #a86200; } .alert-caution { --a: #c0332b; }
+[data-theme="dark"] :is(.alert-note) { --a: #7db0ee; } [data-theme="dark"] .alert-tip { --a: #7fcf9c; } [data-theme="dark"] .alert-important { --a: #bda0ee; } [data-theme="dark"] .alert-warning { --a: #e3b160; } [data-theme="dark"] .alert-caution { --a: #f09a92; }
+.doc details { border: 1px solid var(--line); border-radius: 8px; padding: 0.6em 1em; }
+.doc summary { cursor: pointer; font-weight: 600; }
+.doc kbd { font-family: var(--mono); font-size: 0.8em; }
+
+/* 公式：长公式在自己的区域里横向滚动，不撑破版面 */
+.math-display { display: block; overflow-x: auto; overflow-y: hidden; padding: 0.35em 0.1em; text-align: center; text-indent: 0; }
+.math-display .katex-display { margin: 0; }
+.math-display .katex-display > .katex { white-space: nowrap; }
+.doc .katex { font-size: 1.1em; line-height: 1.25; }
+.math-error { display: inline-block; max-width: 100%; border: 1px dashed var(--danger); border-radius: 6px; padding: 0.25em 0.6em; cursor: pointer; text-align: left; }
+.math-error code { background: none !important; padding: 0 !important; color: var(--ink-2); white-space: pre-wrap; }
+.math-error mark { background: color-mix(in srgb, var(--danger) 24%, transparent); color: var(--danger); }
+.math-error-why { display: block; font: 0.8em/1.5 var(--sans); color: var(--danger); }
+span.math-error .math-error-why { display: inline; margin-left: 0.6em; }
+
+.fn-ref { font-size: 0.72em; line-height: 0; }
+.fn-ref a { text-decoration: none; padding: 0 0.15em; }
+.footnotes { margin-top: 3em; padding-top: 1em; border-top: 1px solid var(--line); font-size: 0.88em; color: var(--ink-2); }
+.footnotes p { margin: 0 0 0.4em; }
+.fn-back { text-decoration: none !important; }
+.flash { background: var(--mark); transition: background 0.8s; border-radius: 3px; }
+.inline-toc { display: flex; flex-direction: column; gap: 0.15em; padding: 0.8em 1.1em; background: var(--surface); border-radius: 8px; font-size: 0.94em; }
+.inline-toc a { text-decoration: none; }
+
+/* 双语对照中的译文 */
+.doc [data-translation] { color: var(--accent); }
+[data-theme="dark"] .doc [data-translation] { color: #a9c6e6; }
+
+@media (max-width: 700px) { .doc { padding-inline: 18px; } }

@@ -1,0 +1,118 @@
+/**
+ * 自检页：在用户自己的 Chrome 里逐项跑一遍真实功能，并给出可以复制的报告。
+ * 每一项都调用正式代码，不做模拟。
+ */
+import 'katex/dist/katex.min.css'
+import '../app/app.css'
+import '../app/doc.css'
+import { parseDocument } from '../core/parse'
+import { WorkerEngine } from '../pdf/client'
+import { PdfPreview } from '../pdf/preview'
+import { typeset } from '../pdf/typeset'
+import { drafts } from '../platform/db'
+import { fileAccessAllowed } from '../platform/files'
+import { Preview } from '../preview/view'
+import sample from './sample.md?raw'
+
+const out = document.getElementById('out')!
+document.body.style.overflow = 'auto'
+out.className = 'home'
+out.innerHTML = `<div class="home-inner" style="padding-top:48px;max-width:820px"><h1>自检</h1><p class="lead">在这台电脑的 Chrome 里逐项运行真实功能，结果可以复制给开发者。</p><ul id="list" style="list-style:none;padding:0"></ul><p><button id="copy" class="primary" disabled>复制报告</button> <a class="link" href="app.html" style="margin-left:14px">回到主页</a></p><h2 style="font-size:15px">阅读页样张</h2><div id="read" class="pane-preview font-serif" style="height:420px;overflow:auto;border:1px solid var(--line);border-radius:8px;--page-w:700px;--doc-size:16px;--doc-line:1.8;--doc-zoom:1"></div><h2 style="font-size:15px">PDF 样张</h2><div id="pdf" class="pdf-pages" style="height:640px;background:var(--surface);border-radius:8px"></div></div>`
+document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+
+const list = document.getElementById('list')!
+const lines: string[] = [`墨页 ${chrome.runtime.getManifest().version}`, navigator.userAgent]
+
+async function check(name: string, run: () => Promise<string>, optional = false) {
+  const li = document.createElement('li')
+  li.style.cssText = 'padding:7px 0;border-bottom:1px solid var(--line);display:flex;gap:12px'
+  li.innerHTML = `<b style="width:1.4em">…</b><span style="flex:1"></span><small style="color:var(--ink-3)"></small>`
+  li.querySelector('span')!.textContent = name
+  list.append(li)
+  const t = performance.now()
+  let mark = '✓'
+  let note: string
+  try {
+    note = await run()
+  } catch (e) {
+    mark = optional ? '–' : '✗'
+    note = (e as Error).message || String(e)
+  }
+  const ms = Math.round(performance.now() - t)
+  li.querySelector('b')!.textContent = mark
+  if (mark === '✗') li.style.color = 'var(--danger)'
+  li.querySelector('small')!.textContent = `${note} · ${ms} ms`
+  lines.push(`${mark} ${name}：${note}（${ms} ms）`)
+}
+
+const doc = parseDocument(sample)
+let pdf: Uint8Array | null = null
+
+await check('允许访问文件网址', async () => {
+  if (await fileAccessAllowed()) return '已打开'
+  throw new Error('没有打开，双击 .md 文件时不会自动渲染')
+}, true)
+await check('解析 Markdown 与公式', async () => {
+  const math = JSON.stringify(doc.blocks.map((b) => b.node)).match(/"type":"(inlineMath|math)"/g)?.length ?? 0
+  if (doc.blocks.length < 10 || math < 4) throw new Error(`块 ${doc.blocks.length}，公式 ${math}`)
+  return `${doc.blocks.length} 个块，${math} 个公式`
+})
+await check('渲染阅读页', async () => {
+  const p = new Preview(document.getElementById('read')!, {
+    resolveImage: async (url) => ({ url }), openLink: () => {}, toggleTask: () => {}, jumpToSource: () => {}, allowImages: () => {},
+  })
+  p.update(doc)
+  p.flush()
+  const n = p.root.querySelectorAll('.katex').length
+  if (!n) throw new Error('公式没有渲染')
+  p.scrollToLine(20)
+  await new Promise((r) => requestAnimationFrame(r))
+  const line = p.topLine()
+  p.scrollToLine(0)
+  return `${n} 个公式；定位误差 ${Math.abs(line - 20).toFixed(1)} 行`
+})
+await check('公式和代码字体', async () => {
+  await document.fonts.ready
+  await Promise.all(['16px KaTeX_Main', '16px "JetBrains Mono"', '16px "Source Serif 4"'].map((f) => document.fonts.load(f)))
+  const bad = ['KaTeX_Main', 'JetBrains Mono', 'Source Serif 4'].filter((f) => !document.fonts.check(`16px "${f}"`))
+  if (bad.length) throw new Error(`没有载入：${bad.join('、')}`)
+  return '已载入'
+})
+await check('本机存储（草稿）', async () => {
+  const id = 'selftest'
+  await drafts.set(id, { id, name: 'x', text: '草稿', base: '', time: Date.now() })
+  const ok = (await drafts.get(id))?.text === '草稿'
+  await drafts.remove(id)
+  if (!ok || (await drafts.get(id))) throw new Error('读写不一致')
+  return '可读写'
+})
+await check('保存文件的接口', async () => {
+  if (!('showSaveFilePicker' in window) || !('showDirectoryPicker' in window)) throw new Error('这个浏览器不支持直接改写文件，只能下载副本')
+  return '可用'
+}, true)
+await check('排版引擎生成 PDF', async () => {
+  const engine = new WorkerEngine()
+  const r = await typeset(engine, { doc, fileName: 'selftest.md', options: { toc: true }, loadImage: async () => null })
+  engine.reset()
+  pdf = r.pdf
+  if (new TextDecoder('latin1').decode(r.pdf.subarray(0, 5)) !== '%PDF-') throw new Error('输出不是 PDF')
+  return `${r.pages} 页，${Math.round(r.pdf.length / 1024)} KB`
+})
+await check('分页预览', async () => {
+  if (!pdf) throw new Error('没有可以预览的 PDF')
+  const view = new PdfPreview(document.getElementById('pdf')!, () => {})
+  await view.show(pdf.slice())
+  for (let i = 0; i < 50 && !document.querySelector('#pdf canvas'); i++) await new Promise((r) => setTimeout(r, 100))
+  const canvas = document.querySelector<HTMLCanvasElement>('#pdf canvas')
+  if (!canvas) throw new Error('页面没有画出来')
+  const px = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, Math.min(canvas.height, 600)).data
+  let dark = 0
+  for (let i = 0; i < px.length; i += 4) if (px[i] < 100) dark++
+  if (dark < 200) throw new Error('画面是空白的')
+  return `${canvas.width} × ${canvas.height} 像素`
+})
+
+document.title = lines.some((l) => l.startsWith('✗')) ? '墨页自检：有问题' : '墨页自检：通过'
+const copy = document.getElementById('copy') as HTMLButtonElement
+copy.disabled = false
+copy.onclick = () => void navigator.clipboard.writeText(lines.join('\n')).then(() => (copy.textContent = '已复制'))
