@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""把全部交付物打成一个压缩包：可以直接加载的扩展、完整源码、文档、样例和导出的 PDF。
+"""把交付物打成一个压缩包：可以直接加载的扩展、文档、样例和导出的 PDF。加 --source 时附上完整源码（体积翻倍）。
 用法：npm run zip [-- 输出目录]。先运行 npm run build 和 npm run samples。"""
 import json, pathlib, sys, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 version = json.loads((ROOT / 'public/manifest.json').read_text('utf8'))['version']
-out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT.parent)
+source = '--source' in sys.argv
+args = [a for a in sys.argv[1:] if a != '--source']
+out = pathlib.Path(args[0] if args else ROOT.parent)
 out.mkdir(parents=True, exist_ok=True)
-SKIP = {'node_modules', 'dist', 'tmp', 'target', 'release', '__pycache__', '.git', '.DS_Store'}
+SKIP = {'node_modules', 'dist', 'tmp', 'target', 'release', 'todo', '__pycache__', '.git', '.DS_Store'}
 
 def walk(folder):
     for p in sorted(folder.iterdir()):
@@ -26,7 +28,7 @@ INTRO = f"""# Quokkadown {version}
 | `quokkadown-extension` | 扩展本体，直接加载到 Chrome |
 | `文档` | 安装和使用、开发文档、验收清单、第三方许可 |
 | `样例` | 7 份 Markdown 样例，以及用 Quokkadown 导出的 PDF |
-| `quokkadown-source` | 完整源代码工程，构建方法见里面的 README.zh-CN.md |
+{'| `quokkadown-source` | 完整源代码工程，构建方法见里面的 README.zh-CN.md |' if source else chr(10) + '源代码：https://github.com/loorr/quokkadown-markdown'}
 
 ## 第一次安装
 
@@ -45,7 +47,7 @@ top = f'quokkadown-{version}'
 entries = [(p, f'quokkadown-extension/{p.relative_to(ROOT / "dist").as_posix()}') for p in sorted((ROOT / 'dist').rglob('*')) if p.is_file()]
 entries += [(p, f'文档/{p.name}') for p in sorted((ROOT / 'docs').glob('*.md'))]
 entries += [(p, f'样例/{p.relative_to(ROOT / "samples").as_posix()}') for p in walk(ROOT / 'samples')]
-entries += [(p, f'quokkadown-source/{p.relative_to(ROOT).as_posix()}') for p in walk(ROOT)]
+if source: entries += [(p, f'quokkadown-source/{p.relative_to(ROOT).as_posix()}') for p in walk(ROOT)]
 target = out / f'{top}.zip'
 with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
     z.writestr(zipfile.ZipInfo(f'{top}/先看这里.md', (2026, 12, 27, 0, 0, 0)), INTRO)

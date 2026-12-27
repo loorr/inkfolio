@@ -1,11 +1,12 @@
 /** 排版引擎跑在 Worker 里，长文档排版时界面不卡顿。 */
 import init, { Engine } from '../../vendor/engine/engine.js'
 import wasmUrl from '../../vendor/engine/engine_bg.wasm?url'
+import { fromWoff, gunzipWasm } from './woff'
 
 let engine: Promise<Engine> | null = null
 const loaded = new Set<string>()
 
-const start = () => (engine ??= init({ module_or_path: wasmUrl }).then(() => new Engine()))
+const start = () => (engine ??= init({ module_or_path: gunzipWasm(wasmUrl) }).then(() => new Engine()))
 
 const api = {
   async fonts(base: string, names: string[]) {
@@ -13,9 +14,9 @@ const api = {
     const missing = names.filter((n) => !loaded.has(n))
     const files = await Promise.all(
       missing.map(async (n) => {
-        const res = await fetch(base + n)
+        const res = await fetch(base + n.replace(/\.[to]tf$/, '.woff'))
         if (!res.ok) throw new Error(`字体 ${n} 读取失败`)
-        return new Uint8Array(await res.arrayBuffer())
+        return fromWoff(new Uint8Array(await res.arrayBuffer()))
       }),
     )
     files.forEach((data, i) => {

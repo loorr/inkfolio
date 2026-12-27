@@ -62,7 +62,7 @@ The extension is written to `dist/`. After changing code, run `npm run build` ag
 | `npm run licenses` | Regenerate the third-party notices |
 | `npm run icons` | Redraw the pixel-art icons |
 | `npm run gen:diagram-font` | Regenerate the diagram font metrics after changing Noto Sans SC |
-| `npm run zip` | Bundle the extension, source, docs and samples into one archive |
+| `npm run zip` | Bundle the extension, docs and samples into one archive (add `-- --source` to include the source) |
 
 ## Project structure
 

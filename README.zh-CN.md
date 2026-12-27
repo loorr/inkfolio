@@ -63,7 +63,7 @@ PDF 引擎（Rust 编译成的 WASM）和字体已经放在仓库里，平时不
 | `npm run licenses` | 重新汇总第三方许可证 |
 | `npm run icons` | 重新生成像素图标 |
 | `npm run gen:diagram-font` | 重新生成图表的字宽表，换了思源黑体后运行 |
-| `npm run zip` | 把扩展、源码、文档和样例打成一个压缩包 |
+| `npm run zip` | 把扩展、文档和样例打成一个压缩包（加 `-- --source` 附上源码） |
 
 ## 目录
 

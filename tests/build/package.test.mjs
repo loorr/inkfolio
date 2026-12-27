@@ -108,3 +108,11 @@ test('后台脚本：首次安装打开引导，点图标打开主页', () => {
   message({ type: 'open', url: good }, { id: 'id', tab: { id: 7 }, url: 'file:///a.md' })
   assert.deepEqual(moved, [[7, good]])
 })
+
+test('引擎和字体压缩存放，没有混进未压缩的', () => {
+  assert.deepEqual(files.filter((f) => /\.(wasm|ttf|otf)$/.test(f)), [])
+  const engine = files.filter((f) => f.endsWith('.wasm.gz'))
+  assert.equal(engine.length, 1)
+  assert.equal(readFileSync(engine[0]).readUInt16BE(0), 0x1f8b)
+  assert.ok(files.reduce((n, f) => n + statSync(f).size, 0) < 40e6, '安装后不超过 40 MB')
+})
