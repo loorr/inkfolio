@@ -129,8 +129,10 @@ export class Tabs extends Store<TabsState> {
       last = await this.openUrl(u, { quiet: true, at })
       if (this.state.list.length > count) at++
     }
-    if (url === null || !last) return
+    if (!last || (url === null && this.state.active)) return
     await last.session.settled(400)
+    // 停在主页时没有正在看的文档，也要显示出来，否则只有一个文件时看不到它。
+    if (url === null && this.state.active) return
     // 等待期间用户可能已经把它关掉了。
     if (this.state.list.includes(last)) this.activate(last)
   }

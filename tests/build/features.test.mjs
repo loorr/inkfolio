@@ -453,3 +453,18 @@ test('自带的翻译用不了时说清楚原因和办法', async () => {
     await p.close()
   }
 })
+
+test('标签：停在主页时，从后台交来的文件也会显示出来', async () => {
+  const f = write('后台.md', '# 后台\n')
+  const p = await openPage('app.html')
+  const ch = new RealChannel('quokkadown')
+  const got = []
+  ch.onmessage = ({ data }) => got.push(data)
+  ch.postMessage({ t: 'who', from: 't' })
+  await until(() => got.length, '应答')
+  ch.postMessage({ t: 'open', from: 't', to: got[0].from, url: null, others: [urlOf(f)] })
+  await until(() => got.some((m) => m.t === 'taken'), '接收')
+  await until(() => p.text('.doc h1') === '后台', '显示')
+  ch.close()
+  await p.close()
+})
