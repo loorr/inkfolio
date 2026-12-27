@@ -1,13 +1,13 @@
 {
-  "name": "inkfolio",
+  "name": "quokkadown",
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "墨笺：本地 Markdown 阅读、编辑与专业 PDF 排版 Chrome 扩展",
+  "description": "Quokkadown：本地 Markdown 阅读、编辑与专业 PDF 排版 Chrome 扩展",
   "license": "MIT",
-  "homepage": "https://github.com/loorr/inkfolio-markdown#readme",
-  "repository": { "type": "git", "url": "git+https://github.com/loorr/inkfolio-markdown.git" },
-  "bugs": "https://github.com/loorr/inkfolio-markdown/issues",
+  "homepage": "https://github.com/loorr/quokkadown-markdown#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/loorr/quokkadown-markdown.git" },
+  "bugs": "https://github.com/loorr/quokkadown-markdown/issues",
   "keywords": ["markdown", "chrome-extension", "markdown-viewer", "markdown-editor", "pdf-export", "latex", "katex", "mermaid", "typst", "translation"],
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -79,6 +79,7 @@
     "build:engine": "sh scripts/build-engine.sh",
     "build:fonts": "python3 scripts/build_fonts.py",
     "licenses": "python3 scripts/licenses.py",
+    "icons": "node scripts/icons.mjs",
     "gen:symbols": "node scripts/gen-katex-symbols.mjs",
     "zip": "python3 scripts/package.py",
     "gen:diagram-font": "mermaid font-table public/fonts/NotoSansSC-Regular.ttf --bold public/fonts/NotoSansSC-Bold.ttf --family \"Noto Sans SC\" --ranges latin-ext,greek,cyrillic -o src/diagram/noto-sans-sc.json"

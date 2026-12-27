@@ -269,7 +269,7 @@ test('标签：合并、切换不丢状态、关闭、刷新后恢复、开关',
   })
 })
 
-test('标签：把文件交给已经打开的墨笺，自己关闭；没有回应就在这里打开', async () => {
+test('标签：把文件交给已经打开的 Quokkadown，自己关闭；没有回应就在这里打开', async () => {
   const f = write('交接.md', '# 交接\n')
   const host = new RealChannel('inkpage')
   const opened = []

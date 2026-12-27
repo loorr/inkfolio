@@ -62,7 +62,7 @@ while todo:
 for p in sorted((by[i] for i in used if i != meta['resolve']['root']), key=lambda p: p['name']):
     add(p['name'], p['version'], p['license'] or '见许可文本', os.path.dirname(p['manifest_path']))
 
-body = ['墨笺（Inkfolio）使用的第三方组件', '方括号里的数字对应文末的许可证原文。', *out, '', '=' * 72]
+body = ['Quokkadown 使用的第三方组件', '方括号里的数字对应文末的许可证原文。', *out, '', '=' * 72]
 for n, t in sorted(texts.values()):
     body += ['', f'[{n}]', t, '', '=' * 72]
 pathlib.Path('public/THIRD_PARTY_NOTICES.txt').write_text('\n'.join(body), 'utf8')

@@ -68,7 +68,7 @@ export const SERVICE_NOTES: Record<ServiceId, { key: string; price: string; limi
   youdao: {
     key: '需要有道智云的应用 ID 和应用密钥，应用里要绑定“文本翻译”服务。',
     price: '中英互译每 100 万字符 48 元，新用户有 50 元体验金。',
-    limit: '单次最多 5000 字符，墨笺会自动分批。',
+    limit: '单次最多 5000 字符，Quokkadown 会自动分批。',
     link: 'https://ai.youdao.com/DOCSIRMA/html/trans/price/wbfy/index.html',
   },
   llm: {

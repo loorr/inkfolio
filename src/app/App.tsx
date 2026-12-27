@@ -60,7 +60,7 @@ export function App({ opening }: { opening: boolean }) {
 
   // 标签页标题
   useEffect(() => {
-    if (!open || !s.doc) return void (document.title = s.name || folder.name || '墨笺')
+    if (!open || !s.doc) return void (document.title = s.name || folder.name || 'Quokkadown')
     const id = setTimeout(() => {
       const parsed = apiOf()?.parsed()
       const title = parsed ? titleOf(parsed, s.doc!.name) : s.doc!.name

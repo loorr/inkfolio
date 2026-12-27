@@ -1,4 +1,4 @@
-//! 墨笺排版引擎：把 Typst 编译器包成一个只在内存里工作的 WebAssembly 模块。
+//! Quokkadown 排版引擎：把 Typst 编译器包成一个只在内存里工作的 WebAssembly 模块。
 //!
 //! 没有文件系统、没有网络、没有时钟：输入全部由宿主（TypeScript）交进来，
 //! 因此同样的输入总会得到同样的 PDF。
@@ -192,7 +192,7 @@ impl Engine {
                 out.pages = document.pages().len();
                 let options = typst_pdf::PdfOptions {
                     ident: Smart::Auto,
-                    creator: Smart::Custom(Some("墨笺 Inkfolio".into())),
+                    creator: Smart::Custom(Some("Quokkadown".into())),
                     timestamp: None,
                     page_ranges: parse_ranges(pages),
                     standards: Default::default(),

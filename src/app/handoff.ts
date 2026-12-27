@@ -1,5 +1,5 @@
 /**
- * 合并标签：在系统里双击的文件，交给已经打开的墨笺，自己这个浏览器标签随后关掉。
+ * 合并标签：在系统里双击的文件，交给已经打开的 Quokkadown，自己这个浏览器标签随后关掉。
  * 任何一步没有回应，就在这里照常打开，不会丢掉用户要看的文件。
  */
 import { getPrefs } from '../platform/prefs'
@@ -14,7 +14,7 @@ const me = crypto.randomUUID()
 const NAME = 'inkpage'
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
-/** 还有没有别的墨笺页面开着。查不到时按“可能有”处理。 */
+/** 还有没有别的 Quokkadown 页面开着。查不到时按“可能有”处理。 */
 async function others(): Promise<boolean> {
   try {
     const page = chrome.runtime.getURL('app.html')

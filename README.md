@@ -1,8 +1,8 @@
-<p align="center"><img src="public/icons/icon-128.png" width="88" alt="Inkfolio icon"></p>
-<h1 align="center">Inkfolio: Markdown Viewer, Editor &amp; PDF Exporter</h1>
+<p align="center"><img src="public/icons/icon-128.png" width="88" alt="Quokkadown icon"></p>
+<h1 align="center">Quokkadown: Markdown Viewer, Editor &amp; PDF Exporter</h1>
 <p align="center">Read, edit and typeset local Markdown in Chrome, with LaTeX math, Mermaid diagrams, PDF export and Chinese–English translation.</p>
 <p align="center">
-  <a href="https://github.com/loorr/inkfolio-markdown/actions/workflows/ci.yml"><img src="https://github.com/loorr/inkfolio-markdown/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/loorr/quokkadown-markdown/actions/workflows/ci.yml"><img src="https://github.com/loorr/quokkadown-markdown/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
 </p>
 <p align="center">English · <a href="README.zh-CN.md">简体中文</a></p>
@@ -29,9 +29,9 @@
 
 Requires desktop Chrome 116 or later; built-in translation requires Chrome 138 or later.
 
-1. Download `inkfolio-extension-*.zip` from [Releases](https://github.com/loorr/inkfolio-markdown/releases) and unzip it somewhere permanent, or build from source as shown below.
+1. Download the extension `.zip` from [Releases](https://github.com/loorr/quokkadown-markdown/releases) and unzip it somewhere permanent, or build from source as shown below.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the `inkfolio-extension` folder (`dist` if you built it).
+3. Click **Load unpacked** and select the unzipped folder that contains `manifest.json` (`dist` if you built it).
 4. Open the extension's **Details** and turn on **Allow access to file URLs**.
 
 ## Build from source
@@ -39,8 +39,8 @@ Requires desktop Chrome 116 or later; built-in translation requires Chrome 138 o
 Requires Node.js 22.22.2+ (22.x) or 24.15+.
 
 ```bash
-git clone https://github.com/loorr/inkfolio-markdown.git
-cd inkfolio-markdown
+git clone https://github.com/loorr/quokkadown-markdown.git
+cd quokkadown-markdown
 npm ci
 npm run build
 ```
@@ -60,6 +60,7 @@ The extension is written to `dist/`. After changing code, run `npm run build` ag
 | `npm run build:engine` | Rebuild the PDF engine (needs Rust, see `scripts/build-engine.sh`) |
 | `npm run build:fonts` | Regenerate font subsets (needs `pip install fonttools brotli`) |
 | `npm run licenses` | Regenerate the third-party notices |
+| `npm run icons` | Redraw the pixel-art icons |
 | `npm run gen:diagram-font` | Regenerate the diagram font metrics after changing Noto Sans SC |
 | `npm run zip` | Bundle the extension, source, docs and samples into one archive |
 
@@ -96,4 +97,4 @@ Issues and pull requests are welcome in English or Chinese. See [CONTRIBUTING.md
 
 ## License
 
-Inkfolio's own code is under the [MIT License](LICENSE). Bundled fonts and libraries keep their own licenses, listed in [THIRD_PARTY_NOTICES.txt](public/THIRD_PARTY_NOTICES.txt).
+Quokkadown's own code is under the [MIT License](LICENSE). Bundled fonts and libraries keep their own licenses, listed in [THIRD_PARTY_NOTICES.txt](public/THIRD_PARTY_NOTICES.txt).

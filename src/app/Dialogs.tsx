@@ -21,7 +21,7 @@ export function AuthorizeDialog({ onClose }: { onClose(): void }) {
         </>
       }
     >
-      <p>Chrome 只允许改写你亲自选中的文件。请在接下来的窗口里选中 <strong>{doc?.name}</strong>，墨笺会核对内容，确认是同一个文件后再保存。</p>
+      <p>Chrome 只允许改写你亲自选中的文件。请在接下来的窗口里选中 <strong>{doc?.name}</strong>，Quokkadown 会核对内容，确认是同一个文件后再保存。</p>
       {!copy && <p>如果经常编辑同一个文件夹里的文档，授权整个文件夹更省事：里面的文档以后都能直接保存。</p>}
       <p className="hint">授权只存在这台电脑的浏览器里，随时可以在地址栏左侧的网站设置中撤销。</p>
     </DialogBox>

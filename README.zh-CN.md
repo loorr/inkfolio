@@ -1,8 +1,8 @@
-<p align="center"><img src="public/icons/icon-128.png" width="88" alt="墨笺图标"></p>
-<h1 align="center">墨笺 Inkfolio：Markdown 阅读、编辑与 PDF 排版</h1>
+<p align="center"><img src="public/icons/icon-128.png" width="88" alt="Quokkadown 图标"></p>
+<h1 align="center">Quokkadown：Markdown 阅读、编辑与 PDF 排版</h1>
 <p align="center">在 Chrome 里阅读、编辑和排版本地 Markdown，支持 LaTeX 公式、Mermaid 图表、PDF 导出和中英互译。</p>
 <p align="center">
-  <a href="https://github.com/loorr/inkfolio-markdown/actions/workflows/ci.yml"><img src="https://github.com/loorr/inkfolio-markdown/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/loorr/quokkadown-markdown/actions/workflows/ci.yml"><img src="https://github.com/loorr/quokkadown-markdown/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT 许可证"></a>
 </p>
 <p align="center"><a href="README.md">English</a> · 简体中文</p>
@@ -26,9 +26,9 @@
 
 需要桌面版 Chrome 116 或更新的版本；自带的翻译需要 Chrome 138 或更新的版本。
 
-1. 从 [Releases](https://github.com/loorr/inkfolio-markdown/releases) 下载 `inkfolio-extension-*.zip`，解压到一个不会移动的位置。也可以按下一节从源码构建。
+1. 从 [Releases](https://github.com/loorr/quokkadown-markdown/releases) 下载扩展的 `.zip`，解压到一个不会移动的位置。也可以按下一节从源码构建。
 2. 打开 `chrome://extensions`，开启**开发者模式**。
-3. 点**加载已解压的扩展程序**，选中 `inkfolio-extension` 文件夹（自己构建的选 `dist`）。
+3. 点**加载已解压的扩展程序**，选中解压后直接包含 `manifest.json` 的文件夹（自己构建的选 `dist`）。
 4. 在扩展的**详细信息**里，打开**允许访问文件网址**。
 
 双击打开、保存授权、翻译设置等用法，见[安装和使用](docs/安装和使用.md)。
@@ -38,8 +38,8 @@
 需要 Node.js 22.22.2 以上的 22.x，或 24.15 以上。
 
 ```bash
-git clone https://github.com/loorr/inkfolio-markdown.git
-cd inkfolio-markdown
+git clone https://github.com/loorr/quokkadown-markdown.git
+cd quokkadown-markdown
 npm ci
 npm run build
 ```
@@ -61,6 +61,7 @@ PDF 引擎（Rust 编译成的 WASM）和字体已经放在仓库里，平时不
 | `npm run build:engine` | 重新编译 PDF 引擎（需要 Rust，见 `scripts/build-engine.sh`） |
 | `npm run build:fonts` | 重新生成字体子集（需要 `pip install fonttools brotli`） |
 | `npm run licenses` | 重新汇总第三方许可证 |
+| `npm run icons` | 重新生成像素图标 |
 | `npm run gen:diagram-font` | 重新生成图表的字宽表，换了思源黑体后运行 |
 | `npm run zip` | 把扩展、源码、文档和样例打成一个压缩包 |
 
@@ -91,4 +92,4 @@ PDF 引擎（Rust 编译成的 WASM）和字体已经放在仓库里，平时不
 
 ## 许可
 
-墨笺自身的代码采用 [MIT 许可证](LICENSE)。随附的字体和组件沿用各自的许可证，见[第三方许可](docs/第三方许可.md)。
+Quokkadown 自身的代码采用 [MIT 许可证](LICENSE)。随附的字体和组件沿用各自的许可证，见[第三方许可](docs/第三方许可.md)。
