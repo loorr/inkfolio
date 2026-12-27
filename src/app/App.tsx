@@ -4,7 +4,7 @@ import { recents, type Recent } from '../platform/db'
 import { getPrefs, setPrefs, usePrefs, type Mode } from '../platform/prefs'
 import { AuthorizeDialog, ConflictDialog, GuideDialog, ReadingSettings, SettingsDialog, ShortcutsDialog } from './Dialogs'
 import { ErrorPage, Home } from './Home'
-import { FilePanel } from './FilePanel'
+import { FilePanel, searchFiles } from './FilePanel'
 import { project, useProject } from './project'
 import { shell, useShell } from './shell'
 import { tabs, useSession, useTabs, useTranslation } from './tabs'
@@ -24,6 +24,16 @@ const MODES: [Mode, 'read' | 'split' | 'edit', string, string][] = [
   ['split', 'split', '分屏', 'Alt+2'],
   ['edit', 'edit', '编辑', 'Alt+3'],
 ]
+
+/** 没有打开文档时也能用的快捷键。⌘N、⌘T、⌘W 由 Chrome 保留，网页收不到，所以用 Alt。 */
+const ANYWHERE: Record<string, () => void> = {
+  KeyN: () => tabs.newDoc(),
+  KeyO: () => void project.pick(),
+  KeyF: () => searchFiles(),
+  KeyH: () => setPrefs({ autoHide: !getPrefs().autoHide }),
+  Comma: () => shell.open('settings'),
+  Slash: () => shell.open('shortcuts'),
+}
 
 /** 取当前标签的内容；事件处理函数里用，总是最新的。 */
 const now = () => tabs.active
@@ -169,7 +179,11 @@ export function App({ opening }: { opening: boolean }) {
         if (k === 'o' && !e.shiftKey) return act(() => void tabs.pick())
         if (k === 'p' && doc) return act(() => shell.open('pdf'))
         if (k === 'e' && doc && !e.shiftKey) return act(() => apiOf()?.setMode(getPrefs().mode === 'read' ? 'split' : 'read'))
+        // 阅读时留给浏览器自带的查找，它能搜到排好版的正文。
+        if (k === 'f' && doc && !e.shiftKey && tab.translation.state.view !== 'both' && getPrefs().mode !== 'read') return act(() => apiOf()?.editor()?.find())
         if (e.code === 'Backslash') return act(() => setPrefs({ outline: !getPrefs().outline }))
+      } else if (e.altKey && !mod && !e.shiftKey && ANYWHERE[e.code]) {
+        return act(ANYWHERE[e.code])
       } else if (e.altKey && !mod && tab && ['BracketLeft', 'BracketRight', 'KeyW'].includes(e.code)) {
         return act(() => (e.code === 'KeyW' ? void tabs.close(tab) : tabs.step(e.code === 'BracketRight' ? 1 : -1)))
       } else if (e.altKey && !mod && doc) {
@@ -211,7 +225,7 @@ export function App({ opening }: { opening: boolean }) {
           <div className="tools">
             <Tool icon="outline" label={inFolder ? '侧栏' : '目录'} keys={keys('Mod+\\')} active={prefs.outline} onClick={() => setPrefs({ outline: !prefs.outline })} />
             <span className="popover-anchor">
-              <Tool icon="open" label="打开" active={popover === 'open'} aria-expanded={popover === 'open'} onClick={() => setPopover(popover === 'open' ? null : 'open')} />
+              <Tool icon="open" label="打开" keys={keys('Mod+O')} active={popover === 'open'} aria-expanded={popover === 'open'} onClick={() => setPopover(popover === 'open' ? null : 'open')} />
               {popover === 'open' && <OpenMenu done={() => setPopover(null)} />}
             </span>
           </div>
@@ -245,9 +259,9 @@ export function App({ opening }: { opening: boolean }) {
               {popover === 'type' && <div className="popover" role="dialog" aria-label="阅读外观"><ReadingSettings /></div>}
             </span>
             <Tool icon="full" label="全屏阅读" keys={keys('Alt+Enter')} onClick={() => void toggleFull()} />
-            <Tool icon="settings" label="设置" onClick={() => shell.open('settings')} />
+            <Tool icon="settings" label="设置" keys={keys('Alt+,')} onClick={() => shell.open('settings')} />
             <button type="button" className="primary export" title={`导出 PDF（${keys('Mod+P')}）`} onClick={() => shell.open('pdf')}><Icon name="pdf" size={16} /> PDF</button>
-          </div> : <div className="tools"><Tool icon="settings" label="设置" onClick={() => shell.open('settings')} /></div>}
+          </div> : <div className="tools"><Tool icon="settings" label="设置" keys={keys('Alt+,')} onClick={() => shell.open('settings')} /></div>}
         </header>
       )}
       <TabStrip />
@@ -322,8 +336,8 @@ function OpenMenu({ done }: { done(): void }) {
   return (
     <div className="popover menu" role="menu" aria-label="打开">
       {item('打开文件…', () => void tabs.pick(), keys('Mod+O'))}
-      {item('打开文件夹…', () => void project.pick())}
-      {item('新建文档', () => tabs.openText('未命名.md', ''))}
+      {item('打开文件夹…', () => void project.pick(), keys('Alt+O'))}
+      {item('新建文档', () => tabs.newDoc(), keys('Alt+N'))}
       {recent.length > 0 && <hr />}
       {recent.map((r) => <div key={r.id}>{item(r.name, () => void tabs.openRecent(r.id, r.name, r.url))}</div>)}
     </div>

@@ -4,7 +4,8 @@ import { setPrefs } from '../platform/prefs'
 import { project, useProject } from './project'
 import { useStore, type Store } from './store'
 import { tabs, useTabs } from './tabs'
-import { Icon, Segmented, Tool } from './ui'
+import { shell } from './shell'
+import { Icon, keys, Segmented, Tool } from './ui'
 
 /** 侧栏顶部：打开文件夹后，在文件和目录之间切换。 */
 export const SideSwitch = ({ value }: { value: 'files' | 'outline' }) => (
@@ -36,6 +37,18 @@ export function FilePanel() {
       {p.status === 'ready' && p.scan && <Tree root={p.scan.root} truncated={p.scan.truncated} total={p.scan.files} />}
     </nav>
   )
+}
+
+/** 跳到文件名搜索框；侧栏收着或停在目录时先切过去。 */
+export function searchFiles(): void {
+  const { status } = project.state
+  if (status === 'none') return shell.toast(`要按文件名搜索，请先打开文件夹（${keys('Alt+O')}）`)
+  setPrefs({ outline: true, side: 'files' })
+  requestAnimationFrame(() => {
+    const box = document.querySelector<HTMLInputElement>('.files-filter')
+    box?.focus()
+    box?.select()
+  })
 }
 
 async function newFile(folder: string): Promise<void> {
@@ -103,7 +116,11 @@ function Tree({ root, truncated, total }: { root: DirNode; truncated: boolean; t
   }
   return (
     <>
-      <input type="search" className="files-filter" aria-label="按文件名筛选" placeholder="按文件名筛选" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Escape' && setQuery('')} />
+      <input type="search" className="files-filter" aria-label="按文件名筛选" placeholder={`按文件名筛选（${keys('Alt+F')}）`} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => {
+        if (e.key === 'Escape') setQuery('')
+        // 选字时的回车不算。
+        if (e.key === 'Enter' && searching && !e.nativeEvent.isComposing) list.current?.querySelector<HTMLElement>('.file')?.click()
+      }} />
       {!total && <p className="files-note">这个文件夹里没有 Markdown 文件。</p>}
       {searching && countFiles(shown) === 0 && <p className="files-note">没有匹配的文件</p>}
       <ul className="tree" ref={list}>{shown.children.map((n) => node(n, 0))}</ul>

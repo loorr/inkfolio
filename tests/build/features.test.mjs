@@ -109,6 +109,22 @@ test('文件夹：文件树、打开、筛选、新建、直接保存、文档�
     assert.match(p.text('.files'), /没有匹配的文件/)
     await p.fill('按文件名筛选', '')
   })
+  await t.test('Alt+F 从目录跳到文件名搜索，回车打开第一个', async () => {
+    await p.click('目录')
+    await until(() => !p.$('.files-filter'), '停在目录')
+    await p.key('f', { altKey: true })
+    await until(() => p.window.document.activeElement === p.$('.files-filter'), '光标在搜索框里')
+    // 只在已经打开的两个文档之间切换，后面的用例要数标签。
+    for (const name of ['说明', '第2章']) {
+      await p.fill('按文件名筛选', name)
+      const before = p.text('.doc-name')
+      await p.key('Enter', { isComposing: true }, p.$('.files-filter'))
+      assert.equal(p.text('.doc-name'), before, '选字的回车不算')
+      await p.key('Enter', {}, p.$('.files-filter'))
+      await until(() => p.text('.doc-name').includes(name), '打开第一个')
+    }
+    await p.fill('按文件名筛选', '')
+  })
   await t.test('新建文件：自动补后缀，不覆盖已有的', async () => {
     p.window.reply = '说明'
     await p.click('新建文件')
@@ -303,7 +319,7 @@ test('标签：合并、切换不丢状态、关闭、刷新后恢复、开关',
     q.$$('.settings input[role=switch]').find((x) => x.getAttribute('aria-label') === '合并到一个标签页').click()
     await q.click('关闭')
     await q.click('打开')
-    await q.click('新建文档')
+    await q.click(q.button('新建文档'))
     await until(() => q.$$('.doc-tab').length === 0 && q.text('.doc-name') === '未命名.md', '只剩一个')
     await q.close()
   })
@@ -514,6 +530,40 @@ test('自动隐藏工具栏：默认关闭；打开后移到顶部才出现，�
   await until(() => has('peek'), '停在顶部时出现')
   move(edge, main)
   await until(() => !has('peek'), '移开后收起')
+  assert.deepEqual(p.errors, [])
+  await p.close()
+})
+
+test('快捷键：主页上就能新建、打开、看设置；查找在分屏里随处可用，阅读时留给浏览器', async () => {
+  const p = await openPage('app.html')
+  await until(() => p.$('.home'), '主页')
+  await p.key('f', { altKey: true })
+  await until(() => /请先打开文件夹/.test(p.text('.toast')), '没有文件夹时说明')
+  await p.key(',', { altKey: true, code: 'Comma' })
+  assert.ok(p.$('.settings'))
+  await p.key('n', { altKey: true })
+  assert.equal(p.$$('.workspace').length, 0, '对话框开着时不响应')
+  await p.click('关闭')
+  await p.key('/', { altKey: true, code: 'Slash' })
+  assert.match(p.text('.shortcuts'), /新建文档/)
+  await p.click('关闭')
+  // macOS 上 Option+N 是组合键，key 不是字母。
+  await p.key('Dead', { altKey: true, code: 'KeyN' })
+  await until(() => p.$('.mode-split .cm-content') && p.window.document.activeElement === p.$('.cm-content'), '新文档可以直接写')
+  const find = await p.key('f', { ctrlKey: true })
+  assert.ok(find.defaultPrevented && p.$('.cm-search'))
+  await p.key('1', { altKey: true })
+  assert.ok(!(await p.key('f', { ctrlKey: true })).defaultPrevented, '阅读时用浏览器的查找')
+  // 设置会从前面的用例带过来，只看有没有反过来。
+  const hidden = !!p.$('.bars.auto-hide')
+  await p.key('h', { altKey: true })
+  assert.equal(!!p.$('.bars.auto-hide'), !hidden)
+  await p.key('h', { altKey: true })
+  assert.equal(!!p.$('.bars.auto-hide'), hidden)
+  let picked = 0
+  p.window.showDirectoryPicker = async () => { picked++; throw new p.window.DOMException('', 'AbortError') }
+  await p.key('o', { altKey: true })
+  assert.equal(picked, 1)
   assert.deepEqual(p.errors, [])
   await p.close()
 })

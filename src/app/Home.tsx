@@ -4,7 +4,7 @@ import { fileAccessAllowed, pathFromUrl } from '../platform/files'
 import { project } from './project'
 import { shell } from './shell'
 import { tabs, useSession } from './tabs'
-import { Icon, isMac } from './ui'
+import { Icon, isMac, keys } from './ui'
 
 export const extensionPage = () => `chrome://extensions/?id=${chrome.runtime.id}`
 const openSettingsPage = () => void chrome.tabs.create({ url: extensionPage() })
@@ -95,7 +95,7 @@ export function Home() {
         <div className="home-actions">
           <button type="button" className="primary" onClick={() => void tabs.pick()}><Icon name="read" size={17} /> 打开文件</button>
           <button type="button" onClick={() => void project.pick()}><Icon name="folder" size={16} /> 打开文件夹</button>
-          <button type="button" onClick={() => tabs.openText('未命名.md', '')}>新建文档</button>
+          <button type="button" title={`新建文档（${keys('Alt+N')}）`} onClick={() => tabs.newDoc()}>新建文档</button>
           <span>也可以把文件或文件夹拖到这里</span>
         </div>
         {access === false && (

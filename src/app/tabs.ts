@@ -2,7 +2,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { drafts, handles, projects } from '../platform/db'
 import { handleAt, isMarkdown, knownId, makeDoc, MD_TYPES, nameFromUrl, openFile, readHandle, readUrl, resolveInFolder } from '../platform/files'
-import { getPrefs } from '../platform/prefs'
+import { getPrefs, setPrefs } from '../platform/prefs'
 import { project } from './project'
 import { appUrl, Session, type Place, type SessionState } from './session'
 import { shell } from './shell'
@@ -182,6 +182,17 @@ export class Tabs extends Store<TabsState> {
   openText(name: string, text: string): void {
     const id = `new:${name}:${Date.now()}`
     this.place(id, name, (s) => s.openText(name, text, id))
+  }
+
+  /** 新建空白文档，直接可以写：空文档停在阅读模式没有意义。 */
+  newDoc(): void {
+    const before = this.active
+    this.openText('未命名.md', '')
+    const tab = this.active
+    // 不合并标签时，用户可能不愿意关掉原来的文档。
+    if (!tab || tab === before) return
+    if (getPrefs().mode === 'read') setPrefs({ mode: 'split' })
+    void tab.session.settled(400).then(() => requestAnimationFrame(() => this.active === tab && tab.api.current?.editor()?.focus()))
   }
 
   async pick(): Promise<void> {
