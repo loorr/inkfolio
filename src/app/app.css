@@ -79,6 +79,18 @@ button.link:hover, a.link:hover { text-decoration: underline; }
 .segmented button.on { background: var(--raised); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.06); }
 .modes { margin-right: 6px; }
 
+/* 自动隐藏：工具栏收到窗口上方，出现时连同标签栏一起滑下来盖在正文上，正文不跳动。没有鼠标的设备不收起。 */
+.bars { flex: none; }
+.bars-edge { display: none; }
+@media (hover: hover) {
+  .bars.auto-hide { position: relative; z-index: 20; margin-top: -44px; transition: transform 0.15s; }
+  .bars.auto-hide:is(.peek, :has(:focus-visible)) { transform: translateY(44px); }
+  .bars.auto-hide.peek { box-shadow: var(--shadow); }
+  .auto-hide .bars-edge { display: block; position: absolute; left: 0; right: 0; top: 44px; height: 8px; }
+  /* 滑出途中鼠标下面始终有东西，不会被当成已经离开 */
+  .auto-hide.peek .bars-edge { top: 0; height: 52px; z-index: -1; }
+}
+
 .banner { flex: none; display: flex; align-items: center; gap: 10px; padding: 7px 16px; background: var(--accent-soft); border-bottom: 1px solid var(--line); font-size: 13px; }
 .banner span { flex: 1; }
 .banner button { padding: 3px 10px; }

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { titleOf } from '../core/outline'
 import { recents, type Recent } from '../platform/db'
 import { getPrefs, setPrefs, usePrefs, type Mode } from '../platform/prefs'
@@ -45,6 +45,14 @@ export function App({ opening }: { opening: boolean }) {
   const dirty = !!s.doc && s.text !== s.doc.disk
   const open = !!active && s.phase === 'open'
   const inFolder = folder.status !== 'none'
+  const autoHide = prefs.autoHide && open && !immersive
+  const [peek, setPeek] = useState(false)
+  const peekTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  /** 稍等再出现，鼠标只是路过时不打扰；离开后也稍等再收起 */
+  const peekSoon = (on: boolean) => {
+    clearTimeout(peekTimer.current)
+    peekTimer.current = setTimeout(() => setPeek(on), on ? 150 : 300)
+  }
   useEffect(() => {
     if (active) setBooting(false)
   }, [active])
@@ -197,6 +205,7 @@ export function App({ opening }: { opening: boolean }) {
   const parsed = useCallback(() => apiOf()!.parsed(), [])
   return (
     <div className={`app ${immersive ? 'immersive' : ''}`}>
+      <div className={`bars ${autoHide ? 'auto-hide' : ''} ${peek || popover ? 'peek' : ''}`} onPointerEnter={() => peek && peekSoon(true)} onPointerLeave={() => peekSoon(false)}>
       {(active || inFolder) && (
         <header className="toolbar">
           <div className="tools">
@@ -242,6 +251,8 @@ export function App({ opening }: { opening: boolean }) {
         </header>
       )}
       <TabStrip />
+      {autoHide && <div className="bars-edge" onPointerEnter={() => peekSoon(true)} onPointerLeave={() => !peek && clearTimeout(peekTimer.current)} />}
+      </div>
       {open && session && s.draft && (
         <div className="banner">
           <span>发现上次没有保存的草稿（{new Date(s.draft.time).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}）{s.draft.base !== s.doc!.disk && '，之后原文件又有改动'}。</span>

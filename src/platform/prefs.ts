@@ -11,6 +11,8 @@ export interface Prefs {
   /** 编辑区占比 */
   split: number
   outline: boolean
+  /** 平时收起工具栏，鼠标移到顶部时才出现 */
+  autoHide: boolean
   outlineWidth: number
   /** 正文最大宽度（像素） */
   pageWidth: number
@@ -36,7 +38,7 @@ export interface Prefs {
 }
 
 export const DEFAULT_PREFS: Prefs = {
-  mode: 'read', theme: 'system', split: 0.48, outline: true, outlineWidth: 248, pageWidth: 780, zoom: 1, fontSize: 17, lineHeight: 1.8,
+  mode: 'read', theme: 'system', split: 0.48, outline: true, autoHide: false, outlineWidth: 248, pageWidth: 780, zoom: 1, fontSize: 17, lineHeight: 1.8,
   font: 'serif', breaks: false, syncScroll: true, editorFontSize: 14, lineNumbers: false, remoteImages: true, autoOpen: true, tabs: true, side: 'files', pickTranslate: 'button', pdf: DEFAULT_PDF_OPTIONS,
 }
 

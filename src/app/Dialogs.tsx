@@ -104,6 +104,7 @@ export function ReadingSettings() {
       <Row label="行距"><Slider label="行距" value={p.lineHeight} min={1.3} max={2.4} step={0.05} format={(v) => v.toFixed(2)} onChange={(lineHeight) => setPrefs({ lineHeight })} /></Row>
       <Row label="页面宽度"><Slider label="页面宽度" value={p.pageWidth} min={480} max={1600} step={20} format={(v) => `${v} px`} onChange={(pageWidth) => setPrefs({ pageWidth })} /></Row>
       <Row label="预览缩放"><Slider label="预览缩放" value={p.zoom} min={0.5} max={2} step={0.05} format={(v) => `${Math.round(v * 100)}%`} onChange={(zoom) => setPrefs({ zoom })} /></Row>
+      <Row label="自动隐藏工具栏" hint="鼠标移到页面顶部时出现"><Switch label="自动隐藏工具栏" checked={p.autoHide} onChange={(autoHide) => setPrefs({ autoHide })} /></Row>
     </>
   )
 }
