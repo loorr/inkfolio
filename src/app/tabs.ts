@@ -32,6 +32,16 @@ export class Tab {
   }
 }
 
+interface OpenOptions {
+  /** 不切换过去；一个标签都没有时仍会显示 */
+  background?: boolean
+  /** 只放进列表，由调用的人决定何时显示 */
+  quiet?: boolean
+  /** 放在第几个，默认在当前标签后面 */
+  at?: number
+  anchor?: string
+}
+
 interface TabsState {
   list: Tab[]
   active: Tab | null
@@ -59,11 +69,11 @@ export class Tabs extends Store<TabsState> {
   // ---- 打开 ----
 
   /** 建立一个标签并开始读取。已经打开的文档直接切过去。 */
-  private place(target: string, name: string, start: (s: Session) => Promise<void>, options: { background?: boolean; anchor?: string } = {}): Tab | null {
+  private place(target: string, name: string, start: (s: Session) => Promise<void>, options: OpenOptions = {}): Tab | null {
     const old = this.state.list.find((t) => t.id === target)
     if (old) {
       if (options.anchor) old.api.current?.preview()?.gotoAnchor(options.anchor)
-      if (!options.background) this.activate(old)
+      if (!options.background && !options.quiet) this.activate(old)
       return old
     }
     const merged = getPrefs().tabs
@@ -79,9 +89,9 @@ export class Tabs extends Store<TabsState> {
       last = now
     })
     const list = merged ? [...this.state.list] : []
-    const at = this.state.active ? list.indexOf(this.state.active) + 1 : list.length
+    const at = options.at ?? (this.state.active ? list.indexOf(this.state.active) + 1 : list.length)
     list.splice(at, 0, tab)
-    const show = !options.background || !this.state.active
+    const show = !options.quiet && (!options.background || !this.state.active)
     if (show) tab.seen = true
     this.set({ list, active: show ? tab : this.state.active })
     this.remember()
@@ -89,21 +99,40 @@ export class Tabs extends Store<TabsState> {
     return tab
   }
 
-  async openUrl(input: string, options: { background?: boolean } = {}): Promise<void> {
+  async openUrl(input: string, options: OpenOptions = {}): Promise<Tab | null> {
     const [url, anchor = ''] = input.split('#')
     if (!getPrefs().tabs && this.active) {
       // 不合并标签时，像普通网页一样跳转，后退键能回来。
       for (const t of this.state.list) {
-        if (!this.confirmClose(t)) return
+        if (!this.confirmClose(t)) return null
         await t.session.saveDraft()
       }
       this.leaving = true
       location.href = appUrl(input)
-      return
+      return null
     }
     const known = await this.inProject(url)
-    if (known) this.openInFolder(known.place.dir, known.path, known.handle, { ...options, anchor })
-    else this.place(url, nameFromUrl(url), (s) => s.openUrl(url), { ...options, anchor })
+    if (known) return this.openInFolder(known.place.dir, known.path, known.handle, { ...options, anchor })
+    return this.place(url, nameFromUrl(url), (s) => s.openUrl(url), { ...options, anchor })
+  }
+
+  /**
+   * 接收别处双击的文件。读好内容才切换，中间一直显示原来的文档。
+   * url 为 null 时只把 others 放到当前标签前面：它们和正在看的文档是同一批打开的。
+   */
+  async receive(url: string | null, others: string[] = []): Promise<void> {
+    const { list, active } = this.state
+    let at = active ? list.indexOf(active) + (url === null ? 0 : 1) : list.length
+    let last: Tab | null = null
+    for (const u of url === null ? others : [...others, url]) {
+      const count = this.state.list.length
+      last = await this.openUrl(u, { quiet: true, at })
+      if (this.state.list.length > count) at++
+    }
+    if (url === null || !last) return
+    await last.session.settled(400)
+    // 等待期间用户可能已经把它关掉了。
+    if (this.state.list.includes(last)) this.activate(last)
   }
 
   /** 双击的文件正好在打开的文件夹里：用文件夹的授权打开，可以直接保存，也不会重复打开两份。 */
@@ -122,10 +151,10 @@ export class Tabs extends Store<TabsState> {
     }
   }
 
-  openInFolder(dir: FileSystemDirectoryHandle, path: string[], handle: FileSystemFileHandle, options: { background?: boolean; anchor?: string } = {}): void {
+  openInFolder(dir: FileSystemDirectoryHandle, path: string[], handle: FileSystemFileHandle, options: OpenOptions = {}): Tab | null | Promise<Tab | null> {
     const id = dir === project.state.dir ? `proj:${project.state.id}/${path.join('/')}` : ''
-    if (id) this.place(id, handle.name, (s) => s.openHandle(handle, { id, place: { dir, base: path.slice(0, -1) } }), options)
-    else void this.openHandle(handle, options)
+    if (id) return this.place(id, handle.name, (s) => s.openHandle(handle, { id, place: { dir, base: path.slice(0, -1) } }), options)
+    return this.openHandle(handle, options)
   }
 
   async openPath(path: string, options: { background?: boolean } = {}): Promise<void> {
@@ -139,12 +168,12 @@ export class Tabs extends Store<TabsState> {
     this.openInFolder(dir, parts, handle, options)
   }
 
-  async openHandle(handle: FileSystemFileHandle, options: { id?: string; background?: boolean; anchor?: string } = {}): Promise<void> {
+  async openHandle(handle: FileSystemFileHandle, options: OpenOptions & { id?: string } = {}): Promise<Tab | null> {
     const { dir, status } = project.state
     const path = dir && status === 'ready' ? await dir.resolve(handle).catch(() => null) : null
     if (dir && path) return this.openInFolder(dir, path, handle, options)
     const id = options.id ?? (await knownId(handle)) ?? undefined
-    this.place(id ?? `pick:${++this.serial}`, handle.name, (s) => s.openHandle(handle, { id }), options)
+    return this.place(id ?? `pick:${++this.serial}`, handle.name, (s) => s.openHandle(handle, { id }), options)
   }
 
   /** 新建空白文档，或打开一段现成的文字。 */
@@ -202,7 +231,7 @@ export class Tabs extends Store<TabsState> {
   }
 
   async openRecent(id: string, name: string, url: string | null): Promise<void> {
-    if (url) return this.openUrl(url)
+    if (url) return void (await this.openUrl(url))
     const handle = await handles.get(id)
     if (!handle) return shell.toast('这个文件的访问记录已失效，请重新选择', 'error')
     const place = await this.placeOf(id)

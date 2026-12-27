@@ -2,55 +2,21 @@
  * 合并标签：在系统里双击的文件，交给已经打开的 Quokkadown，自己这个浏览器标签随后关掉。
  * 任何一步没有回应，就在这里照常打开，不会丢掉用户要看的文件。
  */
+import { CHANNEL, give, readers, type Message } from '../extension/merge'
 import { getPrefs } from '../platform/prefs'
 
-type Message =
-  | { t: 'who'; from: string }
-  | { t: 'here'; from: string; to: string; seen: number }
-  | { t: 'open'; from: string; to: string; url: string }
-  | { t: 'taken'; from: string; to: string }
+/** 接收文件：url 是要显示的，others 只放到后面。显示出来（或确定打不开）之后才算完成。 */
+type Receive = (url: string | null, others: string[]) => Promise<void>
 
 const me = crypto.randomUUID()
-const NAME = 'quokkadown'
-const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+const isFile = (url: unknown): url is string => typeof url === 'string' && /^file:\/\//i.test(url)
 
-/** 还有没有别的 Quokkadown 页面开着。查不到时按“可能有”处理。 */
-async function others(): Promise<boolean> {
-  try {
-    const page = chrome.runtime.getURL('app.html')
-    const list = await chrome.runtime.getContexts({ contextTypes: ['TAB' as chrome.runtime.ContextType] })
-    return list.filter((c) => c.documentUrl?.startsWith(page)).length > 1
-  } catch {
-    return true
-  }
-}
+/** 别的 Quokkadown 页面有几个。查不到时按“可能有”处理。 */
+const others = () => readers().then((list) => list.length - 1, () => Infinity)
 
 async function ask(url: string): Promise<boolean> {
-  if (!(await others())) return false
-  const channel = new BroadcastChannel(NAME)
-  try {
-    const found: { id: string; seen: number }[] = []
-    let first = () => {}
-    let taken = () => {}
-    const some = new Promise<void>((r) => (first = r))
-    const done = new Promise<void>((r) => (taken = r))
-    channel.onmessage = ({ data }: MessageEvent<Message>) => {
-      if (data.t === 'here' && data.to === me) {
-        found.push({ id: data.from, seen: data.seen })
-        first()
-      } else if (data.t === 'taken' && data.to === me) taken()
-    }
-    channel.postMessage({ t: 'who', from: me } satisfies Message)
-    // 有页面正忙着排版时回应会慢一些；有一个回应后再稍等，看有没有更近用过的。
-    await Promise.race([some, wait(900)])
-    if (!found.length) return false
-    await wait(40)
-    const host = found.sort((a, b) => b.seen - a.seen)[0].id
-    channel.postMessage({ t: 'open', from: me, to: host, url } satisfies Message)
-    return await Promise.race([done.then(() => true), wait(1500).then(() => false)])
-  } finally {
-    channel.close()
-  }
+  const count = await others()
+  return count > 0 && give(url, count)
 }
 
 /** 一次选中几个文件打开时，几个页面会同时启动；排队进行，后来的才找得到先来的。 */
@@ -60,18 +26,19 @@ async function inTurn<T>(run: () => Promise<T>): Promise<T> {
 
 let seen = Date.now()
 
-function host(open: (url: string) => void): void {
-  const channel = new BroadcastChannel(NAME)
+function host(receive: Receive): void {
+  const channel = new BroadcastChannel(CHANNEL)
   const touch = () => void (document.visibilityState === 'visible' && (seen = Date.now()))
   addEventListener('focus', touch)
   document.addEventListener('visibilitychange', touch)
   channel.onmessage = async ({ data }: MessageEvent<Message>) => {
     if (!getPrefs().tabs) return
     if (data.t === 'who') channel.postMessage({ t: 'here', from: me, to: data.from, seen } satisfies Message)
-    else if (data.t === 'open' && data.to === me && /^file:\/\//i.test(data.url)) {
-      open(data.url)
+    else if (data.t === 'open' && data.to === me && (data.url === null || isFile(data.url))) {
+      // 内容排好了再切过来，不让人看到中间的空白。
+      await receive(data.url, (data.others ?? []).filter(isFile))
       // 先把自己切到前面，对方再关闭，浏览器才不会跳到别的标签。
-      try {
+      if (data.url !== null) try {
         const tab = await chrome.tabs.getCurrent()
         if (tab?.id !== undefined) await chrome.tabs.update(tab.id, { active: true })
         if (tab?.windowId !== undefined) await chrome.windows.update(tab.windowId, { focused: true })
@@ -80,10 +47,11 @@ function host(open: (url: string) => void): void {
     }
   }
   addEventListener('pagehide', () => channel.close())
+  channel.postMessage({ t: 'ready', from: me } satisfies Message)
 }
 
 /** 返回 true 表示文件已交给别的页面，这一页正在关闭。 */
-export function start(url: string | null, open: (url: string) => void): Promise<boolean> {
+export function start(url: string | null, receive: Receive): Promise<boolean> {
   return inTurn(async () => {
     if (url && getPrefs().tabs && (await ask(url).catch(() => false))) {
       const tab = await chrome.tabs.getCurrent().catch(() => undefined)
@@ -91,7 +59,7 @@ export function start(url: string | null, open: (url: string) => void): Promise<
       else window.close()
       return true
     }
-    host(open)
+    host(receive)
     return false
   })
 }

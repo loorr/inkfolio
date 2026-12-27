@@ -57,6 +57,12 @@ export function App({ opening }: { opening: boolean }) {
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   }, [dark])
+  useEffect(() => {
+    // theme.js 要在第一帧之前知道设置，而扩展的存储只能异步读取，所以另记一份。
+    try {
+      localStorage.setItem('theme', prefs.theme)
+    } catch { /* 记不下只是可能先闪一下另一种底色 */ }
+  }, [prefs.theme])
 
   // 标签页标题
   useEffect(() => {

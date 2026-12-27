@@ -76,6 +76,20 @@ export class Session extends Store<SessionState> {
     }
   }
 
+  /** 等到读完（或读不出来），最多等 ms 毫秒。 */
+  settled(ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      const done = () => {
+        off()
+        clearTimeout(timer)
+        resolve()
+      }
+      const off = this.subscribe(() => this.state.phase !== 'loading' && done())
+      const timer = setTimeout(done, ms)
+      if (this.state.phase !== 'loading') done()
+    })
+  }
+
   /** 再试一次。必须能由点击触发，浏览器才允许弹出授权。 */
   async retry(): Promise<void> {
     await this.again?.()

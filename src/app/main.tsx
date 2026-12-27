@@ -16,9 +16,9 @@ const view = params.get('view')
 // 刷新页面时有上次的记录；新开的标签没有。
 const saved = Tabs.saved()
 
-const moved = await start(saved ? null : file, (url) => {
-  shell.open(null)
-  void tabs.openUrl(url)
+const moved = await start(saved ? null : file, (url, others) => {
+  if (url) shell.open(null)
+  return tabs.receive(url, others)
 })
 if (!moved) {
   if (view === 'settings' || view === 'guide') shell.open(view)

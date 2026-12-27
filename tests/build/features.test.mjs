@@ -248,6 +248,46 @@ test('标签：合并、切换不丢状态、关闭、刷新后恢复、开关',
     await until(() => /发现上次没有保存的草稿/.test(p.text('.banner')), '草稿')
     assert.equal(readFileSync(b, 'utf8'), '# 乙文\n\n正文\n')
   })
+  await t.test('接收文件时不闪：新内容排好之前一直显示原来的文档，未保存的内容还在', async () => {
+    await p.click('恢复草稿')
+    const before = p.$$('.doc-tab').length
+    const d = write('丁.md', '# 丁文\n')
+    const e = write('戊.md', '# 戊文\n')
+    const seen = []
+    const look = () => {
+      const h = p.text(`${LIVE} .doc h1`)
+      if (h !== seen.at(-1)) seen.push(h)
+    }
+    look()
+    const watch = new p.window.MutationObserver(look)
+    watch.observe(p.window.document.body, { subtree: true, childList: true, attributes: true })
+    const old = seen[0]
+    const send = async (url, others) => {
+      const ch = new RealChannel('quokkadown')
+      const got = []
+      ch.onmessage = (m) => got.push(m.data)
+      ch.postMessage({ t: 'who', from: 't' })
+      await until(() => got.length, '应答')
+      ch.postMessage({ t: 'open', from: 't', to: got[0].from, url, others })
+      await until(() => got.some((m) => m.t === 'taken'), '接收')
+      ch.close()
+    }
+    const focused = p.chrome.tabs.updated.length
+    await send(null, [urlOf(d)])
+    assert.equal(p.chrome.tabs.updated.length, focused, '同一批里晚到的文件不抢到前面')
+    assert.deepEqual(seen, [old])
+    assert.equal(p.$('.doc-tab.on').previousElementSibling.querySelector('.tab-name').textContent, '丁.md', '排在正在看的文档前面')
+    await send(urlOf(e), [])
+    assert.equal(p.text(`${LIVE} .doc h1`), '戊文', '回应时内容已经排好')
+    assert.deepEqual(seen, [old, '戊文'], '中间没有空白')
+    assert.equal(p.$$('.doc-tab').length, before + 2)
+    watch.disconnect()
+    assert.ok(docTab(p, '乙').classList.contains('dirty-tab'))
+    await p.click(docTab(p, '戊').querySelector('.tab-close'))
+    await p.click(docTab(p, '丁').querySelector('.tab-close'))
+    await press(p, docTab(p, '乙'))
+    await p.click('撤销')
+  })
   const kept = p.sessionStorage()
   assert.deepEqual(p.errors, [])
   await p.close()
@@ -284,7 +324,7 @@ test('标签：把文件交给已经打开的 Quokkadown，自己关闭；没有
       if (answer) host.postMessage({ t: 'taken', from: data.to, to: data.from })
     }
   }
-  const p = await openPage(page(f) + '#x', { others: 1 })
+  const p = await openPage(page(f) + '#x', { others: 2 })
   await until(() => p.chrome.tabs.removed.length, '关闭自己')
   assert.deepEqual(opened, [['recent', urlOf(f) + '#x']], '交给最近用过的那个页面，锚点也带上')
   assert.equal(p.$('.workspace'), null)

@@ -45,13 +45,14 @@ test('CSS 引用的字体都随包提供', () => {
 })
 
 /** 在模拟的页面里执行真正的 content script。 */
-async function runRedirect({ url, type = 'text/plain', prefs, frame = false, reachable = true }) {
+async function runRedirect({ url, type = 'text/plain', prefs, frame = false, reachable = true, merged = false }) {
   const calls = []
+  const asked = []
   const style = { visibility: '', removeProperty() { this.visibility = '' } }
   const ctx = {
     location: { href: url, replace: (u) => calls.push(u) },
     document: { contentType: type, documentElement: { style } },
-    chrome: { runtime: { getURL: (p) => 'chrome-extension://id/' + p, sendMessage: async (m) => void calls.push(['后台', m.url]) }, storage: { local: { get: async () => ({ prefs }) } } },
+    chrome: { runtime: { getURL: (p) => 'chrome-extension://id/' + p, sendMessage: async (m) => (m.type === 'merge' ? (asked.push(m.url), merged) : void calls.push(['后台', m.url])) }, storage: { local: { get: async () => ({ prefs }) } } },
     encodeURIComponent,
     fetch: async () => (reachable ? { ok: true } : Promise.reject(new TypeError('blocked'))),
   }
@@ -59,17 +60,36 @@ async function runRedirect({ url, type = 'text/plain', prefs, frame = false, rea
   ctx.top = frame ? {} : ctx
   runInContext(readFileSync(join(dist, 'redirect.js'), 'utf8'), createContext(ctx))
   await new Promise((r) => setTimeout(r, 5))
-  return { calls, hidden: style.visibility === 'hidden' }
+  return { calls, hidden: style.visibility === 'hidden', asked, scheme: style.colorScheme }
 }
 test('content script：中文路径、锚点、关闭开关、目录', async () => {
   const url = 'file:///Users/j/%E6%A1%8C%E9%9D%A2/a%20b.md'
   assert.deepEqual((await runRedirect({ url: url + '#x' })).calls, [`chrome-extension://id/app.html?file=${encodeURIComponent(url)}#x`])
   assert.equal(new URL((await runRedirect({ url })).calls[0]).searchParams.get('file'), url)
-  assert.deepEqual(await runRedirect({ url, prefs: { autoOpen: false } }), { calls: [], hidden: false })
+  assert.deepEqual(await runRedirect({ url, prefs: { autoOpen: false } }), { calls: [], hidden: false, asked: [], scheme: undefined })
   assert.deepEqual((await runRedirect({ url, type: 'text/html' })).calls, [])
   assert.deepEqual((await runRedirect({ url, frame: true })).calls, [])
   assert.equal((await runRedirect({ url, type: 'text/markdown' })).calls.length, 1)
   assert.deepEqual((await runRedirect({ url, reachable: false })).calls, [['后台', `chrome-extension://id/app.html?file=${encodeURIComponent(url)}`]])
+})
+test('content script：合并标签时先问后台脚本，已经交出去就不再载入阅读页', async () => {
+  const url = 'file:///a.md'
+  const moved = await runRedirect({ url: url + '#x', merged: true, prefs: { theme: 'dark' } })
+  assert.deepEqual(moved, { calls: [], hidden: true, asked: [url + '#x'], scheme: 'dark' })
+  const alone = await runRedirect({ url })
+  assert.deepEqual([alone.calls.length, alone.asked], [1, [url]])
+  const off = await runRedirect({ url, prefs: { tabs: false } })
+  assert.deepEqual([off.calls.length, off.asked], [1, []])
+})
+test('阅读页：深浅色在第一帧之前定好', () => {
+  const html = readFileSync(join(dist, 'app.html'), 'utf8')
+  assert.ok(html.indexOf('theme.js') > 0 && html.indexOf('theme.js') < html.indexOf('type="module"'))
+  const run = (saved, dark) => {
+    const dataset = {}
+    runInContext(readFileSync(join(dist, 'theme.js'), 'utf8'), createContext({ localStorage: { getItem: () => saved }, matchMedia: () => ({ matches: dark }), document: { documentElement: { dataset } } }))
+    return dataset.theme
+  }
+  assert.deepEqual([run(null, true), run('system', false), run('dark', false), run('light', true)], ['dark', 'light', 'dark', 'light'])
 })
 test('后台脚本：首次安装打开引导，点图标打开主页', () => {
   const opened = []
