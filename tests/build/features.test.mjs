@@ -534,11 +534,15 @@ test('自动隐藏工具栏：默认关闭；打开后移到顶部才出现，�
   await p.close()
 })
 
-test('快捷键：主页上就能新建、打开、看设置；查找在分屏里随处可用，阅读时留给浏览器', async () => {
+test('快捷键：主页上就能新建、打开、看设置；查找在分屏里随处可用，阅读时留给浏览器', async (t) => {
   const p = await openPage('app.html')
+  t.after(() => p.close()) // 失败时也要关，否则进程不退出
   await until(() => p.$('.home'), '主页')
-  await p.key('f', { altKey: true })
-  await until(() => /请先打开文件夹/.test(p.text('.toast')), '没有文件夹时说明')
+  // 主页刚画出来时按键监听可能还没装上，慢的机器上要多按一次。
+  await until(async () => {
+    await p.key('f', { altKey: true })
+    return /请先打开文件夹/.test(p.text('.toast'))
+  }, '没有文件夹时说明')
   await p.key(',', { altKey: true, code: 'Comma' })
   assert.ok(p.$('.settings'))
   await p.key('n', { altKey: true })
@@ -565,5 +569,4 @@ test('快捷键：主页上就能新建、打开、看设置；查找在分屏�
   await p.key('o', { altKey: true })
   assert.equal(picked, 1)
   assert.deepEqual(p.errors, [])
-  await p.close()
 })
