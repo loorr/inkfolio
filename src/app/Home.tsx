@@ -32,7 +32,7 @@ export function Guide() {
           <>
             <p>Chrome 默认不让扩展读取本地文件，这个开关只能由你亲手打开。</p>
             <ol>
-              <li><button type="button" className="link" onClick={openSettingsPage}>打开“墨页”的扩展详情页</button></li>
+              <li><button type="button" className="link" onClick={openSettingsPage}>打开“墨笺”的扩展详情页</button></li>
               <li>找到<strong>允许访问文件网址</strong>（Allow access to file URLs），把它打开。</li>
               <li>回到这个页面，第一步会自动打勾。已经打开的 Markdown 标签页要刷新一次。</li>
             </ol>
@@ -77,7 +77,7 @@ export function Home() {
   return (
     <main className="home">
       <div className="home-inner">
-        <h1>墨页</h1>
+        <h1>墨笺</h1>
         <p className="lead">阅读、编辑和排版本地 Markdown 文档。</p>
         <div className="home-actions">
           <button type="button" className="primary" onClick={() => void session.pick()}><Icon name="open" size={17} /> 打开文件</button>
@@ -128,7 +128,7 @@ export function ErrorPage() {
     <main className="home">
       <div className="home-inner">
         <h1>{denied ? '需要你打开一个开关' : '打不开这个文件'}</h1>
-        <p className="lead">{denied ? 'Chrome 还不允许墨页读取本地文件。按下面第一步打开后，这份文档会自动显示。' : error.message}</p>
+        <p className="lead">{denied ? 'Chrome 还不允许墨笺读取本地文件。按下面第一步打开后，这份文档会自动显示。' : error.message}</p>
         {denied ? <Guide /> : (
           <div className="home-actions">
             {error.url && <button type="button" className="primary" onClick={() => void session.openUrl(error.url!)}>重试</button>}

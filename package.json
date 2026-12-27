@@ -1,9 +1,9 @@
 {
-  "name": "inkpage",
+  "name": "inkfolio",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "墨页：本地 Markdown 阅读、编辑与专业 PDF 排版 Chrome 扩展",
+  "description": "墨笺：本地 Markdown 阅读、编辑与专业 PDF 排版 Chrome 扩展",
   "license": "MIT",
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

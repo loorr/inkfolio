@@ -1,4 +1,4 @@
-# 墨页（Inkpage）
+# 墨笺（Inkfolio）
 
 本地 Markdown 阅读、编辑、PDF 排版与中英互译的 Chrome 扩展（Manifest V3）。
 

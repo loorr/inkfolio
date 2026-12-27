@@ -22,7 +22,7 @@ def pack(name, entries):
     print(f'{target}  {target.stat().st_size / 1048576:.1f} MB')
 
 guide = ROOT / 'docs/安装和使用.md'
-ext = f'inkpage-extension-{version}'
+ext = f'inkfolio-extension-{version}'
 pack(f'{ext}.zip', [(p, f'{ext}/{p.relative_to(ROOT / "dist").as_posix()}') for p in sorted((ROOT / 'dist').rglob('*')) if p.is_file()] + [(guide, '安装和使用.md')])
-src = f'inkpage-source-{version}'
+src = f'inkfolio-source-{version}'
 pack(f'{src}.zip', [(p, f'{src}/{p.relative_to(ROOT).as_posix()}') for p in walk(ROOT)])

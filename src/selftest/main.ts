@@ -21,7 +21,7 @@ out.innerHTML = `<div class="home-inner" style="padding-top:48px;max-width:820px
 document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 
 const list = document.getElementById('list')!
-const lines: string[] = [`墨页 ${chrome.runtime.getManifest().version}`, navigator.userAgent]
+const lines: string[] = [`墨笺 ${chrome.runtime.getManifest().version}`, navigator.userAgent]
 
 async function check(name: string, run: () => Promise<string>, optional = false) {
   const li = document.createElement('li')
@@ -112,7 +112,7 @@ await check('分页预览', async () => {
   return `${canvas.width} × ${canvas.height} 像素`
 })
 
-document.title = lines.some((l) => l.startsWith('✗')) ? '墨页自检：有问题' : '墨页自检：通过'
+document.title = lines.some((l) => l.startsWith('✗')) ? '墨笺自检：有问题' : '墨笺自检：通过'
 const copy = document.getElementById('copy') as HTMLButtonElement
 copy.disabled = false
 copy.onclick = () => void navigator.clipboard.writeText(lines.join('\n')).then(() => (copy.textContent = '已复制'))

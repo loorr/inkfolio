@@ -49,7 +49,7 @@ async function request(url: string, init: RequestInit, name: string, signal: Abo
   } catch (e) {
     if (signal.aborted) throw new DOMException('已取消', 'AbortError')
     if (limit.aborted) throw new TranslateError('network', `${name}超过 ${timeout / 1000} 秒没有响应`)
-    throw new TranslateError('network', `连不上${name}：请检查网络、接口地址，以及是否允许墨页访问这个网址（${(e as Error).message}）`)
+    throw new TranslateError('network', `连不上${name}：请检查网络、接口地址，以及是否允许墨笺访问这个网址（${(e as Error).message}）`)
   }
   let body: unknown = null
   try {

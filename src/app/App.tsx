@@ -41,7 +41,7 @@ export function App() {
 
   // 标签页标题
   useEffect(() => {
-    if (!open || !s.doc) return void (document.title = '墨页')
+    if (!open || !s.doc) return void (document.title = '墨笺')
     const id = setTimeout(() => {
       const parsed = api.current?.parsed()
       const title = parsed ? titleOf(parsed, s.doc!.name) : s.doc!.name
