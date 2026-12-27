@@ -1,8 +1,8 @@
 <p align="center"><img src="public/icons/icon-128.png" width="88" alt="墨笺图标"></p>
-<h1 align="center">墨笺 · Inkfolio</h1>
+<h1 align="center">墨笺 Inkfolio：Markdown 阅读、编辑与 PDF 排版</h1>
 <p align="center">在 Chrome 里阅读、编辑和排版本地 Markdown，支持 LaTeX 公式、Mermaid 图表、PDF 导出和中英互译。</p>
 <p align="center">
-  <a href="https://github.com/loorr/inkfolio/actions/workflows/ci.yml"><img src="https://github.com/loorr/inkfolio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/loorr/inkfolio-markdown/actions/workflows/ci.yml"><img src="https://github.com/loorr/inkfolio-markdown/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT 许可证"></a>
 </p>
 <p align="center"><a href="README.md">English</a> · 简体中文</p>
@@ -26,7 +26,7 @@
 
 需要桌面版 Chrome 116 或更新的版本；自带的翻译需要 Chrome 138 或更新的版本。
 
-1. 从 [Releases](https://github.com/loorr/inkfolio/releases) 下载 `inkfolio-extension-*.zip`，解压到一个不会移动的位置。也可以按下一节从源码构建。
+1. 从 [Releases](https://github.com/loorr/inkfolio-markdown/releases) 下载 `inkfolio-extension-*.zip`，解压到一个不会移动的位置。也可以按下一节从源码构建。
 2. 打开 `chrome://extensions`，开启**开发者模式**。
 3. 点**加载已解压的扩展程序**，选中 `inkfolio-extension` 文件夹（自己构建的选 `dist`）。
 4. 在扩展的**详细信息**里，打开**允许访问文件网址**。
@@ -38,8 +38,8 @@
 需要 Node.js 22.22.2 以上的 22.x，或 24.15 以上。
 
 ```bash
-git clone https://github.com/loorr/inkfolio.git
-cd inkfolio
+git clone https://github.com/loorr/inkfolio-markdown.git
+cd inkfolio-markdown
 npm ci
 npm run build
 ```

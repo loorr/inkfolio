@@ -5,9 +5,9 @@
   "type": "module",
   "description": "墨笺：本地 Markdown 阅读、编辑与专业 PDF 排版 Chrome 扩展",
   "license": "MIT",
-  "homepage": "https://github.com/loorr/inkfolio#readme",
-  "repository": { "type": "git", "url": "git+https://github.com/loorr/inkfolio.git" },
-  "bugs": "https://github.com/loorr/inkfolio/issues",
+  "homepage": "https://github.com/loorr/inkfolio-markdown#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/loorr/inkfolio-markdown.git" },
+  "bugs": "https://github.com/loorr/inkfolio-markdown/issues",
   "keywords": ["markdown", "chrome-extension", "markdown-viewer", "markdown-editor", "pdf-export", "latex", "katex", "mermaid", "typst", "translation"],
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

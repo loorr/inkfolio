@@ -1,8 +1,8 @@
 <p align="center"><img src="public/icons/icon-128.png" width="88" alt="Inkfolio icon"></p>
-<h1 align="center">Inkfolio</h1>
+<h1 align="center">Inkfolio: Markdown Viewer, Editor &amp; PDF Exporter</h1>
 <p align="center">Read, edit and typeset local Markdown in Chrome, with LaTeX math, Mermaid diagrams, PDF export and Chinese–English translation.</p>
 <p align="center">
-  <a href="https://github.com/loorr/inkfolio/actions/workflows/ci.yml"><img src="https://github.com/loorr/inkfolio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/loorr/inkfolio-markdown/actions/workflows/ci.yml"><img src="https://github.com/loorr/inkfolio-markdown/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
 </p>
 <p align="center">English · <a href="README.zh-CN.md">简体中文</a></p>
@@ -29,7 +29,7 @@
 
 Requires desktop Chrome 116 or later; built-in translation requires Chrome 138 or later.
 
-1. Download `inkfolio-extension-*.zip` from [Releases](https://github.com/loorr/inkfolio/releases) and unzip it somewhere permanent, or build from source as shown below.
+1. Download `inkfolio-extension-*.zip` from [Releases](https://github.com/loorr/inkfolio-markdown/releases) and unzip it somewhere permanent, or build from source as shown below.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the `inkfolio-extension` folder (`dist` if you built it).
 4. Open the extension's **Details** and turn on **Allow access to file URLs**.
@@ -39,8 +39,8 @@ Requires desktop Chrome 116 or later; built-in translation requires Chrome 138 o
 Requires Node.js 22.22.2+ (22.x) or 24.15+.
 
 ```bash
-git clone https://github.com/loorr/inkfolio.git
-cd inkfolio
+git clone https://github.com/loorr/inkfolio-markdown.git
+cd inkfolio-markdown
 npm ci
 npm run build
 ```

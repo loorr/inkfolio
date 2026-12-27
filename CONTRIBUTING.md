@@ -4,7 +4,7 @@
 
 ## 反馈问题
 
-在 [Issues](https://github.com/loorr/inkfolio/issues) 里新建一条，附上能重现问题的最小 Markdown，以及主页底部“自检”生成的报告。不要贴出密钥或私密文档。安全问题请看 [SECURITY.md](SECURITY.md)。
+在 [Issues](https://github.com/loorr/inkfolio-markdown/issues) 里新建一条，附上能重现问题的最小 Markdown，以及主页底部“自检”生成的报告。不要贴出密钥或私密文档。安全问题请看 [SECURITY.md](SECURITY.md)。
 
 ## 修改代码
 
