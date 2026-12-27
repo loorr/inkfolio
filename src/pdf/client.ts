@@ -12,7 +12,7 @@ export class WorkerEngine implements EngineClient {
 
   private call<T>(method: string, args: unknown[]): Promise<T> {
     if (!this.worker) {
-      this.worker = new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module', name: 'inkpage-engine' })
+      this.worker = new Worker(new URL('./engine.worker.ts', import.meta.url), { type: 'module', name: 'quokkadown-engine' })
       this.worker.onmessage = (e: MessageEvent<Reply>) => {
         const p = this.pending.get(e.data.id)
         this.pending.delete(e.data.id)

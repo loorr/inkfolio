@@ -45,7 +45,7 @@ interface Saved {
   project: string
 }
 
-const STORE = 'inkpage.tabs'
+const STORE = 'quokkadown.tabs'
 
 export class Tabs extends Store<TabsState> {
   private serial = 0

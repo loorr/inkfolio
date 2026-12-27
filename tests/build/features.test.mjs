@@ -15,7 +15,7 @@ net.fetch = async () => {
   throw new TypeError('不应该有网络请求')
 }
 
-const dir = mkdtempSync(join(tmpdir(), 'inkpage-f-'))
+const dir = mkdtempSync(join(tmpdir(), 'quokkadown-f-'))
 const write = (name, text) => {
   const p = join(dir, name)
   mkdirSync(join(p, '..'), { recursive: true })
@@ -131,7 +131,7 @@ test('文件夹：文件树、打开、筛选、新建、直接保存、文档�
     assert.ok(p.$('.tree'))
   })
   await t.test('在系统里双击文件夹中的文件：沿用已打开的标签', async () => {
-    const c = new RealChannel('inkpage')
+    const c = new RealChannel('quokkadown')
     const got = []
     c.onmessage = (e) => got.push(e.data)
     c.postMessage({ t: 'who', from: 'x' })
@@ -184,7 +184,7 @@ test('标签：合并、切换不丢状态、关闭、刷新后恢复、开关',
   await until(() => p.text(`${LIVE} .doc h1`) === '甲文', '甲')
   assert.equal(p.$$('.doc-tab').length, 0, '只有一个文档时不显示标签栏')
   const give = async (f) => {
-    const ch = new RealChannel('inkpage')
+    const ch = new RealChannel('quokkadown')
     const got = []
     ch.onmessage = (e) => got.push(e.data)
     ch.postMessage({ t: 'who', from: 't' })
@@ -271,7 +271,7 @@ test('标签：合并、切换不丢状态、关闭、刷新后恢复、开关',
 
 test('标签：把文件交给已经打开的 Quokkadown，自己关闭；没有回应就在这里打开', async () => {
   const f = write('交接.md', '# 交接\n')
-  const host = new RealChannel('inkpage')
+  const host = new RealChannel('quokkadown')
   const opened = []
   let answer = true
   host.onmessage = ({ data }) => {

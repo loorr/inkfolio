@@ -1,5 +1,5 @@
 /* 阅读排版 */
-@font-face { font-family: "Inkpage Serif"; src: url("/fonts/NotoSerifSC-Regular.ttf"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-3FFFF; font-display: swap; }
+@font-face { font-family: "Quokkadown Serif"; src: url("/fonts/NotoSerifSC-Regular.ttf"); unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FF00-FFEF, U+20000-3FFFF; font-display: swap; }
 @font-face { font-family: "Source Serif 4"; src: url("/fonts/SourceSerif4-Regular.ttf"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Source Serif 4"; src: url("/fonts/SourceSerif4-Italic.ttf"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Source Serif 4"; src: url("/fonts/SourceSerif4-SemiBold.ttf"); font-weight: 600 700; font-display: swap; }
@@ -11,7 +11,7 @@
 @font-face { font-family: "Noto Sans SC"; src: url("/fonts/NotoSansSC-Bold.ttf"); font-weight: 600 700; font-display: swap; }
 
 .pane-preview {
-  --serif: "Source Serif 4", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Inkpage Serif", serif;
+  --serif: "Source Serif 4", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Quokkadown Serif", serif;
   --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
 }

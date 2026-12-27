@@ -39,12 +39,55 @@ export interface SavedProject {
 const STORES = ['handles', 'folders', 'drafts', 'recents', 'projects'] as const
 type Store = (typeof STORES)[number]
 
+const NAME = 'quokkadown'
+type Entry = [store: Store, key: IDBValidKey, value: unknown]
+
+/**
+ * 扩展改过名，数据库也跟着换了名字。扩展只有一个库，所以新库还不存在时，另外那个就是改名前的，
+ * 把里面的草稿和句柄读出来，放进新库。旧库不删；读不出来就从空库开始。
+ */
+async function inherit(): Promise<Entry[]> {
+  try {
+    const names = (await indexedDB.databases()).map((d) => d.name)
+    const old = names.find((n) => n && n !== NAME)
+    if (!old || names.includes(NAME)) return []
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const req = indexedDB.open(old)
+      req.onsuccess = () => resolve(req.result)
+      req.onerror = () => reject(req.error)
+    })
+    try {
+      const stores = STORES.filter((s) => db.objectStoreNames.contains(s))
+      if (!stores.length) return []
+      return await new Promise((resolve, reject) => {
+        const found: Entry[] = []
+        const tx = db.transaction(stores, 'readonly')
+        for (const s of stores) {
+          const req = tx.objectStore(s).openCursor()
+          req.onsuccess = () => {
+            if (!req.result) return
+            found.push([s, req.result.key, req.result.value])
+            req.result.continue()
+          }
+        }
+        tx.oncomplete = () => resolve(found)
+        tx.onabort = () => reject(tx.error)
+      })
+    } finally {
+      db.close()
+    }
+  } catch {
+    return []
+  }
+}
+
 let opening: Promise<IDBDatabase> | null = null
 function open(): Promise<IDBDatabase> {
-  return (opening ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open('inkpage', 2)
-    req.onupgradeneeded = () => {
+  return (opening ??= inherit().then((entries) => new Promise((resolve, reject) => {
+    const req = indexedDB.open(NAME, 2)
+    req.onupgradeneeded = (e) => {
       for (const s of STORES) if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s)
+      if (e.oldVersion === 0) for (const [s, key, value] of entries) req.transaction!.objectStore(s).put(value, key)
     }
     req.onsuccess = () => {
       // 新版本要升级数据库时让路，不把另一个标签页卡住。
@@ -58,7 +101,7 @@ function open(): Promise<IDBDatabase> {
       opening = null
       reject(req.error)
     }
-  }))
+  })))
 }
 
 async function run<T>(store: Store, mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {

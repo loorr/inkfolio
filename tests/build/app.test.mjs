@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DiskFile, DiskFolder, openPage, sleep, until } from './browser.mjs'
 
-const dir = join(mkdtempSync(join(tmpdir(), 'inkpage-')), '我的 文档')
+const dir = join(mkdtempSync(join(tmpdir(), 'quokkadown-')), '我的 文档')
 mkdirSync(dir)
 const file = join(dir, '测试 笔记.md')
 const START = '# 标题一\n\n正文 $x^2$ 与 **粗体**。\n\n- [ ] 待办\n- [x] 完成\n\n## 第二节\n\n$$\n\\frac{a}{b}\n$$\n\n[另一篇](./另一篇.md#节) [外链](https://example.com)\n\n![图](图片/图 1.png)\n\n```js\nconst a = 1\n```\n'

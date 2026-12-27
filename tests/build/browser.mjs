@@ -15,7 +15,7 @@ import { createCanvas, DOMMatrix, Path2D, ImageData } from '@napi-rs/canvas'
 import 'fake-indexeddb/auto'
 
 export const DIST = resolve(import.meta.dirname, '../../dist')
-export const ORIGIN = 'chrome-extension://inkpagetest'
+export const ORIGIN = 'chrome-extension://quokkadowntest'
 
 const realFetch = globalThis.fetch
 const RealChannel = globalThis.BroadcastChannel
@@ -169,7 +169,7 @@ globalThis.process = Object.create(process, { [Symbol.toStringTag]: { value: 'br
 let storage = {}
 const sessionData = {}
 
-const copies = mkdtempSync(join(tmpdir(), 'inkpage-dist-'))
+const copies = mkdtempSync(join(tmpdir(), 'quokkadown-dist-'))
 let count = 0
 function freshCopy() {
   const to = join(copies, String(++count))
@@ -233,7 +233,7 @@ export async function openPage(path, { chromeStorage, fileAccess = true, picker,
 
   const listeners = new Set()
   const chrome = {
-    runtime: { id: 'inkpagetest', getURL: (p) => `${ORIGIN}/${p}`, getManifest: () => JSON.parse(readFileSync(join(DIST, 'manifest.json'), 'utf8')) },
+    runtime: { id: 'quokkadowntest', getURL: (p) => `${ORIGIN}/${p}`, getManifest: () => JSON.parse(readFileSync(join(DIST, 'manifest.json'), 'utf8')) },
     extension: { isAllowedFileSchemeAccess: async () => (typeof fileAccess === 'function' ? fileAccess() : fileAccess) },
     storage: {
       local: {

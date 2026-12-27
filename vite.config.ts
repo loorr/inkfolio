@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => {
       publicDir: false,
       build: {
         outDir: 'dist', emptyOutDir: false, target: 'chrome116', minify: false,
-        lib: { entry: resolve(root, `src/extension/${mode}.ts`), formats: ['iife'], name: `inkpage_${mode}`, fileName: () => `${mode}.js` },
+        lib: { entry: resolve(root, `src/extension/${mode}.ts`), formats: ['iife'], name: `quokkadown_${mode}`, fileName: () => `${mode}.js` },
       },
     }
   return {

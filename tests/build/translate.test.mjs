@@ -11,7 +11,7 @@ const mock = await startMock()
 net.fetch = mock.fetch
 after(() => mock.close())
 
-const dir = mkdtempSync(join(tmpdir(), 'inkpage-tr-'))
+const dir = mkdtempSync(join(tmpdir(), 'quokkadown-tr-'))
 mkdirSync(join(dir, '图片 素材'))
 const file = join(dir, '设计说明.md')
 const source = readFileSync(resolve(import.meta.dirname, '../../samples/06-长篇技术文档.md'), 'utf8')

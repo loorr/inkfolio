@@ -11,7 +11,7 @@ type Message =
   | { t: 'taken'; from: string; to: string }
 
 const me = crypto.randomUUID()
-const NAME = 'inkpage'
+const NAME = 'quokkadown'
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
 /** 还有没有别的 Quokkadown 页面开着。查不到时按“可能有”处理。 */
@@ -55,7 +55,7 @@ async function ask(url: string): Promise<boolean> {
 
 /** 一次选中几个文件打开时，几个页面会同时启动；排队进行，后来的才找得到先来的。 */
 async function inTurn<T>(run: () => Promise<T>): Promise<T> {
-  return navigator.locks ? navigator.locks.request('inkpage-open', run) : run()
+  return navigator.locks ? navigator.locks.request('quokkadown-open', run) : run()
 }
 
 let seen = Date.now()

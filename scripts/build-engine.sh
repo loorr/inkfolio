@@ -4,10 +4,10 @@
 set -e
 cd "$(dirname "$0")/.."
 TARGET="${CARGO_TARGET_DIR:-$PWD/engine/target}"
-OUT="$TARGET/inkpage-bindgen"
+OUT="$TARGET/quokkadown-bindgen"
 mkdir -p "$OUT" vendor/engine
 (cd engine && CARGO_TARGET_DIR="$TARGET" cargo build --release --target wasm32-unknown-unknown)
-"${WASM_BINDGEN:-wasm-bindgen}" --target web --out-name engine --out-dir "$OUT" "$TARGET/wasm32-unknown-unknown/release/inkpage_engine.wasm"
+"${WASM_BINDGEN:-wasm-bindgen}" --target web --out-name engine --out-dir "$OUT" "$TARGET/wasm32-unknown-unknown/release/quokkadown_engine.wasm"
 # 逐项写明特性：--all-features 会产出浏览器不认识的模块。
 ./node_modules/.bin/wasm-opt --mvp-features --enable-bulk-memory --enable-bulk-memory-opt --enable-sign-ext \
   --enable-nontrapping-float-to-int --enable-mutable-globals --enable-reference-types --enable-multivalue \
