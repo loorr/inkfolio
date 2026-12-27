@@ -9,7 +9,8 @@ import { blockEndLine, blockLine, blockStart, type ParsedDoc } from '../core/par
 import { escapeHtml, numberFootnotes, renderNode, type RenderContext } from '../core/render-html'
 import { toUnits, type Unit } from '../core/units'
 import { collectMacros } from '../math/macros'
-import { sanitize } from './sanitize'
+import { renderDiagram } from '../diagram/mermaid'
+import { sanitize, sanitizeSvg } from './sanitize'
 
 export interface PreviewHost {
   /** 图片地址 → 可以加载的地址；返回说明文字表示不能显示 */
@@ -43,6 +44,9 @@ export class Preview {
   private ctx: RenderContext = { definitions: new Map(), footnotes: new Map(), macros: new Map() }
   private sig = ''
   private breaks = false
+  private dark = false
+  /** 正在编辑图表时，新图画好之前先留着旧图，避免闪动 */
+  private stale: Element | null = null
   private idle = 0
   private io: IntersectionObserver | null = null
   private doc: ParsedDoc | null = null
@@ -74,6 +78,13 @@ export class Preview {
     if (this.breaks === on) return
     this.breaks = on
     if (this.doc) this.update(this.doc)
+  }
+
+  /** 深浅色切换：图表的颜色写在图里，要重画。 */
+  setDark(on: boolean): void {
+    if (this.dark === on) return
+    this.dark = on
+    this.loadDiagrams(this.root)
   }
 
   /** 图片权限等外部条件变了，重新解析图片地址。 */
@@ -109,6 +120,8 @@ export class Preview {
     for (const m of old) if (m.sig === this.sig) pool.set(m.key[0], [...(pool.get(m.key[0]) ?? []), m])
     const fresh: Mounted[] = []
     const fragment = document.createDocumentFragment()
+    const single = old.length === 1 && units.length - head - tail === 1
+    this.stale = single ? old[0].el.querySelector('.diagram-view > svg') : null
     units.slice(head, units.length - tail).forEach((unit, i) => {
       const reuse = pool.get(unit.blocks[0].node)?.find((m) => same(m, unit))
       if (reuse) {
@@ -128,6 +141,7 @@ export class Preview {
       }
       fragment.append(el)
     })
+    this.stale = null
     const keep = new Set(fresh)
     for (const m of old) if (!keep.has(m)) {
       this.io?.unobserve(m.el)
@@ -164,6 +178,7 @@ export class Preview {
     m.el.replaceChildren(fragment)
     if (isTranslation(m.unit.blocks[0].node as Nodes)) m.el.dataset.translation = ''
     this.loadImages(m.el)
+    this.loadDiagrams(m.el)
     this.fillToc(m.el)
     if (m.el.querySelector('[data-heading]')) this.assignHeadings()
   }
@@ -229,6 +244,7 @@ export class Preview {
     this.notes.replaceChildren(ol)
     this.root.append(this.notes)
     this.loadImages(this.notes)
+    this.loadDiagrams(this.notes)
   }
 
   private assignHeadings(): void {
@@ -276,6 +292,59 @@ export class Preview {
       this.host.resolveImage(src).then(
         (r) => ('url' in r ? (img.src = r.url) : fail(r.blocked, r.action)),
         () => fail('图片没有载入'),
+      )
+    }
+  }
+
+  /** Mermaid 代码块换成图。源码留在里面，出错或者要看源码时还能显示。 */
+  private loadDiagrams(scope: ParentNode): void {
+    for (const block of scope.querySelectorAll<HTMLElement>('[data-diagram]')) {
+      const code = block.querySelector('code')?.textContent?.replace(/\n$/, '') ?? ''
+      const theme = this.dark ? 'dark' : 'light'
+      block.dataset.diagram = theme
+      let view = block.querySelector<HTMLElement>('.diagram-view')
+      if (!view) {
+        view = document.createElement('div')
+        view.className = 'diagram-view'
+        if (this.stale) view.append(this.stale)
+        const size = document.createElement('button')
+        size.type = 'button'
+        size.className = 'code-copy'
+        size.dataset.diagramSize = ''
+        size.textContent = '原始大小'
+        const toggle = document.createElement('button')
+        toggle.type = 'button'
+        toggle.className = 'code-copy'
+        toggle.dataset.diagramSource = ''
+        toggle.textContent = '源码'
+        block.querySelector('.code-bar')?.prepend(size, toggle)
+        block.prepend(view)
+      }
+      const box = view
+      void renderDiagram(code, theme).then(
+        (r) => {
+          // 等待期间又换了主题，以后一次为准。
+          if (block.dataset.diagram !== theme) return
+          const svg = 'svg' in r ? sanitizeSvg(r.svg) : null
+          const why = 'error' in r ? r : null
+          block.querySelector('.diagram-error')?.remove()
+          block.classList.toggle('diagram-ok', !!svg)
+          if (svg && 'width' in r) {
+            svg.setAttribute('width', String(r.width))
+            svg.setAttribute('height', String(r.height))
+            box.replaceChildren(svg)
+          } else {
+            box.replaceChildren()
+            const p = document.createElement('p')
+            p.className = 'diagram-error'
+            p.textContent = `这个图表没有画出来：${why?.error ?? '内容不受支持'}`
+            block.append(p)
+          }
+        },
+        () => {
+          block.classList.remove('diagram-ok')
+          box.replaceChildren()
+        },
       )
     }
   }
@@ -329,6 +398,20 @@ export class Preview {
       )
       return
     }
+    const source = target.closest<HTMLElement>('[data-diagram-source]')
+    if (source) {
+      const on = source.closest('.code-block')!.classList.toggle('show-source')
+      source.textContent = on ? '图表' : '源码'
+      return
+    }
+    const size = target.closest<HTMLElement>('[data-diagram-size]')
+    if (size) {
+      const on = size.closest('.code-block')!.classList.toggle('full-size')
+      size.textContent = on ? '适合宽度' : '原始大小'
+      return
+    }
+    const wrong = target.closest('.diagram-error')
+    if (wrong && m) return this.host.jumpToSource(base + Number(wrong.closest<HTMLElement>('[data-offset]')?.dataset.offset ?? 0))
     const task = target.closest<HTMLInputElement>('input[data-task]')
     if (task) {
       if (m) this.host.toggleTask(base + Number(task.dataset.task), task.checked)
@@ -343,7 +426,7 @@ export class Preview {
     }
     const a = target.closest('a')
     if (!a) return
-    const href = a.getAttribute('href')
+    const href = a.getAttribute('href') ?? a.getAttribute('xlink:href')
     if (!href) return
     e.preventDefault()
     if (a.dataset.fn) return this.reveal(this.root.querySelector(`#fn-${a.dataset.fn}`))

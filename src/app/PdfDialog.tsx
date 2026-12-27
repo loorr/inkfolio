@@ -6,7 +6,8 @@ import { PdfPreview } from '../pdf/preview'
 import { typeset, TypesetError, type TypesetResult } from '../pdf/typeset'
 import { saveAs } from '../platform/files'
 import { setPrefs, usePrefs } from '../platform/prefs'
-import { session, useSession } from './session'
+import { shell } from './shell'
+import { tabs, useSession } from './tabs'
 import { Icon, Segmented, Slider, Switch, Tool } from './ui'
 import { loadImageBytes } from './Workspace'
 
@@ -55,7 +56,7 @@ export function PdfDialog({ parsed, fileName, onClose, onJump }: { parsed(): Par
       setStatus({ kind: 'working', stage: '准备排版引擎' })
       try {
         const r = await typeset(sharedEngine(), {
-          doc: parsed(), fileName, options, loadImage: loadImageBytes, signal: abort.signal,
+          doc: parsed(), fileName, options, loadImage: (src) => loadImageBytes(src, tabs.active!.session), signal: abort.signal,
           onProgress: (stage) => !abort.signal.aborted && setStatus({ kind: 'working', stage }),
         })
         if (abort.signal.aborted) return
@@ -80,9 +81,9 @@ export function PdfDialog({ parsed, fileName, onClose, onJump }: { parsed(): Par
     const name = fileName.replace(/\.(md|markdown|mdown|mkd|txt)$/i, '') + '.pdf'
     try {
       const r = await saveAs(result.pdf, name, [{ description: 'PDF 文档', accept: { 'application/pdf': ['.pdf'] } }], 'application/pdf')
-      if (r) session.toast(r === 'downloaded' ? 'PDF 已下载' : `已导出 ${r.name}`)
+      if (r) shell.toast(r === 'downloaded' ? 'PDF 已下载' : `已导出 ${r.name}`)
     } catch (e) {
-      session.toast(`导出失败：${(e as Error).message}`, 'error')
+      shell.toast(`导出失败：${(e as Error).message}`, 'error')
     }
   }
 
@@ -178,7 +179,7 @@ export function PdfDialog({ parsed, fileName, onClose, onJump }: { parsed(): Par
           <button type="button" className="link" onClick={() => set({ fontSize: 0, lineHeight: 0, paragraph: 'auto', margin: { top: 25, bottom: 23, left: 26, right: 26 }, paper: 'a4', landscape: false, justify: true })}>
             恢复默认版式
           </button>
-          {doc?.url === null && !session.hasFolder && <p className="hint">本地图片需要先授权文档所在的文件夹才会出现在 PDF 里。</p>}
+          {doc?.url === null && !tabs.active?.session.hasFolder && <p className="hint">本地图片需要先授权文档所在的文件夹才会出现在 PDF 里。</p>}
         </aside>
       </div>
     </div>

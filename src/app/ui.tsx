@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { usePrefs } from '../platform/prefs'
 
 const PATHS = {
   outline: 'M4 6h16M4 12h10M4 18h13',
@@ -17,6 +18,9 @@ const PATHS = {
   redo: 'M16 5l4 4-4 4M20 9H10a6 6 0 000 12h3',
   find: 'M10.5 4a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM15.5 15.5L20 20',
   sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+  add: 'M12 5v14M5 12h14',
+  refresh: 'M19 12a7 7 0 11-2-5l2 2M19 4v5h-5',
+  folder: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',
   chevron: 'M9 6l6 6-6 6',
   more: 'M5 12h.01M12 12h.01M19 12h.01',
 } as const
@@ -37,6 +41,20 @@ export const Tool = ({ icon, label, active, showLabel, keys, className = '', ...
     {showLabel && <span>{label}</span>}
   </button>
 )
+
+/** 当前是不是深色：跟随系统，或者按设置。 */
+export function useDark(): boolean {
+  const { theme } = usePrefs()
+  const system = useSyncExternalStore(
+    (f) => {
+      const q = matchMedia('(prefers-color-scheme: dark)')
+      q.addEventListener('change', f)
+      return () => q.removeEventListener('change', f)
+    },
+    () => matchMedia('(prefers-color-scheme: dark)').matches,
+  )
+  return theme === 'system' ? system : theme === 'dark'
+}
 
 export const isMac = /Mac|iPhone|iPad/.test(navigator.platform)
 export const keys = (combo: string) =>

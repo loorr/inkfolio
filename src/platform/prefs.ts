@@ -26,12 +26,18 @@ export interface Prefs {
   remoteImages: boolean
   /** 自动接管 file:// 下的 Markdown 文件 */
   autoOpen: boolean
+  /** 多个文档合并在一个浏览器标签页里 */
+  tabs: boolean
+  /** 打开文件夹时，侧栏显示文件还是目录 */
+  side: 'files' | 'outline'
+  /** 选中文字后：显示翻译按钮、直接翻译、不处理 */
+  pickTranslate: 'button' | 'instant' | 'off'
   pdf: PdfOptions
 }
 
 export const DEFAULT_PREFS: Prefs = {
   mode: 'read', theme: 'system', split: 0.48, outline: true, outlineWidth: 248, pageWidth: 780, zoom: 1, fontSize: 17, lineHeight: 1.8,
-  font: 'serif', breaks: false, syncScroll: true, editorFontSize: 14, lineNumbers: false, remoteImages: true, autoOpen: true, pdf: DEFAULT_PDF_OPTIONS,
+  font: 'serif', breaks: false, syncScroll: true, editorFontSize: 14, lineNumbers: false, remoteImages: true, autoOpen: true, tabs: true, side: 'files', pickTranslate: 'button', pdf: DEFAULT_PDF_OPTIONS,
 }
 
 const KEY = 'prefs'

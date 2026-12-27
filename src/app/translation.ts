@@ -1,11 +1,13 @@
 /** 译文：独立于原文保存，原文永远不会被它覆盖。 */
-import { useSyncExternalStore } from 'react'
 import { parseDocument } from '../core/parse'
 import { translations } from '../platform/db'
 import { encodeText, MD_TYPES, readHandle, saveAs, writeHandle } from '../platform/files'
-import { loadConfig, missing, originOf, type TranslateConfig } from '../translate/config'
+import { onDownload, downloadProgress } from '../translate/builtin'
+import { effective, loadConfig, missing, originOf, type TranslateConfig } from '../translate/config'
 import { targetOf, translateDocument, type Failure } from '../translate/run'
-import { session } from './session'
+import type { Session } from './session'
+import { shell } from './shell'
+import { Store } from './store'
 
 export type View = 'source' | 'target' | 'both'
 
@@ -35,23 +37,15 @@ const empty: TranslationState = { view: 'source', text: null, target: 'zh', runn
 /** 设置不同，已有的译文就不能混用。 */
 const signature = (c: TranslateConfig, target: string) => JSON.stringify([target, c.service, c.style, c.glossary, c.service === 'llm' ? [c.llm.baseUrl, c.llm.model] : c.youdao.vocabId])
 
-export class TranslationStore {
-  state = empty
-  private listeners = new Set<() => void>()
+export class TranslationStore extends Store<TranslationState> {
   private abort: AbortController | null = null
   private docId = ''
   private revision = -1
   private memory = { key: '', map: new Map<string, string>() }
   private timer: ReturnType<typeof setTimeout> | undefined
 
-  subscribe = (f: () => void) => {
-    this.listeners.add(f)
-    return () => void this.listeners.delete(f)
-  }
-  get = () => this.state
-  set(patch: Partial<TranslationState>) {
-    this.state = { ...this.state, ...patch }
-    this.listeners.forEach((f) => f())
+  constructor(private session: Session) {
+    super(empty)
   }
 
   /** 打开了另一篇文档：停掉正在进行的翻译，找回这篇文档上次的译文。 */
@@ -94,11 +88,12 @@ export class TranslationStore {
 
   /** 必须在点击事件里调用：申请访问翻译服务的权限只能由用户操作触发。 */
   async allow(config: TranslateConfig): Promise<boolean> {
-    return chrome.permissions.request({ origins: [originOf(config)] })
+    return allowService(config)
   }
 
-  async start(config: TranslateConfig): Promise<void> {
-    const { doc, text } = session.state
+  async start(input: TranslateConfig): Promise<void> {
+    const config = effective(input)
+    const { doc, text } = this.session.state
     if (!doc || this.state.running) return
     const parsed = parseDocument(text)
     const target = targetOf(config, parsed)
@@ -108,6 +103,10 @@ export class TranslationStore {
     this.abort = abort
     this.set({ running: true, error: null, failures: [], done: 0, total: 0, stage: '准备中', target, source: text, edited: false, saved: false, text: this.state.text ?? null })
     let first = true
+    const stopWatching = onDownload(() => {
+      const p = downloadProgress()
+      if (this.abort === abort) this.set({ stage: p === null ? '翻译中' : `下载语言包 ${Math.round(p * 100)}%` })
+    })
     const r = await translateDocument({
       doc: parsed, fileName: doc.name, config, target, signal: abort.signal, memory: this.memory.map,
       onProgress: ({ done, total, stage }) => this.abort === abort && this.set({ done, total, stage }),
@@ -118,6 +117,7 @@ export class TranslationStore {
         this.persist()
       },
     })
+    stopWatching()
     if (this.abort !== abort) return
     this.abort = null
     const cancelled = r.stopped?.name === 'AbortError'
@@ -128,17 +128,17 @@ export class TranslationStore {
       error: r.stopped && !cancelled ? r.stopped.message : null,
     })
     this.persist()
-    if (!r.total) session.toast(`没有需要翻译成${target === 'zh' ? '中文' : '英文'}的内容`)
-    else if (cancelled) session.toast(usable ? '已停止，译好的部分留着，可以继续' : '已停止')
-    else if (!r.stopped && !r.failures.length) session.toast('翻译完成')
+    if (!r.total) shell.toast(`没有需要翻译成${target === 'zh' ? '中文' : '英文'}的内容`)
+    else if (cancelled) shell.toast(usable ? '已停止，译好的部分留着，可以继续' : '已停止')
+    else if (!r.stopped && !r.failures.length) shell.toast('翻译完成')
   }
 
   /** 沿用现有设置：继续、重试没译成的段落，或者只补上原文改动过的段落。 */
   async resume(): Promise<void> {
     if (this.state.edited && !confirm('重新生成译文会覆盖你对译文的修改，确定继续吗？')) return
-    const config = await loadConfig()
-    if (missing(config)) return session.set({ dialog: 'translate' })
-    if (!(await this.allow(config))) return session.toast('没有得到访问翻译服务的许可', 'error')
+    const config = effective(await loadConfig())
+    if (missing(config)) return shell.open('translate')
+    if (!(await this.allow(config))) return shell.toast('没有得到访问翻译服务的许可', 'error')
     await this.start(config)
   }
 
@@ -159,12 +159,12 @@ export class TranslationStore {
 
   /** 译文文件名：笔记.md → 笔记.en.md */
   fileName(suffix: string = this.state.target): string {
-    const name = session.state.doc?.name ?? '译文.md'
+    const name = this.session.state.doc?.name ?? '译文.md'
     return name.replace(/(\.(?:md|markdown|mdown|mkd|txt))?$/i, (ext) => `.${suffix}${ext || '.md'}`)
   }
 
   async save(): Promise<void> {
-    const { doc } = session.state
+    const { doc } = this.session.state
     const { text } = this.state
     if (!doc || text === null) return
     try {
@@ -178,12 +178,15 @@ export class TranslationStore {
       if (r === null) return
       this.set({ saved: true })
       this.persist()
-      session.toast(r === 'downloaded' ? '译文已下载' : `译文已保存为 ${r.name}`)
+      shell.toast(r === 'downloaded' ? '译文已下载' : `译文已保存为 ${r.name}`)
     } catch (e) {
-      session.toast((e as Error).message, 'error')
+      shell.toast((e as Error).message, 'error')
     }
   }
 }
 
-export const translation = new TranslationStore()
-export const useTranslation = () => useSyncExternalStore(translation.subscribe, translation.get)
+/** 申请访问所选服务的网址；本机翻译不需要。必须在点击事件里调用。 */
+export async function allowService(config: TranslateConfig): Promise<boolean> {
+  const origin = originOf(effective(config))
+  return origin === null || chrome.permissions.request({ origins: [origin] })
+}

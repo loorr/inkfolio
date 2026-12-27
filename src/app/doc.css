@@ -7,6 +7,9 @@
 @font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-Regular.ttf"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-Bold.ttf"); font-weight: 700; font-display: swap; }
 
+@font-face { font-family: "Noto Sans SC"; src: url("/fonts/NotoSansSC-Regular.ttf"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Noto Sans SC"; src: url("/fonts/NotoSansSC-Bold.ttf"); font-weight: 600 700; font-display: swap; }
+
 .pane-preview {
   --serif: "Source Serif 4", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "Inkpage Serif", serif;
   --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
@@ -61,6 +64,17 @@
 .tk-comment { color: var(--tk-comment); } .tk-title { color: var(--tk-title); } .tk-type { color: var(--tk-type); }
 .tk-attr { color: var(--tk-attr); } .tk-meta { color: var(--tk-meta); } .tk-variable { color: var(--tk-variable); }
 .tk-addition { background: var(--tk-add); } .tk-deletion { background: var(--tk-del); }
+
+/* Mermaid 图表：画好之后收起源码 */
+.code-block.diagram-ok:not(.show-source) { background: none; border-color: transparent; }
+.code-block.diagram-ok:not(.show-source) > pre, .code-block.show-source > .diagram-view, .diagram-ok .code-lang, .diagram-ok:not(.show-source) [data-copy], [data-diagram]:not(.diagram-ok) :is([data-diagram-size], [data-diagram-source]), .show-source [data-diagram-size] { display: none; }
+.diagram-view { overflow-x: auto; text-align: center; font-size: 0; }
+.diagram-view svg { max-width: 100%; height: auto; }
+.full-size .diagram-view svg { max-width: none !important; }
+[data-diagram]:not(.diagram-ok) .diagram-view { padding: 0.8em; opacity: 0.55; }
+[data-diagram]:not(.diagram-ok) .diagram-view:empty { display: none; }
+[data-diagram]:not(.diagram-ok) .diagram-view:not(:empty) ~ pre { display: none; }
+.diagram-error { margin: 0 !important; padding: 0.6em 1.15em 0.9em; font: 0.82em/1.5 var(--sans); color: var(--danger); cursor: pointer; overflow-wrap: anywhere; }
 
 .table-wrap { overflow-x: auto; margin: 0; }
 .doc table { border-collapse: collapse; margin: 0 auto; font-size: 0.92em; line-height: 1.6; border-top: 1.5px solid var(--ink-2); border-bottom: 1.5px solid var(--ink-2); }

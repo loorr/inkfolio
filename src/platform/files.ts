@@ -1,5 +1,5 @@
 /** 打开与保存本地文件。浏览器里没有任何模拟：读写的都是磁盘上的真实文件。 */
-import { folders, handles } from './db'
+import { folders, handles, projects } from './db'
 
 export interface FileDoc {
   /** 草稿、最近文件等记录的键 */
@@ -18,7 +18,7 @@ export interface FileDoc {
 }
 
 export class FileAccessError extends Error {
-  constructor(public reason: 'no-permission' | 'not-found', message: string) {
+  constructor(public reason: 'no-permission' | 'not-found' | 'locked', message: string) {
     super(message)
   }
 }
@@ -110,6 +110,8 @@ export async function openUrl(url: string): Promise<FileDoc> {
 }
 
 let counter = 0
+export const isMarkdown = (name: string) => /\.(md|markdown|mdown|mkd)$/i.test(name)
+
 export async function openHandle(handle: FileSystemFileHandle, id?: string): Promise<FileDoc> {
   const file = await handle.getFile()
   const doc = makeDoc(new Uint8Array(await file.arrayBuffer()), { id: id ?? '', name: file.name, url: null, handle })
@@ -122,7 +124,7 @@ export async function openHandle(handle: FileSystemFileHandle, id?: string): Pro
   return doc
 }
 
-async function knownId(handle: FileSystemFileHandle): Promise<string | null> {
+export async function knownId(handle: FileSystemFileHandle): Promise<string | null> {
   const { recents } = await import('./db')
   for (const r of await recents.all().catch(() => [])) {
     const h = r.url ? undefined : await handles.get(r.id).catch(() => undefined)
@@ -160,10 +162,15 @@ export async function writeHandle(handle: FileSystemFileHandle, data: Uint8Array
   }
 }
 
+/** 授权过的文件夹，包括作为项目打开的。 */
+export async function knownFolders(): Promise<FileSystemDirectoryHandle[]> {
+  const list = await projects.all().catch(() => [])
+  return [...(await folders.all().catch(() => [])), ...list.sort((a, b) => b.time - a.time).map((p) => p.dir)]
+}
+
 /** 在已授权的文件夹里找到 file:// 地址对应的文件。 */
 export async function findInFolders(url: string): Promise<FileSystemFileHandle | null> {
-  const all = await folders.all().catch(() => [])
-  for (const dir of all) {
+  for (const dir of await knownFolders()) {
     const hit = await resolveInFolder(dir, url)
     if (hit) return hit
   }
@@ -192,9 +199,9 @@ export async function resolveInFolder(dir: FileSystemDirectoryHandle, url: strin
   return null
 }
 
-/** 相对路径 → 文件夹内的文件。base 是文档相对文件夹的路径段。 */
-export async function readRelative(dir: FileSystemDirectoryHandle, base: string[], path: string): Promise<File | null> {
-  const parts = [...base]
+/** 相对路径 → 文件夹内的路径段；跑到文件夹外面时返回 null。base 是文档所在的目录。 */
+export function joinPath(base: string[], path: string): string[] | null {
+  const parts = path.startsWith('/') ? [] : [...base]
   for (const raw of path.replace(/\\/g, '/').split(/[?#]/)[0].split('/')) {
     let p = raw
     try {
@@ -206,10 +213,14 @@ export async function readRelative(dir: FileSystemDirectoryHandle, base: string[
       parts.pop()
     } else parts.push(p)
   }
+  return parts.length ? parts : null
+}
+
+export async function handleAt(dir: FileSystemDirectoryHandle, path: string[]): Promise<FileSystemFileHandle | null> {
   try {
     let cur = dir
-    for (const p of parts.slice(0, -1)) cur = await cur.getDirectoryHandle(p)
-    return await (await cur.getFileHandle(parts[parts.length - 1])).getFile()
+    for (const p of path.slice(0, -1)) cur = await cur.getDirectoryHandle(p)
+    return await cur.getFileHandle(path[path.length - 1])
   } catch {
     return null
   }

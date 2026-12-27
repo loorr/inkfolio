@@ -1,159 +1,114 @@
-/** 当前打开的文档：读取、保存、草稿、外部改动。界面只负责显示这里的状态。 */
-import { useSyncExternalStore } from 'react'
-import { drafts, folders, handles, recents, remember, type Draft } from '../platform/db'
+/** 一篇打开的文档：读取、保存、草稿、外部改动。每个标签各有一份，界面只负责显示这里的状态。 */
+import { drafts, folders, handles, remember, type Draft } from '../platform/db'
 import {
-  canWrite, encodeText, FileAccessError, findInFolders, makeDoc, MD_TYPES, openFile, openHandle, openUrl, readHandle, readRelative, resolveInFolder, saveAs, writeHandle, type FileDoc,
+  canWrite, encodeText, FileAccessError, findInFolders, handleAt, joinPath, knownFolders, makeDoc, MD_TYPES, openHandle, openUrl, readHandle, resolveInFolder, saveAs, writeHandle, type FileDoc,
 } from '../platform/files'
-
-export type Dialog = 'pdf' | 'settings' | 'authorize' | 'conflict' | 'shortcuts' | 'translate' | 'guide' | null
+import { shell } from './shell'
+import { Store } from './store'
 
 export interface SessionState {
-  phase: 'home' | 'loading' | 'open' | 'error'
+  phase: 'loading' | 'open' | 'error'
   doc: FileDoc | null
   text: string
+  /** 还没读出来时也要在标签上显示的名字 */
+  name: string
   error: { reason: string; message: string; url: string | null } | null
   saving: boolean
   /** 上次异常关闭留下的草稿 */
   draft: Draft | null
   /** 磁盘上的新内容（被别的程序改过，而这里也有改动） */
   outside: string | null
-  dialog: Dialog
-  toast: { text: string; tone: 'info' | 'error'; key: number } | null
   /** 每次载入新内容时加一，编辑器据此重建 */
   revision: number
   /** 图片权限变化计数 */
   imageEpoch: number
 }
 
-const initial: SessionState = { phase: 'loading', doc: null, text: '', error: null, saving: false, draft: null, outside: null, dialog: null, toast: null, revision: 0, imageEpoch: 0 }
+const initial: SessionState = { phase: 'loading', doc: null, text: '', name: '', error: null, saving: false, draft: null, outside: null, revision: 0, imageEpoch: 0 }
 
-export class Session {
-  state: SessionState = initial
-  private listeners = new Set<() => void>()
-  private draftTimer: ReturnType<typeof setTimeout> | undefined
-  private toastTimer: ReturnType<typeof setTimeout> | undefined
+export interface Place {
+  dir: FileSystemDirectoryHandle
+  /** 文档所在的目录，相对 dir */
+  base: string[]
+}
+
+export class Session extends Store<SessionState> {
   /** 文档所在的已授权文件夹，以及文档在其中的位置 */
-  private folder: { dir: FileSystemDirectoryHandle; base: string[] } | null = null
+  private folder: Place | null = null
+  private draftTimer: ReturnType<typeof setTimeout> | undefined
   /** 程序替换了正文，通知编辑器同步 */
   onReplace?: (text: string) => void
+  /** 打开后要跳到的锚点 */
+  anchor = ''
+  /** 读取失败后重试的办法 */
+  private again: (() => Promise<void>) | null = null
 
-  subscribe = (f: () => void) => {
-    this.listeners.add(f)
-    return () => void this.listeners.delete(f)
-  }
-  get = () => this.state
-  set(patch: Partial<SessionState>): void {
-    this.state = { ...this.state, ...patch }
-    this.listeners.forEach((f) => f())
+  constructor(name = '') {
+    super({ ...initial, name })
   }
 
   get dirty(): boolean {
     return !!this.state.doc && this.state.text !== this.state.doc.disk
   }
 
-  toast(text: string, tone: 'info' | 'error' = 'info'): void {
-    clearTimeout(this.toastTimer)
-    this.set({ toast: { text, tone, key: Date.now() } })
-    this.toastTimer = setTimeout(() => this.set({ toast: null }), tone === 'error' ? 7000 : 2600)
-  }
-
   // ---- 打开 ----
 
-  private async present(doc: FileDoc): Promise<void> {
-    this.folder = null
-    this.set({ phase: 'open', doc, text: doc.text, error: null, draft: null, outside: null, revision: this.state.revision + 1 })
-    if (doc.encoding !== 'utf-8') this.toast(`原文件是 ${doc.encoding.toUpperCase()} 编码，保存时会转换为 UTF-8`)
-    await this.findFolder(doc)
+  async present(doc: FileDoc, place: Place | null = null): Promise<void> {
+    this.folder = place
+    this.set({ phase: 'open', doc, text: doc.text, name: doc.name, error: null, draft: null, outside: null, revision: this.state.revision + 1 })
+    if (doc.encoding !== 'utf-8') shell.toast(`原文件是 ${doc.encoding.toUpperCase()} 编码，保存时会转换为 UTF-8`)
+    if (!place) await this.findFolder(doc)
     const draft = await drafts.get(doc.id).catch(() => undefined)
     if (draft && this.state.doc === doc) {
       if (draft.text === doc.text) void drafts.remove(doc.id)
       else this.set({ draft })
     }
-    if (!doc.id.startsWith('copy:')) void remember({ id: doc.id, name: doc.name, url: doc.url, time: Date.now() }).catch(() => undefined)
+    if (!doc.id.startsWith('copy:') && !doc.id.startsWith('new:')) void remember({ id: doc.id, name: doc.name, url: doc.url, time: Date.now() }).catch(() => undefined)
   }
 
-  async openUrl(url: string): Promise<void> {
+  private async load(read: () => Promise<void>, url: string | null): Promise<void> {
+    this.again = () => this.load(read, url)
     this.set({ phase: 'loading', error: null })
     try {
-      await this.present(await openUrl(url))
+      await read()
     } catch (e) {
       this.set({ phase: 'error', error: { reason: e instanceof FileAccessError ? e.reason : 'unknown', message: e instanceof Error ? e.message : String(e), url } })
     }
   }
 
-  async openHandle(handle: FileSystemFileHandle, id?: string): Promise<boolean> {
-    if (!this.confirmLeave()) return false
-    try {
-      await this.present(await openHandle(handle, id))
-      return true
-    } catch (e) {
-      this.toast(`打不开这个文件：${(e as Error).message}`, 'error')
-      return false
-    }
+  /** 再试一次。必须能由点击触发，浏览器才允许弹出授权。 */
+  async retry(): Promise<void> {
+    await this.again?.()
   }
 
-  async pick(): Promise<void> {
-    if ('showOpenFilePicker' in window) {
+  openUrl(url: string): Promise<void> {
+    return this.load(async () => this.present(await openUrl(url)), url)
+  }
+
+  /** ask 为 false 时不弹出授权，读不到就停在“需要允许”的状态。 */
+  openHandle(handle: FileSystemFileHandle, options: { id?: string; place?: Place; ask?: boolean } = {}): Promise<void> {
+    let ask = options.ask ?? true
+    return this.load(async () => {
+      const source = options.place?.dir ?? handle
+      const granted = (await source.queryPermission({ mode: 'read' })) === 'granted' || (ask && (await source.requestPermission({ mode: options.place ? 'readwrite' : 'read' })) === 'granted')
+      ask = true
+      if (!granted) throw new FileAccessError('locked', '浏览器需要你再次允许访问这个文件')
+      let doc: FileDoc
       try {
-        const [handle] = await window.showOpenFilePicker({ types: MD_TYPES })
-        await this.openHandle(handle)
+        doc = await openHandle(handle, options.id)
       } catch (e) {
-        if ((e as DOMException).name !== 'AbortError') this.toast(`打不开文件选择框：${(e as Error).message}`, 'error')
+        throw (e as DOMException).name === 'NotFoundError' ? new FileAccessError('not-found', '文件已被移动或删除') : e
       }
-      return
-    }
-    const input = document.createElement('input')
-    input.type = 'file'
-    input.accept = '.md,.markdown,.mdown,.mkd,.txt'
-    input.onchange = async () => {
-      if (input.files?.[0] && this.confirmLeave()) await this.present(await openFile(input.files[0]))
-    }
-    input.click()
+      if (options.id) await handles.set(options.id, handle).catch(() => undefined)
+      await this.present(doc, options.place ?? null)
+    }, null)
   }
 
-  async drop(data: DataTransfer): Promise<void> {
-    const item = [...data.items].find((i) => i.kind === 'file')
-    const file = item?.getAsFile()
-    // getAsFileSystemHandle 必须在事件处理的同一轮里调用。
-    const pending = item?.getAsFileSystemHandle?.()
-    if (!item || !file) return
-    const handle = await pending?.catch(() => null)
-    if (handle?.kind === 'directory') return this.toast('请拖入 Markdown 文件，而不是文件夹')
-    if (!/\.(md|markdown|mdown|mkd|txt)$/i.test(file.name)) return this.toast('只支持 .md、.markdown 和 .txt 文件', 'error')
-    // 正好是当前文档：把它当作“授权保存”，不重新打开。
-    const cur = this.state.doc
-    if (cur && !cur.handle && handle?.kind === 'file' && file.name === cur.name && (await readHandle(handle as FileSystemFileHandle)) === cur.disk) {
-      await this.bind(handle as FileSystemFileHandle)
-      return this.toast('已关联原文件，可以直接保存了')
-    }
-    if (handle?.kind === 'file') await this.openHandle(handle as FileSystemFileHandle)
-    else if (this.confirmLeave()) await this.present(await openFile(file))
-  }
-
-  async openRecent(id: string, url: string | null): Promise<void> {
-    if (url) {
-      location.href = appUrl(url)
-      return
-    }
-    const handle = await handles.get(id)
-    if (!handle) return this.toast('这个文件的访问记录已失效，请重新选择', 'error')
-    try {
-      if ((await handle.queryPermission({ mode: 'read' })) !== 'granted' && (await handle.requestPermission({ mode: 'read' })) !== 'granted') return
-      await this.openHandle(handle, id)
-    } catch (e) {
-      this.toast(`打不开这个文件：${(e as Error).message}`, 'error')
-    }
-  }
-
-  /** 新建空白文档，或打开一段现成的文字（例如译文）。 */
-  openText(name: string, text: string): void {
-    const doc = makeDoc(new TextEncoder().encode(text), { id: `new:${name}:${Date.now()}`, name, url: null, handle: null })
+  /** 新建空白文档，或打开一段现成的文字。 */
+  async openText(name: string, text: string, id = `new:${name}:${Date.now()}`): Promise<void> {
+    const doc = makeDoc(new TextEncoder().encode(text), { id, name, url: null, handle: null })
     doc.disk = ''
-    void this.present(doc)
-  }
-
-  private confirmLeave(): boolean {
-    return !this.dirty || confirm('当前文档有未保存的修改，确定要离开吗？（草稿会保留）')
+    await this.present(doc)
   }
 
   // ---- 编辑 ----
@@ -187,7 +142,7 @@ export class Session {
     if (!draft) return
     this.replace(draft.text)
     this.set({ draft: null })
-    this.toast('已恢复草稿，确认后请保存')
+    shell.toast('已恢复草稿，确认后请保存')
   }
 
   discardDraft(): void {
@@ -200,7 +155,7 @@ export class Session {
   private saved(doc: FileDoc, text: string): void {
     this.set({ doc: { ...doc, disk: text, encoding: 'utf-8' }, saving: false, outside: null })
     void drafts.remove(doc.id).catch(() => undefined)
-    this.toast('已保存')
+    shell.toast('已保存')
   }
 
   async bind(handle: FileSystemFileHandle): Promise<void> {
@@ -219,19 +174,21 @@ export class Session {
       if (handle) await this.bind(handle)
     }
     if (!handle) {
-      if (doc.url || doc.id.startsWith('copy:')) return this.set({ dialog: 'authorize' })
+      if (doc.url || doc.id.startsWith('copy:')) return shell.open('authorize')
       return this.saveAs()
     }
-    if (!this.dirty && !options.overwrite) return this.toast('没有需要保存的修改')
+    if (!this.dirty && !options.overwrite) return shell.toast('没有需要保存的修改')
     this.set({ saving: true })
     try {
-      if (!(await canWrite(handle, true))) {
+      // 在文件夹里的文档，授权整个文件夹，其余的文档就不用再问。
+      if (!(await canWrite(handle, false)) && !(await canWrite(this.folder?.dir ?? handle, true)) && !(await canWrite(handle, true))) {
         this.set({ saving: false })
-        return this.toast('没有得到写入授权，文件没有改动。也可以用“另存为”', 'error')
+        return shell.toast('没有得到写入授权，文件没有改动。也可以用“另存为”', 'error')
       }
       const onDisk = await readHandle(handle)
       if (!options.overwrite && onDisk !== doc.disk && onDisk !== text) {
-        return this.set({ saving: false, outside: onDisk, dialog: 'conflict' })
+        this.set({ saving: false, outside: onDisk })
+        return shell.open('conflict')
       }
       await writeHandle(handle, encodeText(text, doc))
       this.saved({ ...this.state.doc!, handle }, text)
@@ -239,7 +196,7 @@ export class Session {
     } catch (e) {
       this.set({ saving: false })
       const err = e as DOMException
-      this.toast(err.name === 'NotFoundError' ? '原文件已被移动或删除，请用“另存为”' : `保存失败：${err.message}`, 'error')
+      shell.toast(err.name === 'NotFoundError' ? '原文件已被移动或删除，请用“另存为”' : `保存失败：${err.message}`, 'error')
     }
   }
 
@@ -249,16 +206,17 @@ export class Session {
     try {
       const result = await saveAs(encodeText(text, doc), doc.name, MD_TYPES, 'text/markdown')
       if (result === null) return
-      if (result === 'downloaded') return this.toast('已下载副本')
+      if (result === 'downloaded') return shell.toast('已下载副本')
       await drafts.remove(doc.id).catch(() => undefined)
       const next = await openHandle(result)
       // 内容相同，只换身份：保留编辑器里的撤销历史和光标。
-      this.set({ doc: next, dialog: null, outside: null })
+      this.set({ doc: next, name: next.name, outside: null })
+      shell.open(null)
       await this.findFolder(next)
       void remember({ id: next.id, name: next.name, url: null, time: Date.now() }).catch(() => undefined)
-      this.toast(`已另存为 ${next.name}`)
+      shell.toast(`已另存为 ${next.name}`)
     } catch (e) {
-      this.toast(`另存为失败：${(e as Error).message}`, 'error')
+      shell.toast(`另存为失败：${(e as Error).message}`, 'error')
     }
   }
 
@@ -270,10 +228,10 @@ export class Session {
       const same = handle.name === doc.name && (await readHandle(handle)) === doc.disk
       if (!same && !confirm(`选中的“${handle.name}”和当前文档的原内容不一致。\n继续的话，它的内容会被当前文档覆盖。确定吗？`)) return
       await this.bind(handle)
-      this.set({ dialog: null })
+      shell.open(null)
       await this.save({ overwrite: true })
     } catch (e) {
-      if ((e as DOMException).name !== 'AbortError') this.toast(`授权失败：${(e as Error).message}`, 'error')
+      if ((e as DOMException).name !== 'AbortError') shell.toast(`授权失败：${(e as Error).message}`, 'error')
     }
   }
 
@@ -285,20 +243,21 @@ export class Session {
       const dir = await window.showDirectoryPicker({ mode: thenSave ? 'readwrite' : 'read' })
       const file = doc.url ? await resolveInFolder(dir, doc.url) : null
       const path = !doc.url && doc.handle ? await dir.resolve(doc.handle) : null
-      if (doc.url ? !file : !path) return this.toast('这个文件夹里没有当前文档，请选它所在的文件夹（或上级文件夹）', 'error')
+      if (doc.url ? !file : !path) return shell.toast('这个文件夹里没有当前文档，请选它所在的文件夹（或上级文件夹）', 'error')
       await folders.set(dir.name + ':' + (doc.url ?? doc.id).replace(/[^/]*$/, ''), dir).catch(() => undefined)
       if (file && !doc.handle) await this.bind(file)
       await this.findFolder(this.state.doc!)
-      this.set({ dialog: null, imageEpoch: this.state.imageEpoch + 1 })
+      this.set({ imageEpoch: this.state.imageEpoch + 1 })
+      shell.open(null)
       if (thenSave) await this.save()
     } catch (e) {
-      if ((e as DOMException).name !== 'AbortError') this.toast(`授权失败：${(e as Error).message}`, 'error')
+      if ((e as DOMException).name !== 'AbortError') shell.toast(`授权失败：${(e as Error).message}`, 'error')
     }
   }
 
   private async findFolder(doc: FileDoc): Promise<void> {
     if (doc.url || !doc.handle) return
-    for (const dir of await folders.all().catch(() => [])) {
+    for (const dir of await knownFolders()) {
       if ((await dir.queryPermission({ mode: 'read' }).catch(() => 'denied')) !== 'granted') continue
       const path = await dir.resolve(doc.handle).catch(() => null)
       if (path && this.state.doc?.id === doc.id) {
@@ -308,9 +267,12 @@ export class Session {
     }
   }
 
-  /** 已授权文件夹里的相对路径文件（图片、链接的文档）。 */
-  async sibling(path: string): Promise<File | null> {
-    return this.folder ? readRelative(this.folder.dir, this.folder.base, path) : null
+  /** 文档旁边的文件（图片、链接的文档）：句柄，以及它所在的位置。 */
+  async sibling(path: string): Promise<{ handle: FileSystemFileHandle; dir: FileSystemDirectoryHandle; path: string[] } | null> {
+    if (!this.folder) return null
+    const full = joinPath(this.folder.base, path)
+    const handle = full && (await handleAt(this.folder.dir, full))
+    return handle ? { handle, dir: this.folder.dir, path: full } : null
   }
   get hasFolder(): boolean {
     return !!this.folder
@@ -334,7 +296,7 @@ export class Session {
     if (!this.dirty) {
       this.set({ doc: { ...doc, disk: now }, text: now })
       this.onReplace?.(now)
-      this.toast('文件已在别处更新，已载入最新内容')
+      shell.toast(`“${doc.name}”已在别处更新，已载入最新内容`)
     } else if (now === this.state.text) this.set({ doc: { ...doc, disk: now }, outside: null })
     else this.set({ outside: now })
   }
@@ -343,21 +305,15 @@ export class Session {
   takeOutside(): void {
     const { doc, outside } = this.state
     if (!doc || outside === null) return
-    this.set({ doc: { ...doc, disk: outside }, text: outside, outside: null, dialog: null })
+    this.set({ doc: { ...doc, disk: outside }, text: outside, outside: null })
+    shell.open(null)
     this.onReplace?.(outside)
     void drafts.remove(doc.id).catch(() => undefined)
-    this.toast('已载入磁盘上的版本，可以用撤销找回之前的内容')
+    shell.toast('已载入磁盘上的版本，可以用撤销找回之前的内容')
   }
 }
-
-export const session = new Session()
-export const useSession = () => useSyncExternalStore(session.subscribe, session.get)
 
 export const appUrl = (file: string): string => {
   const [url, hash] = file.split('#')
   return `${location.pathname}?file=${encodeURIComponent(url)}${hash ? '#' + hash : ''}`
-}
-
-export async function clearRecent(id: string): Promise<void> {
-  await recents.remove(id)
 }

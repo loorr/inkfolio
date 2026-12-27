@@ -8,7 +8,7 @@ import { MATH_PRELUDE } from '../math/katexToTypst'
 import { imageSize, sniffImage } from './image-info'
 import { normalizeOptions, type PdfOptions } from './options'
 import { buildTemplate, metricsOf } from './template'
-import { collectImages, toTypst, type ImageAsset, type Issue } from './to-typst'
+import { collectDiagrams, collectImages, toTypst, type ImageAsset, type Issue } from './to-typst'
 
 export interface Diagnostic {
   severity: 'error' | 'warning'
@@ -91,7 +91,10 @@ export async function typeset(engine: EngineClient, input: TypesetInput): Promis
   const keywords = (doc.frontmatter.keywords ?? doc.frontmatter.tags ?? '').split(/[,，]/).map((k) => k.trim()).filter(Boolean)
 
   onProgress?.('载入字体')
+  const charts = collectDiagrams(doc)
   const fonts = fontsFor(lang, doc.text)
+  // 图表统一用思源黑体，字宽表也是按它算的。
+  if (charts.length) for (const f of ['NotoSansSC-Regular.ttf', 'NotoSansSC-Bold.ttf']) if (!fonts.includes(f)) fonts.push(f)
   await engine.fonts(fonts)
   stop()
 
@@ -108,6 +111,22 @@ export async function typeset(engine: EngineClient, input: TypesetInput): Promis
       images.set(url, { path, ...imageSize(data, kind) })
     }),
   )
+  const diagrams = new Map<string, ImageAsset | string>()
+  if (charts.length) {
+    onProgress?.('绘制图表')
+    const { renderDiagram } = await import('../diagram/mermaid')
+    for (const [i, code] of charts.entries()) {
+      stop()
+      const r = await renderDiagram(code, 'light').catch((e: Error) => ({ error: e.message, line: null }))
+      if ('error' in r) {
+        diagrams.set(code, r.error)
+        continue
+      }
+      const path = `/img/diagram-${i}.svg`
+      files.push({ path, data: new TextEncoder().encode(r.svg) })
+      diagrams.set(code, { path, width: r.width, height: r.height })
+    }
+  }
   await engine.files(files)
   stop()
 
@@ -115,7 +134,7 @@ export async function typeset(engine: EngineClient, input: TypesetInput): Promis
   const template = pruneFonts(buildTemplate({ options, lang, title, author, keywords }), fonts)
   const badMath = new Set<number>()
   const badImages = new Set<string>()
-  const convert = () => toTypst({ doc, lang, metrics, images, title, author, date, toc: options.toc, tocDepth: options.tocDepth, breaks: options.breaks, badMath, badImages })
+  const convert = () => toTypst({ doc, lang, metrics, images, title, author, date, toc: options.toc, tocDepth: options.tocDepth, breaks: options.breaks, badMath, badImages, diagrams })
 
   onProgress?.('检查公式')
   let out = convert()

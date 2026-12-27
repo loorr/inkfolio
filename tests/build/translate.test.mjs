@@ -30,10 +30,9 @@ test('谷歌：测试连接、全文翻译、三种视图、另存、原文不�
   const out = new DiskFile(join(dir, '设计说明.en.md'))
   const p = await openPage(page(), { picker: { showSaveFilePicker: async (o) => ((p.suggested = o.suggestedName), out) } })
   await until(() => p.$('.doc h1'), '渲染结果')
-  await t.test('没有密钥时不能开始，也没有发出任何请求', async () => {
-    await p.click('翻译')
-    await until(() => /还没有填写谷歌云的 API 密钥/.test(p.text('.translate')), '提示')
-    assert.equal(p.button('测试连接').disabled, true)
+  await t.test('没有密钥时说明改用自带的翻译，也没有发出任何请求', async () => {
+    await setup(p, '谷歌云翻译', {})
+    await until(() => /还没有填写密钥，现在用 Chrome 自带的免费翻译/.test(p.text('.translate')), '提示')
     assert.equal(mock.calls.length, 0)
     await p.click('关闭')
   })

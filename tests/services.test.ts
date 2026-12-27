@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest'
 import { parseDocument } from '../src/core/parse'
-import { DEFAULT_CONFIG, mergeConfig, missing, originOf, parseGlossary, termsIn, type TranslateConfig } from '../src/translate/config'
+import { DEFAULT_CONFIG, effective, mergeConfig, missing, originOf, parseGlossary, termsIn, type TranslateConfig } from '../src/translate/config'
 import { estimate, translateDocument, translateText, type TranslateInput } from '../src/translate/run'
 import { skeleton } from '../src/translate/segment'
 import { chatUrl, extractJson } from '../src/translate/services'
-import { startMock } from './helpers/mock-services'
+import { pseudo, startMock } from './helpers/mock-services'
 
 let mock: Awaited<ReturnType<typeof startMock>>
 beforeAll(async () => { mock = await startMock(); mock.install() })
@@ -189,10 +189,46 @@ test('估算字符数', () => {
   expect(e.chars).toBe('标题'.length + '正文 。'.length)
 })
 
+describe('Chrome 自带的翻译', () => {
+  let mangle = false
+  const seen: string[] = []
+  // 记号可能被本机模型改坏，这里模拟两种情况。
+  const native = {
+    availability: async () => 'available',
+    create: async ({ targetLanguage }: { targetLanguage: string }) => ({
+      translate: async (t: string) => {
+        seen.push(t)
+        return pseudo(mangle ? t.replace(/\{\/?\d+\}/g, '') : t, targetLanguage === 'zh')
+      },
+    }),
+  }
+  test.each([[false, '06-长篇技术文档.md', 'en'], [true, '06-长篇技术文档.md', 'en'], [true, '04-数学公式.md', 'en'], [true, '02-English-paper.md', 'zh']] as const)('记号丢失=%s：%s 结构完整', async (bad, name, target) => {
+    vi.stubGlobal('Translator', native)
+    mangle = bad
+    const md = sample(name)
+    const r = await run(md, { ...DEFAULT_CONFIG }, { target })
+    vi.unstubAllGlobals()
+    expect(r.stopped).toBeNull()
+    expect(r.failures).toEqual([])
+    expect(skeleton(parseDocument(r.text))).toEqual(skeleton(parseDocument(md)))
+    expect(r.text).toMatch(target === 'en' ? /tr\d/ : /译/)
+    expect(mock.calls).toHaveLength(0)
+  })
+  test('谷歌云、有道没填密钥时改用它；填了就用各自的；大模型不替换', () => {
+    for (const service of ['google', 'youdao'] as const) {
+      expect(effective({ ...DEFAULT_CONFIG, service }).service).toBe('chrome')
+      expect(effective({ ...config(service) }).service).toBe(service)
+    }
+    expect(effective({ ...DEFAULT_CONFIG, service: 'llm' }).service).toBe('llm')
+    expect(originOf(DEFAULT_CONFIG)).toBeNull()
+  })
+})
+
 describe('设置', () => {
-  test('坏数据回到默认值', () => expect(mergeConfig({ service: 'x', llm: { concurrency: 99, key: 5 }, google: null })).toMatchObject({ service: 'google', llm: { concurrency: 8, key: '' }, google: { key: '' } }))
+  test('坏数据回到默认值', () => expect(mergeConfig({ service: 'x', llm: { concurrency: 99, key: 5 }, google: null })).toMatchObject({ service: 'chrome', llm: { concurrency: 8, key: '' }, google: { key: '' } }))
   test('检查缺少的内容', () => {
-    expect(missing(DEFAULT_CONFIG)).toContain('密钥')
+    expect(missing(DEFAULT_CONFIG)).toBeNull()
+    expect(missing({ ...DEFAULT_CONFIG, service: 'google' })).toContain('密钥')
     const c = config('llm')
     expect(missing(c)).toBeNull()
     expect(missing({ ...c, llm: { ...c.llm, baseUrl: 'http://example.com' } })).toContain('https')

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { OutlineItem } from '../core/outline'
 import { Icon } from './ui'
 
-export function Outline({ items, active, onPick }: { items: OutlineItem[]; active: number; onPick(item: OutlineItem): void }) {
+export function Outline({ items, active, onPick, head }: { head?: React.ReactNode; items: OutlineItem[]; active: number; onPick(item: OutlineItem): void }) {
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
   const nav = useRef<HTMLElement>(null)
   const min = useMemo(() => Math.min(6, ...items.map((i) => i.level)), [items])
@@ -34,6 +34,7 @@ export function Outline({ items, active, onPick }: { items: OutlineItem[]; activ
 
   return (
     <nav className="outline" ref={nav} aria-label="目录">
+      {head && <div className="side-head">{head}</div>}
       <div className="outline-head">
         <span>目录</span>
         {parents.length > 0 && (

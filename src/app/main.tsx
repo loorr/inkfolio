@@ -4,14 +4,28 @@ import './doc.css'
 import { createRoot } from 'react-dom/client'
 import { loadPrefs } from '../platform/prefs'
 import { App } from './App'
-import { session } from './session'
+import { start } from './handoff'
+import { shell } from './shell'
+import { Tabs, tabs } from './tabs'
 
 await loadPrefs()
 const params = new URLSearchParams(location.search)
-const file = params.get('file')
+const asked = params.get('file')
+const file = asked && /^file:\/\//i.test(asked) ? asked + location.hash : null
 const view = params.get('view')
+// 刷新页面时有上次的记录；新开的标签没有。
+const saved = Tabs.saved()
 
-if (file && /^file:\/\//i.test(file)) void session.openUrl(file + location.hash)
-else session.set({ phase: 'home', dialog: view === 'settings' ? 'settings' : view === 'guide' ? 'guide' : null })
-
-createRoot(document.getElementById('root')!).render(<App />)
+const moved = await start(saved ? null : file, (url) => {
+  shell.open(null)
+  void tabs.openUrl(url)
+})
+if (!moved) {
+  if (view === 'settings' || view === 'guide') shell.open(view)
+  const ready = saved ? tabs.restore(saved) : Promise.resolve()
+  void ready.then(() => {
+    // 地址栏里的文件不在记录里，说明是刚输入的，也要打开。
+    if (file && !saved?.tabs.some((t) => t.url === asked)) void tabs.openUrl(file)
+  })
+  createRoot(document.getElementById('root')!).render(<App opening={!!file || !!saved?.tabs.length} />)
+}

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { recents, type Recent } from '../platform/db'
+import { projects, recents, type Recent, type SavedProject } from '../platform/db'
 import { fileAccessAllowed, pathFromUrl } from '../platform/files'
-import { clearRecent, session } from './session'
+import { project } from './project'
+import { shell } from './shell'
+import { tabs, useSession } from './tabs'
 import { Icon, isMac } from './ui'
 
 export const extensionPage = () => `chrome://extensions/?id=${chrome.runtime.id}`
@@ -69,10 +71,21 @@ export function Guide() {
   )
 }
 
+function whereOf(r: Recent, folders: SavedProject[]): string {
+  if (r.url) return pathFromUrl(r.url).replace(/[\\/][^\\/]*$/, '')
+  const m = /^proj:([^/]+)\/(.*?)[^/]*$/.exec(r.id)
+  const folder = m && folders.find((f) => f.id === m[1])
+  return folder ? `文件夹 ${folder.name}${m[2] ? ` › ${m[2].slice(0, -1).split('/').join(' › ')}` : ''}` : '通过选择文件打开'
+}
+
 export function Home() {
   const [list, setList] = useState<Recent[]>([])
+  const [folders, setFolders] = useState<SavedProject[]>([])
   const access = useFileAccess()
-  const load = () => void recents.all().then((r) => setList(r.sort((a, b) => b.time - a.time).slice(0, 12)), () => setList([]))
+  const load = () => {
+    void recents.all().then((r) => setList(r.sort((a, b) => b.time - a.time).slice(0, 12)), () => setList([]))
+    void projects.all().then((r) => setFolders(r.sort((a, b) => b.time - a.time).slice(0, 6)), () => setFolders([]))
+  }
   useEffect(load, [])
   return (
     <main className="home">
@@ -80,15 +93,29 @@ export function Home() {
         <h1>墨笺</h1>
         <p className="lead">阅读、编辑和排版本地 Markdown 文档。</p>
         <div className="home-actions">
-          <button type="button" className="primary" onClick={() => void session.pick()}><Icon name="open" size={17} /> 打开文件</button>
-          <button type="button" onClick={() => session.openText('未命名.md', '')}>新建文档</button>
-          <span>或者把 .md 文件拖到这里</span>
+          <button type="button" className="primary" onClick={() => void tabs.pick()}><Icon name="read" size={17} /> 打开文件</button>
+          <button type="button" onClick={() => void project.pick()}><Icon name="folder" size={16} /> 打开文件夹</button>
+          <button type="button" onClick={() => tabs.openText('未命名.md', '')}>新建文档</button>
+          <span>也可以把文件或文件夹拖到这里</span>
         </div>
         {access === false && (
           <div className="notice">
             <p><strong>还差一步：</strong>打开“允许访问文件网址”，双击 .md 文件才能直接看到排版后的页面。</p>
-            <button type="button" onClick={() => session.set({ dialog: 'guide' })}>查看步骤</button>
+            <button type="button" onClick={() => shell.open('guide')}>查看步骤</button>
           </div>
+        )}
+        {folders.length > 0 && (
+          <section className="recents">
+            <h2>最近的文件夹</h2>
+            <ul>
+              {folders.map((f) => (
+                <li key={f.id}>
+                  <button type="button" onClick={() => void project.use(f, true)}><strong>{f.name}</strong></button>
+                  <button type="button" className="forget" aria-label={`从列表移除 ${f.name}`} title="从列表移除" onClick={() => void projects.remove(f.id).then(load)}><Icon name="close" size={14} /></button>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
         {list.length > 0 && (
           <section className="recents">
@@ -96,20 +123,20 @@ export function Home() {
             <ul>
               {list.map((r) => (
                 <li key={r.id}>
-                  <button type="button" onClick={() => void session.openRecent(r.id, r.url)}>
+                  <button type="button" onClick={() => void tabs.openRecent(r.id, r.name, r.url)}>
                     <strong>{r.name}</strong>
-                    <small>{r.url ? pathFromUrl(r.url).replace(/[\\/][^\\/]*$/, '') : '通过选择文件打开'}</small>
+                    <small>{whereOf(r, folders)}</small>
                   </button>
-                  <button type="button" className="forget" aria-label={`从列表移除 ${r.name}`} title="从列表移除" onClick={() => void clearRecent(r.id).then(load)}><Icon name="close" size={14} /></button>
+                  <button type="button" className="forget" aria-label={`从列表移除 ${r.name}`} title="从列表移除" onClick={() => void recents.remove(r.id).then(load)}><Icon name="close" size={14} /></button>
                 </li>
               ))}
             </ul>
           </section>
         )}
         <p className="home-foot">
-          <button type="button" className="link" onClick={() => session.set({ dialog: 'guide' })}>使用引导</button>
-          <button type="button" className="link" onClick={() => session.set({ dialog: 'shortcuts' })}>快捷键</button>
-          <button type="button" className="link" onClick={() => session.set({ dialog: 'settings' })}>设置</button>
+          <button type="button" className="link" onClick={() => shell.open('guide')}>使用引导</button>
+          <button type="button" className="link" onClick={() => shell.open('shortcuts')}>快捷键</button>
+          <button type="button" className="link" onClick={() => shell.open('settings')}>设置</button>
           <a className="link" href="selftest.html">自检</a>
         </p>
       </div>
@@ -119,20 +146,24 @@ export function Home() {
 
 export function ErrorPage() {
   const access = useFileAccess()
-  const { error } = session.state
-  if (!error) return null
-  const denied = error.reason === 'no-permission'
+  const { error, name } = useSession()
+  const session = tabs.active?.session
+  const denied = error?.reason === 'no-permission'
   // 打开开关后自动重试，不用用户再点一次。
-  if (denied && access && error.url) queueMicrotask(() => void session.openUrl(error.url!))
+  useEffect(() => {
+    if (denied && access) void session?.retry()
+  }, [denied, access, session])
+  if (!error || !session) return null
+  const locked = error.reason === 'locked'
   return (
     <main className="home">
       <div className="home-inner">
-        <h1>{denied ? '需要你打开一个开关' : '打不开这个文件'}</h1>
-        <p className="lead">{denied ? 'Chrome 还不允许墨笺读取本地文件。按下面第一步打开后，这份文档会自动显示。' : error.message}</p>
+        <h1>{denied ? '需要你打开一个开关' : locked ? '需要你再次允许' : '打不开这个文件'}</h1>
+        <p className="lead">{denied ? 'Chrome 还不允许墨笺读取本地文件。按下面第一步打开后，这份文档会自动显示。' : locked ? `页面重新载入后，浏览器要你再确认一次，才能读取“${name}”。` : error.message}</p>
         {denied ? <Guide /> : (
           <div className="home-actions">
-            {error.url && <button type="button" className="primary" onClick={() => void session.openUrl(error.url!)}>重试</button>}
-            <button type="button" onClick={() => void session.pick()}>选择文件</button>
+            <button type="button" className="primary" onClick={() => void session.retry()}>{locked ? '继续访问' : '重试'}</button>
+            <button type="button" onClick={() => void tabs.pick()}>选择文件</button>
           </div>
         )}
       </div>

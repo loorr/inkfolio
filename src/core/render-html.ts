@@ -119,10 +119,11 @@ class Renderer {
         return this.table(n)
       case 'code': {
         const lang = languageName(n.lang)
+        const diagram = lang === 'mermaid' ? ` data-diagram data-offset="${n.position?.start.offset ?? 0}"` : ''
         const body = highlight(n.value, lang)
           .map((t) => (t.kind ? `<span class="tk-${t.kind}">${escapeHtml(t.text)}</span>` : escapeHtml(t.text)))
           .join('')
-        return `<div class="code-block"><div class="code-bar"><span class="code-lang">${escapeHtml(lang)}</span><button type="button" class="code-copy" data-copy>复制</button></div><pre><code>${body}\n</code></pre></div>`
+        return `<div class="code-block"${diagram}><div class="code-bar"><span class="code-lang">${escapeHtml(lang)}</span><button type="button" class="code-copy" data-copy>复制</button></div><pre><code>${body}\n</code></pre></div>`
       }
       case 'math':
         return this.formula(n.value, true, n)

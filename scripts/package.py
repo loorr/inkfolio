@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""打包交付物：一个是可以直接加载的扩展，一个是完整源码（含样例和文档）。用法：npm run zip [-- 输出目录]"""
+"""把全部交付物打成一个压缩包：可以直接加载的扩展、完整源码、文档、样例和导出的 PDF。
+用法：npm run zip [-- 输出目录]。先运行 npm run build 和 npm run samples。"""
 import json, pathlib, sys, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -8,21 +9,45 @@ out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT.parent)
 out.mkdir(parents=True, exist_ok=True)
 SKIP = {'node_modules', 'dist', 'tmp', 'target', 'release', '__pycache__', '.git', '.DS_Store'}
 
-def walk(folder, skip=()):
+def walk(folder):
     for p in sorted(folder.iterdir()):
-        if p.name in SKIP or p.name in skip: continue
+        if p.name in SKIP: continue
         if p.is_dir(): yield from walk(p)
         else: yield p
 
-if not (ROOT / 'dist/manifest.json').exists(): sys.exit('先运行 npm run build')
-def pack(name, entries):
-    target = out / name
-    with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
-        for path, arc in entries: z.write(path, arc)
-    print(f'{target}  {target.stat().st_size / 1048576:.1f} MB')
+built = ROOT / 'dist/manifest.json'
+if not built.exists(): sys.exit('先运行 npm run build')
+if json.loads(built.read_text('utf8'))['version'] != version: sys.exit('dist 不是当前版本，先运行 npm run build')
 
-guide = ROOT / 'docs/安装和使用.md'
-ext = f'inkfolio-extension-{version}'
-pack(f'{ext}.zip', [(p, f'{ext}/{p.relative_to(ROOT / "dist").as_posix()}') for p in sorted((ROOT / 'dist').rglob('*')) if p.is_file()] + [(guide, '安装和使用.md')])
-src = f'inkfolio-source-{version}'
-pack(f'{src}.zip', [(p, f'{src}/{p.relative_to(ROOT).as_posix()}') for p in walk(ROOT)])
+INTRO = f"""# 墨笺 {version}
+
+| 文件夹 | 内容 |
+| :-- | :-- |
+| `inkfolio-extension` | 扩展本体，直接加载到 Chrome |
+| `文档` | 安装和使用、开发文档、验收清单、第三方许可 |
+| `样例` | 7 份 Markdown 样例，以及用墨笺导出的 PDF |
+| `inkfolio-source` | 完整源代码工程，构建方法见里面的 README |
+
+## 第一次安装
+
+1. 把 `inkfolio-extension` 文件夹放到一个不会移动的位置。
+2. 在 Chrome 打开 `chrome://extensions`，开启右上角的开发者模式。
+3. 点“加载已解压的扩展程序”，选中 `inkfolio-extension` 文件夹。
+4. 点墨笺的“详细信息”，打开“允许访问文件网址”。
+
+## 从旧版本更新
+
+把旧版本文件夹里的内容删掉，换成新的 `inkfolio-extension` 里的全部内容，再到 `chrome://extensions` 点墨笺卡片上的刷新按钮。旧文件夹的位置和名字不要变，设置、密钥和草稿才会保留。
+
+其余用法见 `文档/安装和使用.md`。
+"""
+top = f'inkfolio-{version}'
+entries = [(p, f'inkfolio-extension/{p.relative_to(ROOT / "dist").as_posix()}') for p in sorted((ROOT / 'dist').rglob('*')) if p.is_file()]
+entries += [(p, f'文档/{p.name}') for p in sorted((ROOT / 'docs').glob('*.md'))]
+entries += [(p, f'样例/{p.relative_to(ROOT / "samples").as_posix()}') for p in walk(ROOT / 'samples')]
+entries += [(p, f'inkfolio-source/{p.relative_to(ROOT).as_posix()}') for p in walk(ROOT)]
+target = out / f'{top}.zip'
+with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+    z.writestr(zipfile.ZipInfo(f'{top}/先看这里.md', (2026, 12, 27, 0, 0, 0)), INTRO)
+    for path, arc in entries: z.write(path, f'{top}/{arc}')
+print(f'{target}  {target.stat().st_size / 1048576:.1f} MB，{len(entries) + 1} 个文件')

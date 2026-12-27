@@ -1,5 +1,6 @@
-/** 三类翻译服务的统一接口。只使用官方公开接口，请求直接从本机发往对应服务。 */
+/** 几类翻译服务的统一接口。只使用官方公开接口，请求直接从本机发往对应服务。 */
 import type { Lang } from '../core/language'
+import { BuiltinError, builtinTranslator } from './builtin'
 import { GOOGLE_URL, SERVICE_NAMES, YOUDAO_URL, type LlmConfig, type TranslateConfig } from './config'
 import { braceCodec, htmlCodec, xmlCodec, type Codec, type Encoded } from './pieces'
 import { systemPrompt, userPrompt, type BatchContext, type Survey } from './prompt'
@@ -74,6 +75,34 @@ async function request(url: string, init: RequestInit, name: string, signal: Abo
   }
   if (body === null) throw new TranslateError('format', `${name}返回的不是 JSON`)
   return { status: res.status, body, text }
+}
+
+// ---- Chrome 自带的本机翻译 ----
+
+export function chromeService(target: Lang): Service {
+  const name = SERVICE_NAMES.chrome
+  return {
+    // 引擎按顺序逐条处理，每批小一些，进度才看得见。
+    name, maxItems: 6, maxChars: 1500, maxItemChars: 1500, concurrency: 1, contextual: false,
+    codec: braceCodec,
+    async send(items, _, signal) {
+      const out = new Map<number, string>()
+      try {
+        const t = await builtinTranslator(target)
+        for (const it of items) {
+          signal.throwIfAborted()
+          out.set(it.id, await t.translate(it.text, { signal }))
+        }
+      } catch (e) {
+        if (signal.aborted) throw new DOMException('已取消', 'AbortError')
+        if (e instanceof BuiltinError) throw new TranslateError('config', e.message)
+        const err = e as DOMException
+        if (err.name === 'QuotaExceededError') throw new TranslateError('toolong', '这一段太长')
+        throw new TranslateError('format', `${name}的翻译出错：${err.message}`)
+      }
+      return out
+    },
+  }
 }
 
 // ---- 谷歌云翻译 Basic（v2） ----
@@ -234,6 +263,7 @@ export function llmService(config: TranslateConfig, target: Lang, survey: () => 
 }
 
 export function createService(c: TranslateConfig, target: Lang, survey: () => Survey | null = () => null): Service {
+  if (c.service === 'chrome') return chromeService(target)
   if (c.service === 'google') return googleService(c.google.key.trim(), target)
   if (c.service === 'youdao') return youdaoService({ appKey: c.youdao.appKey.trim(), secret: c.youdao.secret.trim(), vocabId: c.youdao.vocabId.trim() }, target)
   return llmService(c, target, survey)

@@ -1,5 +1,5 @@
 /** mdast → Typst 源码。文字一律写成字符串字面量，文档内容不可能被当成 Typst 代码执行。 */
-import type { Definition, FootnoteDefinition, Heading, Nodes, Paragraph, RootContent, Table } from 'mdast'
+import type { Code, Definition, FootnoteDefinition, Heading, Nodes, Paragraph, RootContent, Table } from 'mdast'
 import { highlight, languageName, tokenLines, type Token } from '../core/highlight'
 import { classify, countText, type Lang } from '../core/language'
 import { toString } from 'mdast-util-to-string'
@@ -37,10 +37,12 @@ export interface ConvertInput {
   badMath: ReadonlySet<number>
   /** 引擎无法解码的图片 */
   badImages: ReadonlySet<string>
+  /** Mermaid 源码 → 画好的图；画不出来时是错误说明 */
+  diagrams?: ReadonlyMap<string, ImageAsset | string>
 }
 
 export interface Issue {
-  kind: 'math' | 'image' | 'link'
+  kind: 'math' | 'image' | 'link' | 'diagram'
   message: string
   /** 全文中的字符位置 */
   offset: number
@@ -299,6 +301,27 @@ class Converter {
     return `#figure(kind: image, supplement: none, numbering: none${caption ? `, caption: [${this.words(caption)}]` : ''})[${nodes.map(one).join('#h(0.8em);')}]`
   }
 
+  /** Mermaid 图。画不出来时返回空，按代码排出源码，内容不会丢。 */
+  private diagram(n: Code): string {
+    const a = this.input.diagrams?.get(n.value)
+    if (!a || typeof a === 'string') {
+      this.issue('diagram', `图表没有画出来，保留了源码：${a ?? '未知原因'}`, n)
+      return ''
+    }
+    if (this.input.badImages.has(a.path)) {
+      this.issue('diagram', '图表没有画出来，保留了源码', n)
+      return ''
+    }
+    if (!this.images.includes(a.path)) this.images.push(a.path)
+    const alt = this.input.lang === 'zh' ? '图表' : 'Diagram'
+    // 图里的字默认 14 像素。按 0.63 折算约 8.8pt，比正文略小，和图注相称；高度不超过版心的七成。
+    const { textWidth, textHeight } = this.input.metrics
+    const w = Math.min(a.width * 0.63, textWidth, (textHeight * 0.7 * a.width) / Math.max(1, a.height))
+    // 缩到 5pt 以下就提醒一声。
+    if ((w / a.width) * 14 < 5) this.issue('diagram', '图表很大，缩进页面后字会很小，可以换个方向或拆成几张', n)
+    return `#figure(kind: image, supplement: none, numbering: none)[#box(/*i${this.images.indexOf(a.path)}*/image(${s(a.path)}, width: ${Math.round(w * 100) / 100}pt, alt: ${s(alt)}))]`
+  }
+
   // ---- 块级 ----
 
   blocks(nodes: RootContent[]): string {
@@ -360,7 +383,7 @@ class Converter {
         return `#${n.ordered ? 'enum' : 'list'}(tight: ${!loose}${extra}${start}, ${items.join(', ')})`
       }
       case 'code':
-        return this.code(n.value, languageName(n.lang))
+        return (languageName(n.lang) === 'mermaid' && this.diagram(n)) || this.code(n.value, languageName(n.lang))
       case 'math':
         return this.display(n.value, n)
       case 'table':
@@ -531,6 +554,18 @@ export function toTypst(input: ConvertInput): ConvertOutput {
 }
 
 /** 导出前需要取回的图片地址。 */
+/** 文档里的 Mermaid 源码，去掉重复的。 */
+export function collectDiagrams(doc: ParsedDoc): string[] {
+  const out = new Set<string>()
+  const walk = (n: Nodes) => {
+    if (n.type === 'code') {
+      if (languageName(n.lang) === 'mermaid') out.add(n.value)
+    } else if ('children' in n) for (const c of n.children) walk(c as Nodes)
+  }
+  for (const b of doc.blocks) walk(b.node as Nodes)
+  return [...out]
+}
+
 export function collectImages(doc: ParsedDoc): string[] {
   const urls = new Set<string>()
   const walk = (nodes: Nodes[]) => {

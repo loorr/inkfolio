@@ -35,3 +35,12 @@ The quick brown fox "jumps" over the lazy dog. Footnotes work too.[^1]
 - [ ] 待办
 
 [^1]: 脚注内容。
+
+## 图表
+
+```mermaid
+flowchart LR
+  A[打开文档] --> B{有图表?}
+  B -->|有| C[绘制矢量图]
+  B -->|没有| D[直接排版]
+```

@@ -1,6 +1,6 @@
 {
   "name": "inkfolio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "墨笺：本地 Markdown 阅读、编辑与专业 PDF 排版 Chrome 扩展",
@@ -27,6 +27,7 @@
     "mdast-util-frontmatter": "^2.0.1",
     "mdast-util-gfm": "^3.1.0",
     "mdast-util-to-string": "^4.0.0",
+    "mermaid": "^13.0.0",
     "micromark": "^4.0.3",
     "micromark-extension-cjk-friendly": "^2.0.4",
     "micromark-extension-cjk-friendly-gfm-strikethrough": "^2.0.2",
@@ -67,7 +68,7 @@
     "build": "vite build && vite build --mode background && vite build --mode redirect",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:build": "node --test --test-reporter=spec tests/build/package.test.mjs tests/build/app.test.mjs tests/build/translate.test.mjs",
+    "test:build": "node --test --test-reporter=spec tests/build/package.test.mjs tests/build/app.test.mjs tests/build/translate.test.mjs tests/build/features.test.mjs",
     "verify:pdf": "python3 scripts/verify_pdfs.py",
     "bench": "tsx scripts/bench.ts",
     "samples": "tsx scripts/export-samples.ts",
@@ -75,6 +76,7 @@
     "build:fonts": "python3 scripts/build_fonts.py",
     "licenses": "python3 scripts/licenses.py",
     "gen:symbols": "node scripts/gen-katex-symbols.mjs",
-    "zip": "python3 scripts/package.py"
+    "zip": "python3 scripts/package.py",
+    "gen:diagram-font": "mermaid font-table public/fonts/NotoSansSC-Regular.ttf --bold public/fonts/NotoSansSC-Bold.ttf --family \"Noto Sans SC\" --ranges latin-ext,greek,cyrillic -o src/diagram/noto-sans-sc.json"
   }
 }

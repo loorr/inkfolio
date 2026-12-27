@@ -64,306 +64,344 @@ JavaScript
 @lezer/xml 1.0.7 — MIT [6]
 @lezer/yaml 1.1.0 — MIT [9]
 @marijn/find-cluster-break 1.0.4 — MIT [10]
-ccount 2.0.1 — MIT [11]
-character-entities 2.0.2 — MIT [11]
+@mermaid-js/core 13.0.0 — MIT [11] [12]
+@mermaid-js/diagram-agentflow 13.0.0 — MIT [11]
+@mermaid-js/diagram-architecture 13.0.0 — MIT [11]
+@mermaid-js/diagram-block 13.0.0 — MIT [11]
+@mermaid-js/diagram-c4 13.0.0 — MIT [11]
+@mermaid-js/diagram-class 13.0.0 — MIT [11]
+@mermaid-js/diagram-cynefin 13.0.0 — MIT [11]
+@mermaid-js/diagram-er 13.0.0 — MIT [11]
+@mermaid-js/diagram-eventmodeling 13.0.0 — MIT [11]
+@mermaid-js/diagram-flowchart 13.0.0 — MIT [11]
+@mermaid-js/diagram-gantt 13.0.0 — MIT [11]
+@mermaid-js/diagram-gitgraph 13.0.0 — MIT [11]
+@mermaid-js/diagram-info 13.0.0 — MIT [11]
+@mermaid-js/diagram-ishikawa 13.0.0 — MIT [11]
+@mermaid-js/diagram-journey 13.0.0 — MIT [11]
+@mermaid-js/diagram-json 13.0.0 — MIT [11]
+@mermaid-js/diagram-kanban 13.0.0 — MIT [11]
+@mermaid-js/diagram-mindmap 13.0.0 — MIT [11]
+@mermaid-js/diagram-packet 13.0.0 — MIT [11]
+@mermaid-js/diagram-pie 13.0.0 — MIT [11]
+@mermaid-js/diagram-quadrant 13.0.0 — MIT [11]
+@mermaid-js/diagram-radar 13.0.0 — MIT [11]
+@mermaid-js/diagram-railroad 13.0.0 — MIT [11]
+@mermaid-js/diagram-requirement 13.0.0 — MIT [11]
+@mermaid-js/diagram-sankey 13.0.0 — MIT [11] [13]
+@mermaid-js/diagram-sequence 13.0.0 — MIT [11]
+@mermaid-js/diagram-state 13.0.0 — MIT [11]
+@mermaid-js/diagram-timeline 13.0.0 — MIT [11]
+@mermaid-js/diagram-treemap 13.0.0 — MIT [11] [14]
+@mermaid-js/diagram-treeview 13.0.0 — MIT [11]
+@mermaid-js/diagram-usecase 13.0.0 — MIT [11]
+@mermaid-js/diagram-venn 13.0.0 — MIT [11] [15]
+@mermaid-js/diagram-wardley 13.0.0 — MIT [11]
+@mermaid-js/diagram-xychart 13.0.0 — MIT [11]
+@mermaid-js/diagram-zenuml 13.0.0 — MIT [11] [16]
+@mermaid-js/mermaid-base 13.0.0 — MIT [11]
+@mermaid-js/shared 13.0.0 — MIT [11]
+ccount 2.0.1 — MIT [17]
+character-entities 2.0.2 — MIT [17]
 codemirror 6.0.2 — MIT [2]
-commander 15.1.0 — MIT [12]
-crelt 1.0.7 — MIT [13]
-debug 4.4.3 — MIT [14]
-decode-named-character-reference 1.3.0 — MIT [15]
-dequal 2.0.3 — MIT [16]
-devlop 1.1.0 — MIT [17]
-dompurify 3.5.2 — (MPL-2.0 OR Apache-2.0) [18] [19]
-escape-string-regexp 5.0.0 — MIT [20]
-fault 2.0.1 — MIT [11]
+commander 15.1.0 — MIT [18]
+crelt 1.0.7 — MIT [19]
+debug 4.4.3 — MIT [20]
+decode-named-character-reference 1.3.0 — MIT [21]
+dequal 2.0.3 — MIT [22]
+devlop 1.1.0 — MIT [23]
+dompurify 3.5.2 — (MPL-2.0 OR Apache-2.0) [24] [25]
+escape-string-regexp 5.0.0 — MIT [26]
+fault 2.0.1 — MIT [17]
 format 0.2.2 — MIT
-get-east-asian-width 1.7.0 — MIT [20]
-highlight.js 11.13.0 — BSD-3-Clause [21]
-katex 0.19.4 — MIT [22]
-longest-streak 3.1.0 — MIT [23]
-lowlight 3.3.0 — MIT [15]
-highlight.js 11.11.2 — BSD-3-Clause [21]
-markdown-table 3.1.0 — MIT [15]
-mdast-util-find-and-replace 3.0.5 — MIT [15]
-mdast-util-from-markdown 2.1.0 — MIT [15]
-mdast-util-frontmatter 2.0.1 — MIT [24]
-mdast-util-gfm 3.1.0 — MIT [15]
-mdast-util-gfm-autolink-literal 2.1.2 — MIT [15]
-mdast-util-gfm-footnote 2.1.0 — MIT [15]
-mdast-util-gfm-strikethrough 2.0.1 — MIT [15]
-mdast-util-gfm-table 2.0.1 — MIT [15]
-mdast-util-gfm-task-list-item 2.0.1 — MIT [15]
-mdast-util-phrasing 4.1.0 — MIT [25]
-mdast-util-to-markdown 2.2.6 — MIT [15]
-mdast-util-to-string 4.0.0 — MIT [11]
-micromark 4.0.3 — MIT [15]
-micromark-core-commonmark 2.0.4 — MIT [15]
-micromark-extension-cjk-friendly 2.0.4 — MIT [26]
-micromark-extension-cjk-friendly-gfm-strikethrough 2.0.2 — MIT [27]
-micromark-extension-cjk-friendly-util 3.0.2 — MIT [28]
-micromark-extension-frontmatter 2.0.0 — MIT [24]
-micromark-extension-gfm 3.0.0 — MIT [24]
-micromark-extension-gfm-autolink-literal 2.1.0 — MIT [24]
-micromark-extension-gfm-footnote 2.1.0 — MIT [29]
-micromark-extension-gfm-strikethrough 2.1.0 — MIT [24]
-micromark-extension-gfm-table 2.1.2 — MIT [15]
-micromark-extension-gfm-tagfilter 2.0.0 — MIT [24]
-micromark-extension-gfm-task-list-item 2.1.0 — MIT [24]
-micromark-factory-destination 2.0.1 — MIT [15]
-micromark-factory-label 2.0.1 — MIT [15]
-micromark-factory-space 2.1.0 — MIT [15]
-micromark-factory-title 2.0.1 — MIT [15]
-micromark-factory-whitespace 2.0.1 — MIT [15]
-micromark-util-character 2.1.1 — MIT [15]
-micromark-util-chunked 2.0.1 — MIT [15]
-micromark-util-classify-character 2.0.1 — MIT [15]
-micromark-util-combine-extensions 2.0.1 — MIT [15]
-micromark-util-decode-numeric-character-reference 2.0.2 — MIT [15]
-micromark-util-decode-string 2.0.1 — MIT [15]
-micromark-util-edit-map 1.0.0 — MIT [15]
-micromark-util-encode 2.0.1 — MIT [15]
-micromark-util-html-tag-name 2.0.1 — MIT [15]
-micromark-util-normalize-identifier 2.0.1 — MIT [15]
-micromark-util-resolve-all 2.0.1 — MIT [15]
-micromark-util-sanitize-uri 2.0.1 — MIT [15]
-micromark-util-subtokenize 2.1.0 — MIT [15]
-micromark-util-symbol 2.0.1 — MIT [15]
-micromark-util-types 2.0.3 — MIT [15]
-ms 2.1.3 — MIT [30]
-pdfjs-dist 6.5.438 — Apache-2.0 [31]
-react 19.3.1 — MIT [32]
-react-dom 19.3.1 — MIT [32]
-scheduler 0.28.0 — MIT [32]
-style-mod 4.1.5 — MIT [33]
-unist-util-is 6.0.1 — MIT [34]
-unist-util-stringify-position 4.0.0 — MIT [35]
-unist-util-visit 5.2.0 — MIT [15]
-unist-util-visit-parents 6.1.0 — MIT [15]
-w3c-keyname 2.2.8 — MIT [36]
-zwitch 2.0.4 — MIT [35]
+get-east-asian-width 1.7.0 — MIT [26]
+highlight.js 11.13.0 — BSD-3-Clause [27]
+katex 0.19.4 — MIT [28]
+longest-streak 3.1.0 — MIT [29]
+lowlight 3.3.0 — MIT [21]
+highlight.js 11.11.2 — BSD-3-Clause [27]
+markdown-table 3.1.0 — MIT [21]
+mdast-util-find-and-replace 3.0.5 — MIT [21]
+mdast-util-from-markdown 2.1.0 — MIT [21]
+mdast-util-frontmatter 2.0.1 — MIT [30]
+mdast-util-gfm 3.1.0 — MIT [21]
+mdast-util-gfm-autolink-literal 2.1.2 — MIT [21]
+mdast-util-gfm-footnote 2.1.0 — MIT [21]
+mdast-util-gfm-strikethrough 2.0.1 — MIT [21]
+mdast-util-gfm-table 2.0.1 — MIT [21]
+mdast-util-gfm-task-list-item 2.0.1 — MIT [21]
+mdast-util-phrasing 4.1.0 — MIT [31]
+mdast-util-to-markdown 2.2.6 — MIT [21]
+mdast-util-to-string 4.0.0 — MIT [17]
+mermaid 13.0.0 — MIT [11] [32]
+micromark 4.0.3 — MIT [21]
+micromark-core-commonmark 2.0.4 — MIT [21]
+micromark-extension-cjk-friendly 2.0.4 — MIT [33]
+micromark-extension-cjk-friendly-gfm-strikethrough 2.0.2 — MIT [34]
+micromark-extension-cjk-friendly-util 3.0.2 — MIT [35]
+micromark-extension-frontmatter 2.0.0 — MIT [30]
+micromark-extension-gfm 3.0.0 — MIT [30]
+micromark-extension-gfm-autolink-literal 2.1.0 — MIT [30]
+micromark-extension-gfm-footnote 2.1.0 — MIT [36]
+micromark-extension-gfm-strikethrough 2.1.0 — MIT [30]
+micromark-extension-gfm-table 2.1.2 — MIT [21]
+micromark-extension-gfm-tagfilter 2.0.0 — MIT [30]
+micromark-extension-gfm-task-list-item 2.1.0 — MIT [30]
+micromark-factory-destination 2.0.1 — MIT [21]
+micromark-factory-label 2.0.1 — MIT [21]
+micromark-factory-space 2.1.0 — MIT [21]
+micromark-factory-title 2.0.1 — MIT [21]
+micromark-factory-whitespace 2.0.1 — MIT [21]
+micromark-util-character 2.1.1 — MIT [21]
+micromark-util-chunked 2.0.1 — MIT [21]
+micromark-util-classify-character 2.0.1 — MIT [21]
+micromark-util-combine-extensions 2.0.1 — MIT [21]
+micromark-util-decode-numeric-character-reference 2.0.2 — MIT [21]
+micromark-util-decode-string 2.0.1 — MIT [21]
+micromark-util-edit-map 1.0.0 — MIT [21]
+micromark-util-encode 2.0.1 — MIT [21]
+micromark-util-html-tag-name 2.0.1 — MIT [21]
+micromark-util-normalize-identifier 2.0.1 — MIT [21]
+micromark-util-resolve-all 2.0.1 — MIT [21]
+micromark-util-sanitize-uri 2.0.1 — MIT [21]
+micromark-util-subtokenize 2.1.0 — MIT [21]
+micromark-util-symbol 2.0.1 — MIT [21]
+micromark-util-types 2.0.3 — MIT [21]
+ms 2.1.3 — MIT [37]
+pdfjs-dist 6.5.438 — Apache-2.0 [38]
+react 19.3.1 — MIT [39]
+react-dom 19.3.1 — MIT [39]
+scheduler 0.28.0 — MIT [39]
+style-mod 4.1.5 — MIT [40]
+unist-util-is 6.0.1 — MIT [41]
+unist-util-stringify-position 4.0.0 — MIT [42]
+unist-util-visit 5.2.0 — MIT [21]
+unist-util-visit-parents 6.1.0 — MIT [21]
+w3c-keyname 2.2.8 — MIT [43]
+zwitch 2.0.4 — MIT [42]
 
 Rust（PDF 引擎）
 ----------------------------------------
 typst-assets 的声明里提到的 NewCM10-Regular（GPL3 加字体例外）没有编译进引擎，也没有随扩展分发。
-adler2 2.0.1 — 0BSD OR MIT OR Apache-2.0 [37] [38] [39]
-aho-corasick 1.1.5 — Unlicense OR MIT [40] [41] [42]
-approx 0.5.1 — Apache-2.0 [18]
-arrayref 0.3.9 — BSD-2-Clause [43]
-arrayvec 0.7.9 — MIT OR Apache-2.0 [18] [44]
-az 1.3.0 — MIT/Apache-2.0 [18] [45]
-base64 0.23.1 — MIT OR Apache-2.0 [18] [46]
-base64 0.22.1 — MIT OR Apache-2.0 [18] [47]
-biblatex 0.12.0 — MIT OR Apache-2.0 [48] [39]
-bincode 1.3.3 — MIT [49]
-bit-set 0.8.0 — Apache-2.0 OR MIT [18] [50]
-bit-vec 0.8.0 — Apache-2.0 OR MIT [18] [50]
-bitflags 2.13.2 — MIT OR Apache-2.0 [18] [51]
-bumpalo 3.20.4 — MIT OR Apache-2.0 [18] [52]
-by_address 1.2.1 — MIT OR Apache-2.0 [18] [53]
-bytemuck 1.25.2 — Zlib OR Apache-2.0 OR MIT [18] [54] [55]
-bytemuck_derive 1.12.1 — Zlib OR Apache-2.0 OR MIT [18] [54] [55]
-byteorder-lite 0.1.0 — Unlicense OR MIT [41] [42]
-cfg-if 1.0.5 — MIT OR Apache-2.0 [18] [56]
-chinese-number 0.7.8 — MIT [57]
-chinese-variant 1.1.6 — MIT [57]
-ciborium 0.2.2 — Apache-2.0 [18]
-ciborium-io 0.2.2 — Apache-2.0 [18]
-ciborium-ll 0.2.2 — Apache-2.0 [18]
-citationberg 0.7.0 — MIT OR Apache-2.0 [58] [39] [59]
-cobs 0.3.0 — MIT OR Apache-2.0 [60] [61]
-codex 0.3.0 — Apache-2.0 [31]
-color 0.3.3 — Apache-2.0 OR MIT [31] [62]
-color_quant 1.1.0 — MIT [63]
-comemo 0.5.1 — MIT OR Apache-2.0 [31] [62]
+adler2 2.0.1 — 0BSD OR MIT OR Apache-2.0 [44] [45] [46]
+aho-corasick 1.1.5 — Unlicense OR MIT [47] [48] [49]
+approx 0.5.1 — Apache-2.0 [24]
+arrayref 0.3.9 — BSD-2-Clause [50]
+arrayvec 0.7.9 — MIT OR Apache-2.0 [24] [51]
+az 1.3.0 — MIT/Apache-2.0 [24] [52]
+base64 0.23.1 — MIT OR Apache-2.0 [24] [53]
+base64 0.22.1 — MIT OR Apache-2.0 [24] [54]
+biblatex 0.12.0 — MIT OR Apache-2.0 [55] [46]
+bincode 1.3.3 — MIT [56]
+bit-set 0.8.0 — Apache-2.0 OR MIT [24] [57]
+bit-vec 0.8.0 — Apache-2.0 OR MIT [24] [57]
+bitflags 2.13.2 — MIT OR Apache-2.0 [24] [58]
+bumpalo 3.20.4 — MIT OR Apache-2.0 [24] [59]
+by_address 1.2.1 — MIT OR Apache-2.0 [24] [60]
+bytemuck 1.25.2 — Zlib OR Apache-2.0 OR MIT [24] [61] [62]
+bytemuck_derive 1.12.1 — Zlib OR Apache-2.0 OR MIT [24] [61] [62]
+byteorder-lite 0.1.0 — Unlicense OR MIT [48] [49]
+cfg-if 1.0.5 — MIT OR Apache-2.0 [24] [63]
+chinese-number 0.7.8 — MIT [64]
+chinese-variant 1.1.6 — MIT [64]
+ciborium 0.2.2 — Apache-2.0 [24]
+ciborium-io 0.2.2 — Apache-2.0 [24]
+ciborium-ll 0.2.2 — Apache-2.0 [24]
+citationberg 0.7.0 — MIT OR Apache-2.0 [65] [46] [66]
+cobs 0.3.0 — MIT OR Apache-2.0 [67] [68]
+codex 0.3.0 — Apache-2.0 [38]
+color 0.3.3 — Apache-2.0 OR MIT [38] [69]
+color_quant 1.1.0 — MIT [70]
+comemo 0.5.1 — MIT OR Apache-2.0 [38] [69]
 comemo-macros 0.5.1 — MIT OR Apache-2.0
-core_maths 0.1.1 — MIT [64]
-crc32fast 1.5.6 — MIT OR Apache-2.0 [60] [65]
-crossbeam-deque 0.8.8 — MIT OR Apache-2.0 [18] [66]
-crossbeam-epoch 0.9.21 — MIT OR Apache-2.0 [18] [66]
-crossbeam-utils 0.8.23 — MIT OR Apache-2.0 [18] [66]
-csv 1.4.0 — Unlicense/MIT [40] [41] [42]
-csv-core 0.1.13 — Unlicense/MIT [40] [41] [42]
-data-url 0.3.2 — MIT OR Apache-2.0 [18] [67]
-deranged 0.5.9 — MIT OR Apache-2.0 [68] [69]
-displaydoc 0.2.7 — MIT OR Apache-2.0 [18] [39]
-ecow 0.2.6 — MIT OR Apache-2.0 [31] [62]
-either 1.19.0 — MIT OR Apache-2.0 [18] [70]
-enum-ordinalize 4.4.2 — MIT [71]
-enum-ordinalize-derive 4.4.2 — MIT [71]
-equivalent 1.0.3 — Apache-2.0 OR MIT [18] [72]
-euclid 0.22.14 — MIT OR Apache-2.0 [18] [73]
-fancy-regex 0.16.2 — MIT [74]
-fastrand 2.5.0 — Apache-2.0 OR MIT [18] [39]
-fdeflate 0.3.7 — MIT OR Apache-2.0 [31] [62]
-fearless_simd 1.4.0 — Apache-2.0 OR MIT [31] [75]
-fearless_simd 0.4.1 — Apache-2.0 OR MIT [31] [75]
-flate2 1.1.11 — MIT OR Apache-2.0 [18] [76]
-float-cmp 0.9.0 — MIT [77]
-fnv 1.0.7 — Apache-2.0 / MIT [18] [78]
-foldhash 0.2.0 — Zlib [79]
-font-types 0.11.3 — MIT OR Apache-2.0 [80] [81]
-fontdb 0.23.0 — MIT [82]
-form_urlencoded 1.2.3 — MIT OR Apache-2.0 [18] [83]
-gif 0.14.2 — MIT OR Apache-2.0 [18] [84]
+core_maths 0.1.1 — MIT [71]
+crc32fast 1.5.6 — MIT OR Apache-2.0 [67] [72]
+crossbeam-deque 0.8.8 — MIT OR Apache-2.0 [24] [73]
+crossbeam-epoch 0.9.21 — MIT OR Apache-2.0 [24] [73]
+crossbeam-utils 0.8.23 — MIT OR Apache-2.0 [24] [73]
+csv 1.4.0 — Unlicense/MIT [47] [48] [49]
+csv-core 0.1.13 — Unlicense/MIT [47] [48] [49]
+data-url 0.3.2 — MIT OR Apache-2.0 [24] [74]
+deranged 0.5.9 — MIT OR Apache-2.0 [75] [76]
+displaydoc 0.2.7 — MIT OR Apache-2.0 [24] [46]
+ecow 0.2.6 — MIT OR Apache-2.0 [38] [69]
+either 1.19.0 — MIT OR Apache-2.0 [24] [77]
+enum-ordinalize 4.4.2 — MIT [78]
+enum-ordinalize-derive 4.4.2 — MIT [78]
+equivalent 1.0.3 — Apache-2.0 OR MIT [24] [79]
+euclid 0.22.14 — MIT OR Apache-2.0 [24] [80]
+fancy-regex 0.16.2 — MIT [81]
+fastrand 2.5.0 — Apache-2.0 OR MIT [24] [46]
+fdeflate 0.3.7 — MIT OR Apache-2.0 [38] [69]
+fearless_simd 1.4.0 — Apache-2.0 OR MIT [38] [82]
+fearless_simd 0.4.1 — Apache-2.0 OR MIT [38] [82]
+flate2 1.1.11 — MIT OR Apache-2.0 [24] [83]
+float-cmp 0.9.0 — MIT [84]
+fnv 1.0.7 — Apache-2.0 / MIT [24] [85]
+foldhash 0.2.0 — Zlib [86]
+font-types 0.11.3 — MIT OR Apache-2.0 [87] [88]
+fontdb 0.23.0 — MIT [89]
+form_urlencoded 1.2.3 — MIT OR Apache-2.0 [24] [90]
+gif 0.14.2 — MIT OR Apache-2.0 [24] [91]
 glidesort 0.1.2 — MIT OR Apache-2.0
-glifo 0.1.1 — Apache-2.0 OR MIT [31] [85]
-guillotiere 0.7.0 — MIT/Apache-2.0 [86] [87]
-half 2.7.1 — MIT OR Apache-2.0 [31] [62]
-hashbrown 0.17.2 — MIT OR Apache-2.0 [18] [88]
-hayagriva 0.10.1 — MIT OR Apache-2.0 [89] [39] [90]
-hayro 0.7.1 — Apache-2.0 OR MIT [31] [91]
-hayro-ccitt 0.4.0 — Apache-2.0 OR MIT [31] [91]
-hayro-ccitt 0.3.0 — Apache-2.0 OR MIT [31] [91]
-hayro-cmap 0.1.2 — Apache-2.0 OR MIT [31] [91]
-hayro-interpret 0.7.0 — Apache-2.0 OR MIT [31] [91]
-hayro-jbig2 0.3.1 — Apache-2.0 OR MIT [31] [91]
-hayro-jpeg2000 0.3.5 — Apache-2.0 OR MIT [31] [91]
-hayro-postscript 0.2.0 — Apache-2.0 OR MIT [31] [91]
-hayro-svg 0.7.0 — Apache-2.0 OR MIT [31] [91]
-hayro-syntax 0.7.2 — Apache-2.0 OR MIT [31] [91]
-hayro-write 0.7.0 — Apache-2.0 OR MIT [31] [91]
-heck 0.5.0 — MIT OR Apache-2.0 [18] [92]
-hypher 0.1.8 — MIT OR Apache-2.0 [31] [62]
-icu_collator 2.4.1 — Unicode-3.0 [93]
-icu_collator_data 2.4.0 — Unicode-3.0 [93]
-icu_collections 2.4.0 — Unicode-3.0 [93]
-icu_locale 2.4.1 — Unicode-3.0 [93]
-icu_locale_core 2.4.0 — Unicode-3.0 [93]
-icu_locale_data 2.4.1 — Unicode-3.0 [93]
-icu_locale_fallback 2.4.0 — Unicode-3.0 [93]
-icu_locale_fallback_data 2.4.0 — Unicode-3.0 [93]
-icu_normalizer 2.4.0 — Unicode-3.0 [93]
-icu_normalizer_data 2.4.0 — Unicode-3.0 [93]
-icu_properties 2.4.0 — Unicode-3.0 [93]
-icu_properties_data 2.4.0 — Unicode-3.0 [93]
-icu_provider 2.4.0 — Unicode-3.0 [93]
-icu_provider_blob 2.4.0 — Unicode-3.0 [93]
-icu_segmenter 2.4.0 — Unicode-3.0 [93]
-icu_segmenter_data 2.4.0 — Unicode-3.0 [93]
-idna 1.1.0 — MIT OR Apache-2.0 [18] [67]
-idna_adapter 1.2.2 — Apache-2.0 OR MIT [18] [94]
-image 0.25.10 — MIT OR Apache-2.0 [31] [62]
-image-webp 0.2.5 — MIT OR Apache-2.0 [31] [62]
-imagesize 0.14.0 — MIT [95]
-indexmap 2.15.0 — Apache-2.0 OR MIT [18] [96]
-infer 0.19.0 — MIT [97]
-itoa 1.0.19 — MIT OR Apache-2.0 [31] [39]
-kamadak-exif 0.6.2 — BSD-2-Clause [98]
+glifo 0.1.1 — Apache-2.0 OR MIT [38] [92]
+guillotiere 0.7.0 — MIT/Apache-2.0 [93] [94]
+half 2.7.1 — MIT OR Apache-2.0 [38] [69]
+hashbrown 0.17.2 — MIT OR Apache-2.0 [24] [95]
+hayagriva 0.10.1 — MIT OR Apache-2.0 [96] [46] [97]
+hayro 0.7.1 — Apache-2.0 OR MIT [38] [98]
+hayro-ccitt 0.4.0 — Apache-2.0 OR MIT [38] [98]
+hayro-ccitt 0.3.0 — Apache-2.0 OR MIT [38] [98]
+hayro-cmap 0.1.2 — Apache-2.0 OR MIT [38] [98]
+hayro-interpret 0.7.0 — Apache-2.0 OR MIT [38] [98]
+hayro-jbig2 0.3.1 — Apache-2.0 OR MIT [38] [98]
+hayro-jpeg2000 0.3.5 — Apache-2.0 OR MIT [38] [98]
+hayro-postscript 0.2.0 — Apache-2.0 OR MIT [38] [98]
+hayro-svg 0.7.0 — Apache-2.0 OR MIT [38] [98]
+hayro-syntax 0.7.2 — Apache-2.0 OR MIT [38] [98]
+hayro-write 0.7.0 — Apache-2.0 OR MIT [38] [98]
+heck 0.5.0 — MIT OR Apache-2.0 [24] [99]
+hypher 0.1.8 — MIT OR Apache-2.0 [38] [69]
+icu_collator 2.4.1 — Unicode-3.0 [100]
+icu_collator_data 2.4.0 — Unicode-3.0 [100]
+icu_collections 2.4.0 — Unicode-3.0 [100]
+icu_locale 2.4.1 — Unicode-3.0 [100]
+icu_locale_core 2.4.0 — Unicode-3.0 [100]
+icu_locale_data 2.4.1 — Unicode-3.0 [100]
+icu_locale_fallback 2.4.0 — Unicode-3.0 [100]
+icu_locale_fallback_data 2.4.0 — Unicode-3.0 [100]
+icu_normalizer 2.4.0 — Unicode-3.0 [100]
+icu_normalizer_data 2.4.0 — Unicode-3.0 [100]
+icu_properties 2.4.0 — Unicode-3.0 [100]
+icu_properties_data 2.4.0 — Unicode-3.0 [100]
+icu_provider 2.4.0 — Unicode-3.0 [100]
+icu_provider_blob 2.4.0 — Unicode-3.0 [100]
+icu_segmenter 2.4.0 — Unicode-3.0 [100]
+icu_segmenter_data 2.4.0 — Unicode-3.0 [100]
+idna 1.1.0 — MIT OR Apache-2.0 [24] [74]
+idna_adapter 1.2.2 — Apache-2.0 OR MIT [24] [101]
+image 0.25.10 — MIT OR Apache-2.0 [38] [69]
+image-webp 0.2.5 — MIT OR Apache-2.0 [38] [69]
+imagesize 0.14.0 — MIT [102]
+indexmap 2.15.0 — Apache-2.0 OR MIT [24] [103]
+infer 0.19.0 — MIT [104]
+itoa 1.0.19 — MIT OR Apache-2.0 [38] [46]
+kamadak-exif 0.6.2 — BSD-2-Clause [105]
 krilla 0.8.2 — MIT OR Apache-2.0
 krilla-svg 0.8.1 — MIT OR Apache-2.0
-kurbo 0.13.2 — Apache-2.0 OR MIT [18] [75]
-libm 0.2.16 — MIT [99]
-linebender_resource_handle 0.1.1 — Apache-2.0 OR MIT [31] [62]
-linked-hash-map 0.5.6 — MIT/Apache-2.0 [18] [92]
-lipsum 0.9.1 — MIT [100]
-litemap 0.8.3 — Unicode-3.0 [93]
-lock_api 0.4.14 — MIT OR Apache-2.0 [18] [101]
-log 0.4.35 — MIT OR Apache-2.0 [18] [51]
-memchr 2.8.4 — Unlicense OR MIT [40] [41] [42]
-memmap2 0.9.12 — MIT OR Apache-2.0 [102] [103]
-miniz_oxide 0.9.1 — MIT OR Zlib OR Apache-2.0 [104] [31] [104] [105]
-miniz_oxide 0.8.9 — MIT OR Zlib OR Apache-2.0 [104] [31] [104] [105]
-moxcms 0.8.2 — BSD-3-Clause OR Apache-2.0 [106] [107]
-mutate_once 0.1.2 — BSD-2-Clause [108]
-num-bigint 0.4.8 — MIT OR Apache-2.0 [18] [51]
-num-conv 0.2.2 — MIT OR Apache-2.0 [31] [109]
-num-integer 0.1.47 — MIT OR Apache-2.0 [18] [51]
-num-traits 0.2.19 — MIT OR Apache-2.0 [18] [51]
-once_cell 1.21.4 — MIT OR Apache-2.0 [18] [39]
-palette 0.7.7 — MIT OR Apache-2.0 [18] [110]
-palette_derive 0.7.7 — MIT OR Apache-2.0 [18] [110]
-palette_math 0.7.7 — MIT OR Apache-2.0 [18] [110]
-parking_lot 0.12.5 — MIT OR Apache-2.0 [18] [101]
-parking_lot_core 0.9.12 — MIT OR Apache-2.0 [18] [101]
-paste 1.0.15 — MIT OR Apache-2.0 [31] [39]
-pdf-writer 0.15.0 — MIT OR Apache-2.0 [31] [62]
-peniko 0.6.1 — Apache-2.0 OR MIT [18] [75]
-percent-encoding 2.3.2 — MIT OR Apache-2.0 [18] [67]
-phf 0.13.1 — MIT [111]
-phf_generator 0.13.1 — MIT [111]
-phf_macros 0.13.1 — MIT [111]
-phf_shared 0.13.1 — MIT [111]
-pic-scale 0.7.18 — BSD-3-Clause OR Apache-2.0 [106] [107]
-pico-args 0.5.0 — MIT [112]
-plist 1.11.0 — MIT [113]
-png 0.18.1 — MIT OR Apache-2.0 [18] [114]
-polycool 0.4.0 — MIT OR Apache-2.0 [18] [75]
-portable-atomic 1.15.0 — Apache-2.0 OR MIT [31] [39]
-postcard 1.2.0 — MIT OR Apache-2.0 [18] [115]
-potential_utf 0.1.6 — Unicode-3.0 [93]
-powerfmt 0.2.1 — MIT OR Apache-2.0 [116] [117]
-ppv-lite86 0.2.21 — MIT OR Apache-2.0 [118] [119]
-proc-macro-hack 0.5.20+deprecated — MIT OR Apache-2.0 [18] [120]
-proc-macro2 1.0.112 — MIT OR Apache-2.0 [31] [39]
-pxfm 0.2.4 — BSD-3-Clause OR Apache-2.0 [106] [107]
-quick-error 2.0.1 — MIT/Apache-2.0 [60] [121]
-quick-xml 0.42.0 — MIT [122]
-quick-xml 0.38.4 — MIT [122]
-quote 1.0.47 — MIT OR Apache-2.0 [31] [39]
-rand 0.8.8 — MIT OR Apache-2.0 [123] [124]
-rand_chacha 0.3.1 — MIT OR Apache-2.0 [125] [124]
-rand_core 0.6.4 — MIT OR Apache-2.0 [126] [124]
-rayon 1.12.0 — MIT OR Apache-2.0 [18] [127]
-rayon-core 1.13.0 — MIT OR Apache-2.0 [18] [127]
-read-fonts 0.39.2 — MIT OR Apache-2.0 [80] [81]
-regex 1.13.2 — MIT OR Apache-2.0 [18] [51]
-regex-automata 0.4.19 — MIT OR Apache-2.0 [18] [51]
-regex-syntax 0.8.12 — MIT OR Apache-2.0 [18] [51]
-resvg 0.47.0 — Apache-2.0 OR MIT [31] [128]
-rgb 0.8.53 — MIT [129]
+kurbo 0.13.2 — Apache-2.0 OR MIT [24] [82]
+libm 0.2.16 — MIT [106]
+linebender_resource_handle 0.1.1 — Apache-2.0 OR MIT [38] [69]
+linked-hash-map 0.5.6 — MIT/Apache-2.0 [24] [99]
+lipsum 0.9.1 — MIT [107]
+litemap 0.8.3 — Unicode-3.0 [100]
+lock_api 0.4.14 — MIT OR Apache-2.0 [24] [108]
+log 0.4.35 — MIT OR Apache-2.0 [24] [58]
+memchr 2.8.4 — Unlicense OR MIT [47] [48] [49]
+memmap2 0.9.12 — MIT OR Apache-2.0 [109] [110]
+miniz_oxide 0.8.9 — MIT OR Zlib OR Apache-2.0 [111] [38] [111] [112]
+miniz_oxide 0.9.1 — MIT OR Zlib OR Apache-2.0 [111] [38] [111] [112]
+moxcms 0.8.2 — BSD-3-Clause OR Apache-2.0 [113] [114]
+mutate_once 0.1.2 — BSD-2-Clause [115]
+num-bigint 0.4.8 — MIT OR Apache-2.0 [24] [58]
+num-conv 0.2.2 — MIT OR Apache-2.0 [38] [116]
+num-integer 0.1.47 — MIT OR Apache-2.0 [24] [58]
+num-traits 0.2.19 — MIT OR Apache-2.0 [24] [58]
+once_cell 1.21.4 — MIT OR Apache-2.0 [24] [46]
+palette 0.7.7 — MIT OR Apache-2.0 [24] [117]
+palette_derive 0.7.7 — MIT OR Apache-2.0 [24] [117]
+palette_math 0.7.7 — MIT OR Apache-2.0 [24] [117]
+parking_lot 0.12.5 — MIT OR Apache-2.0 [24] [108]
+parking_lot_core 0.9.12 — MIT OR Apache-2.0 [24] [108]
+paste 1.0.15 — MIT OR Apache-2.0 [38] [46]
+pdf-writer 0.15.0 — MIT OR Apache-2.0 [38] [69]
+peniko 0.6.1 — Apache-2.0 OR MIT [24] [82]
+percent-encoding 2.3.2 — MIT OR Apache-2.0 [24] [74]
+phf 0.13.1 — MIT [118]
+phf_generator 0.13.1 — MIT [118]
+phf_macros 0.13.1 — MIT [118]
+phf_shared 0.13.1 — MIT [118]
+pic-scale 0.7.18 — BSD-3-Clause OR Apache-2.0 [113] [114]
+pico-args 0.5.0 — MIT [119]
+plist 1.11.0 — MIT [120]
+png 0.18.1 — MIT OR Apache-2.0 [24] [121]
+polycool 0.4.0 — MIT OR Apache-2.0 [24] [82]
+portable-atomic 1.15.0 — Apache-2.0 OR MIT [38] [46]
+postcard 1.2.0 — MIT OR Apache-2.0 [24] [122]
+potential_utf 0.1.6 — Unicode-3.0 [100]
+powerfmt 0.2.1 — MIT OR Apache-2.0 [123] [124]
+ppv-lite86 0.2.21 — MIT OR Apache-2.0 [125] [126]
+proc-macro-hack 0.5.20+deprecated — MIT OR Apache-2.0 [24] [127]
+proc-macro2 1.0.112 — MIT OR Apache-2.0 [38] [46]
+pxfm 0.2.4 — BSD-3-Clause OR Apache-2.0 [113] [114]
+quick-error 2.0.1 — MIT/Apache-2.0 [67] [128]
+quick-xml 0.38.4 — MIT [129]
+quick-xml 0.42.0 — MIT [129]
+quote 1.0.47 — MIT OR Apache-2.0 [38] [46]
+rand 0.8.8 — MIT OR Apache-2.0 [130] [131]
+rand_chacha 0.3.1 — MIT OR Apache-2.0 [132] [131]
+rand_core 0.6.4 — MIT OR Apache-2.0 [133] [131]
+rayon 1.12.0 — MIT OR Apache-2.0 [24] [134]
+rayon-core 1.13.0 — MIT OR Apache-2.0 [24] [134]
+read-fonts 0.39.2 — MIT OR Apache-2.0 [87] [88]
+regex 1.13.2 — MIT OR Apache-2.0 [24] [58]
+regex-automata 0.4.19 — MIT OR Apache-2.0 [24] [58]
+regex-syntax 0.8.12 — MIT OR Apache-2.0 [24] [58]
+resvg 0.47.0 — Apache-2.0 OR MIT [38] [135]
+rgb 0.8.53 — MIT [136]
 roman-numerals-rs 3.1.0 — 0BSD OR CC0-1.0
-roxmltree 0.21.3 — MIT OR Apache-2.0 [18] [130]
-rust_decimal 1.43.0 — MIT [131]
-rustc-hash 2.1.5 — Apache-2.0 OR MIT [31] [39]
-rustybuzz 0.20.1 — MIT [132]
-ryu 1.0.23 — Apache-2.0 OR BSL-1.0 [31] [133]
-same-file 1.0.6 — Unlicense/MIT [40] [134] [42]
-scopeguard 1.2.0 — MIT OR Apache-2.0 [18] [135]
-semver 1.0.28 — MIT OR Apache-2.0 [31] [39]
-serde 1.0.230 — MIT OR Apache-2.0 [31] [39]
-serde_core 1.0.230 — MIT OR Apache-2.0 [31] [39]
-serde_derive 1.0.230 — MIT OR Apache-2.0 [31] [39]
-serde_json 1.0.157 — MIT OR Apache-2.0 [31] [39]
-serde_path_to_error 0.1.20 — MIT OR Apache-2.0 [31] [39]
-serde_spanned 0.6.9 — MIT OR Apache-2.0 [60] [136]
-serde_yaml 0.9.34+deprecated — MIT OR Apache-2.0 [31] [39]
-simd-adler32 0.3.10 — MIT [137]
-simplecss 0.2.2 — Apache-2.0 OR MIT [18] [138]
-siphasher 1.0.6 — MIT OR Apache-2.0 [139] [18] [39]
-skrifa 0.42.1 — MIT OR Apache-2.0 [80] [81]
-slab 0.4.12 — MIT [140]
-slotmap 1.1.1 — Zlib [141]
-smallvec 1.16.7 — MIT OR Apache-2.0 [18] [142]
-spin 0.9.9 — MIT [143]
-stable_deref_trait 1.2.1 — MIT OR Apache-2.0 [18] [144]
-strict-num 0.1.1 — MIT [145]
-strum 0.27.2 — MIT [146]
-strum_macros 0.27.2 — MIT [146]
-subsetter 0.2.6 — MIT OR Apache-2.0 [31] [62] [147]
-svgtypes 0.16.2 — Apache-2.0 OR MIT [18] [148]
-syn 2.0.119 — MIT OR Apache-2.0 [31] [39]
-syn 3.0.10 — MIT OR Apache-2.0 [31] [39]
-synstructure 0.14.0 — MIT [149]
-syntect 5.3.0 — MIT [150]
-thin-vec 0.2.21 — MIT OR Apache-2.0 [31] [39]
-thiserror 2.0.24 — MIT OR Apache-2.0 [31] [39]
-thiserror-impl 2.0.24 — MIT OR Apache-2.0 [31] [39]
-time 0.3.55 — MIT OR Apache-2.0 [31] [151]
-time-core 0.1.9 — MIT OR Apache-2.0 [31] [151]
-time-macros 0.2.32 — MIT OR Apache-2.0 [31] [151]
-tiny-skia 0.12.0 — BSD-3-Clause [152]
-tiny-skia-path 0.12.0 — BSD-3-Clause [152]
-tinystr 0.8.5 — Unicode-3.0 [93]
-tinyvec 1.13.3 — Zlib OR Apache-2.0 OR MIT [18] [39] [55]
-toml 0.8.23 — MIT OR Apache-2.0 [60] [136]
-toml_datetime 0.6.11 — MIT OR Apache-2.0 [60] [136]
-toml_edit 0.22.27 — MIT OR Apache-2.0 [60] [136]
-toml_write 0.1.2 — MIT OR Apache-2.0 [60] [136]
-ttf-parser 0.25.1 — MIT OR Apache-2.0 [18] [148]
-two-face 0.4.5 — MIT OR Apache-2.0 [18] [153]
-typed-arena 2.0.2 — MIT [154]
+roxmltree 0.21.3 — MIT OR Apache-2.0 [24] [137]
+rust_decimal 1.43.0 — MIT [138]
+rustc-hash 2.1.5 — Apache-2.0 OR MIT [38] [46]
+rustybuzz 0.20.1 — MIT [139]
+ryu 1.0.23 — Apache-2.0 OR BSL-1.0 [38] [140]
+same-file 1.0.6 — Unlicense/MIT [47] [141] [49]
+scopeguard 1.2.0 — MIT OR Apache-2.0 [24] [142]
+semver 1.0.28 — MIT OR Apache-2.0 [38] [46]
+serde 1.0.230 — MIT OR Apache-2.0 [38] [46]
+serde_core 1.0.230 — MIT OR Apache-2.0 [38] [46]
+serde_derive 1.0.230 — MIT OR Apache-2.0 [38] [46]
+serde_json 1.0.157 — MIT OR Apache-2.0 [38] [46]
+serde_path_to_error 0.1.20 — MIT OR Apache-2.0 [38] [46]
+serde_spanned 0.6.9 — MIT OR Apache-2.0 [67] [143]
+serde_yaml 0.9.34+deprecated — MIT OR Apache-2.0 [38] [46]
+simd-adler32 0.3.10 — MIT [144]
+simplecss 0.2.2 — Apache-2.0 OR MIT [24] [145]
+siphasher 1.0.6 — MIT OR Apache-2.0 [146] [24] [46]
+skrifa 0.42.1 — MIT OR Apache-2.0 [87] [88]
+slab 0.4.12 — MIT [147]
+slotmap 1.1.1 — Zlib [148]
+smallvec 1.16.7 — MIT OR Apache-2.0 [24] [149]
+spin 0.9.9 — MIT [150]
+stable_deref_trait 1.2.1 — MIT OR Apache-2.0 [24] [151]
+strict-num 0.1.1 — MIT [152]
+strum 0.27.2 — MIT [153]
+strum_macros 0.27.2 — MIT [153]
+subsetter 0.2.6 — MIT OR Apache-2.0 [38] [69] [154]
+svgtypes 0.16.2 — Apache-2.0 OR MIT [24] [155]
+syn 3.0.10 — MIT OR Apache-2.0 [38] [46]
+syn 2.0.119 — MIT OR Apache-2.0 [38] [46]
+synstructure 0.14.0 — MIT [156]
+syntect 5.3.0 — MIT [157]
+thin-vec 0.2.21 — MIT OR Apache-2.0 [38] [46]
+thiserror 2.0.24 — MIT OR Apache-2.0 [38] [46]
+thiserror-impl 2.0.24 — MIT OR Apache-2.0 [38] [46]
+time 0.3.55 — MIT OR Apache-2.0 [38] [158]
+time-core 0.1.9 — MIT OR Apache-2.0 [38] [158]
+time-macros 0.2.32 — MIT OR Apache-2.0 [38] [158]
+tiny-skia 0.12.0 — BSD-3-Clause [159]
+tiny-skia-path 0.12.0 — BSD-3-Clause [159]
+tinystr 0.8.5 — Unicode-3.0 [100]
+tinyvec 1.13.3 — Zlib OR Apache-2.0 OR MIT [24] [46] [62]
+toml 0.8.23 — MIT OR Apache-2.0 [67] [143]
+toml_datetime 0.6.11 — MIT OR Apache-2.0 [67] [143]
+toml_edit 0.22.27 — MIT OR Apache-2.0 [67] [143]
+toml_write 0.1.2 — MIT OR Apache-2.0 [67] [143]
+ttf-parser 0.25.1 — MIT OR Apache-2.0 [24] [155]
+two-face 0.4.5 — MIT OR Apache-2.0 [24] [160]
+typed-arena 2.0.2 — MIT [161]
 typst 0.15.1 — Apache-2.0
-typst-assets 0.15.1 — Apache-2.0 [31] [155]
+typst-assets 0.15.1 — Apache-2.0 [38] [162]
 typst-eval 0.15.1 — Apache-2.0
 typst-html 0.15.1 — Apache-2.0
 typst-layout 0.15.1 — Apache-2.0
@@ -375,61 +413,61 @@ typst-svg 0.15.1 — Apache-2.0
 typst-syntax 0.15.1 — Apache-2.0
 typst-timing 0.15.1 — Apache-2.0
 typst-utils 0.15.1 — Apache-2.0
-unic-langid 0.9.6 — MIT OR Apache-2.0 [18] [39]
-unic-langid-impl 0.9.6 — MIT OR Apache-2.0 [18] [39]
-unic-langid-macros 0.9.6 — MIT OR Apache-2.0 [18] [39]
-unic-langid-macros-impl 0.9.6 — MIT OR Apache-2.0 [18] [39]
-unicode-bidi 0.3.18 — MIT OR Apache-2.0 [18] [92]
-unicode-bidi-mirroring 0.4.0 — MIT/Apache-2.0 [18] [82]
-unicode-ccc 0.4.0 — MIT/Apache-2.0 [18] [82]
-unicode-ident 1.0.27 — (MIT OR Apache-2.0) AND Unicode-3.0 [31] [39] [156]
-unicode-math-class 0.1.0 — MIT OR Apache-2.0 [31] [62]
-unicode-normalization 0.1.26 — (MIT OR Apache-2.0) AND Unicode-3.0 [18] [92] [156]
-unicode-properties 0.1.5 — (MIT OR Apache-2.0) AND Unicode-3.0 [18] [92] [157]
-unicode-script 0.5.9 — MIT OR Apache-2.0 [158] [159]
-unicode-segmentation 1.14.0 — MIT OR Apache-2.0 [18] [92]
-unicode-vo 0.1.0 — MIT/Apache-2.0 [18] [138]
-unsafe-libyaml 0.2.11 — MIT [39]
-unscanny 0.1.0 — MIT OR Apache-2.0 [31] [62]
-url 2.5.9 — MIT OR Apache-2.0 [18] [67]
-usvg 0.47.0 — Apache-2.0 OR MIT [31] [128]
-utf16_iter 1.1.0 — Apache-2.0 OR MIT [18] [160]
-utf8_iter 1.1.0 — Apache-2.0 OR MIT [18] [160]
-utf_types 1.0.0 — Apache-2.0 OR MIT [18] [160]
-vello_common 0.0.8 — Apache-2.0 OR MIT [31] [161]
-vello_common 0.0.9 — Apache-2.0 OR MIT [31] [161]
-vello_cpu 0.0.8 — Apache-2.0 OR MIT [31] [161]
-walkdir 2.5.1 — Unlicense/MIT [40] [41] [42]
-wasm-bindgen 0.2.131 — MIT OR Apache-2.0 [18] [56]
-wasm-bindgen-macro 0.2.131 — MIT OR Apache-2.0 [18] [56]
-wasm-bindgen-macro-support 0.2.131 — MIT OR Apache-2.0 [18] [56]
-wasm-bindgen-shared 0.2.131 — MIT OR Apache-2.0 [18] [56]
+unic-langid 0.9.6 — MIT OR Apache-2.0 [24] [46]
+unic-langid-impl 0.9.6 — MIT OR Apache-2.0 [24] [46]
+unic-langid-macros 0.9.6 — MIT OR Apache-2.0 [24] [46]
+unic-langid-macros-impl 0.9.6 — MIT OR Apache-2.0 [24] [46]
+unicode-bidi 0.3.18 — MIT OR Apache-2.0 [24] [99]
+unicode-bidi-mirroring 0.4.0 — MIT/Apache-2.0 [24] [89]
+unicode-ccc 0.4.0 — MIT/Apache-2.0 [24] [89]
+unicode-ident 1.0.27 — (MIT OR Apache-2.0) AND Unicode-3.0 [38] [46] [163]
+unicode-math-class 0.1.0 — MIT OR Apache-2.0 [38] [69]
+unicode-normalization 0.1.26 — (MIT OR Apache-2.0) AND Unicode-3.0 [24] [99] [163]
+unicode-properties 0.1.5 — (MIT OR Apache-2.0) AND Unicode-3.0 [24] [99] [164]
+unicode-script 0.5.9 — MIT OR Apache-2.0 [165] [166]
+unicode-segmentation 1.14.0 — MIT OR Apache-2.0 [24] [99]
+unicode-vo 0.1.0 — MIT/Apache-2.0 [24] [145]
+unsafe-libyaml 0.2.11 — MIT [46]
+unscanny 0.1.0 — MIT OR Apache-2.0 [38] [69]
+url 2.5.9 — MIT OR Apache-2.0 [24] [74]
+usvg 0.47.0 — Apache-2.0 OR MIT [38] [135]
+utf16_iter 1.1.0 — Apache-2.0 OR MIT [24] [167]
+utf8_iter 1.1.0 — Apache-2.0 OR MIT [24] [167]
+utf_types 1.0.0 — Apache-2.0 OR MIT [24] [167]
+vello_common 0.0.9 — Apache-2.0 OR MIT [38] [168]
+vello_common 0.0.8 — Apache-2.0 OR MIT [38] [168]
+vello_cpu 0.0.8 — Apache-2.0 OR MIT [38] [168]
+walkdir 2.5.1 — Unlicense/MIT [47] [48] [49]
+wasm-bindgen 0.2.131 — MIT OR Apache-2.0 [24] [63]
+wasm-bindgen-macro 0.2.131 — MIT OR Apache-2.0 [24] [63]
+wasm-bindgen-macro-support 0.2.131 — MIT OR Apache-2.0 [24] [63]
+wasm-bindgen-shared 0.2.131 — MIT OR Apache-2.0 [24] [63]
 wasmi 1.1.0 — MIT/Apache-2.0
 wasmi_collections 1.1.0 — MIT/Apache-2.0
 wasmi_core 1.1.0 — MIT/Apache-2.0
 wasmi_ir 1.1.0 — MIT/Apache-2.0
 wasmparser 0.239.0 — Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
-weezl 0.1.12 — MIT OR Apache-2.0 [18] [162]
-winnow 0.7.15 — MIT [39]
-write-fonts 0.48.1 — MIT OR Apache-2.0 [80] [81]
-write16 1.0.0 — Apache-2.0 OR MIT [18] [160]
-writeable 0.6.4 — Unicode-3.0 [93]
-xmlwriter 0.1.0 — MIT [163]
-xmp-writer 0.3.4 — MIT OR Apache-2.0 [31] [62]
-yaml-rust 0.4.5 — MIT/Apache-2.0 [18] [164]
-yoke 0.8.4 — Unicode-3.0 [93]
-yoke-derive 0.8.4 — Unicode-3.0 [93]
-zerocopy 0.8.66 — BSD-2-Clause OR Apache-2.0 OR MIT [165] [166] [167]
-zerocopy-derive 0.8.66 — BSD-2-Clause OR Apache-2.0 OR MIT [165] [166] [167]
-zerofrom 0.1.8 — Unicode-3.0 [93]
-zerofrom-derive 0.1.8 — Unicode-3.0 [93]
-zerotrie 0.2.5 — Unicode-3.0 [93]
-zerovec 0.11.9 — Unicode-3.0 [93]
-zerovec-derive 0.11.7 — Unicode-3.0 [93]
-zlib-rs 0.6.10 — Zlib [168]
-zmij 1.0.23 — MIT [39]
-zune-core 0.5.6 — MIT OR Apache-2.0 OR Zlib [18] [169] [170]
-zune-jpeg 0.5.19 — MIT OR Apache-2.0 OR Zlib [18] [169] [170]
+weezl 0.1.12 — MIT OR Apache-2.0 [24] [169]
+winnow 0.7.15 — MIT [46]
+write-fonts 0.48.1 — MIT OR Apache-2.0 [87] [88]
+write16 1.0.0 — Apache-2.0 OR MIT [24] [167]
+writeable 0.6.4 — Unicode-3.0 [100]
+xmlwriter 0.1.0 — MIT [170]
+xmp-writer 0.3.4 — MIT OR Apache-2.0 [38] [69]
+yaml-rust 0.4.5 — MIT/Apache-2.0 [24] [171]
+yoke 0.8.4 — Unicode-3.0 [100]
+yoke-derive 0.8.4 — Unicode-3.0 [100]
+zerocopy 0.8.66 — BSD-2-Clause OR Apache-2.0 OR MIT [172] [173] [174]
+zerocopy-derive 0.8.66 — BSD-2-Clause OR Apache-2.0 OR MIT [172] [173] [174]
+zerofrom 0.1.8 — Unicode-3.0 [100]
+zerofrom-derive 0.1.8 — Unicode-3.0 [100]
+zerotrie 0.2.5 — Unicode-3.0 [100]
+zerovec 0.11.9 — Unicode-3.0 [100]
+zerovec-derive 0.11.7 — Unicode-3.0 [100]
+zlib-rs 0.6.10 — Zlib [175]
+zmij 1.0.23 — MIT [46]
+zune-core 0.5.6 — MIT OR Apache-2.0 OR Zlib [24] [176] [177]
+zune-jpeg 0.5.19 — MIT OR Apache-2.0 OR Zlib [24] [176] [177]
 
 ========================================================================
 
@@ -757,6 +795,425 @@ THE SOFTWARE.
 ========================================================================
 
 [11]
+The MIT License (MIT)
+
+Copyright (c) 2014 - 2026 Knut Sveidqvist
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+========================================================================
+
+[12]
+Third-party notices for @mermaid-js/core
+========================================
+
+@braintree/sanitize-url
+-----------------------
+
+The control-character, entity and escape stripping in the file below is a port of
+@braintree/sanitize-url (https://github.com/braintree/sanitize-url). @braintree/sanitize-url is
+used under the MIT License:
+
+  src/svg/url.ts
+
+MIT License
+
+Copyright (c) 2017 Braintree
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+mermaid-ascii
+-------------
+
+The text-grid kit below is ported from mermaid-ascii
+(https://github.com/AlexanderGrooff/mermaid-ascii) at commit 5a9df15: its canvas, glyph tables,
+junction merging and cell-text drawing (pkg/graph/draw.go, pkg/graph/arrow.go). Its placement,
+router and parser are not ported. Each file's header says what it took and what changed.
+mermaid-ascii is used under the MIT License:
+
+  src/ascii/canvas.ts
+  src/ascii/draw.ts
+  src/ascii/glyphs.ts
+  src/ascii/measurer.ts
+
+MIT License
+
+Copyright (c) 2023 Alexander Grooff
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+========================================================================
+
+[13]
+Third-party notices for @mermaid-js/diagram-sankey
+==================================================
+
+d3-sankey
+---------
+
+The file below re-implements, step for step, d3-sankey's `sankey` layout and its four node
+aligns, `sankeyLeft`, `sankeyRight`, `sankeyCenter` and `sankeyJustify`
+(https://github.com/d3/d3-sankey, release 0.12.3, as mermaid@12.2.0 resolves it). Its header
+says what changed. d3-sankey is used under the BSD 3-Clause License:
+
+  src/layout/d3-sankey.ts
+
+Copyright 2015, Mike Bostock
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+d3-array
+--------
+
+The same file copies d3-array's `sum`, `min` and `max` with their semantics
+(https://github.com/d3/d3-array, release 2.12.1, as d3-sankey 0.12.3 resolves it). d3-array is
+used under the BSD 3-Clause License:
+
+  src/layout/d3-sankey.ts
+
+Copyright 2010-2020 Mike Bostock
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+d3-shape
+--------
+
+The file below re-implements d3-sankey's `sankeyLinkHorizontal`, which is d3-shape's
+`linkHorizontal` (its `curveHorizontal` cubic) from the source's right edge to the target's
+left edge (https://github.com/d3/d3-shape, release 1.3.7, as d3-sankey 0.12.3 resolves it).
+d3-shape is used under the BSD 3-Clause License:
+
+  src/layout/layout.ts
+
+Copyright 2010-2015 Mike Bostock
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+========================================================================
+
+[14]
+Third-party notices for @mermaid-js/diagram-treemap
+===================================================
+
+d3-hierarchy
+------------
+
+The files below re-implement, step for step, d3-hierarchy's `hierarchy`, `sum`, `sort` and
+`treemap` with `treemapSquarify`, `treemapDice`, `treemapSlice` and `treemapRound`
+(https://github.com/d3/d3-hierarchy, release 3.1.2, as mermaid@12.2.0 resolves it); `sum.ts`
+holds the step of `sum` at one node, which hover shares. Their headers say what changed.
+d3-hierarchy is used under the ISC License:
+
+  src/layout/tiles.ts
+  src/sum.ts
+
+ISC License
+
+Copyright 2010-2021 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+d3-format
+---------
+
+The file below re-implements d3-format's `format` in its default locale
+(https://github.com/d3/d3-format, release 3.1.2, as mermaid@12.2.0 resolves it). d3-format is
+used under the ISC License:
+
+  src/format/d3-format.ts
+
+ISC License
+
+Copyright 2010-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+========================================================================
+
+[15]
+Third-party notices for @mermaid-js/diagram-venn
+================================================
+
+This package's own code is MIT-licensed (see LICENSE). The files below are ported from the
+packages that follow, whose licenses are reproduced here.
+
+venn.js
+-------
+
+venn.js 2.0.0 (https://github.com/upsetjs/venn.js): the area-proportional circle layout
+(`venn`, the greedy and constrained MDS starts, `addMissingAreas`, `lossFunction`), the circle
+intersection areas, `normalizeSolution`, `scaleSolution`, `computeTextCentres` and
+`intersectionAreaPath`, and the optimisers it bundles from fmin (below).
+
+  src/solver/circles.ts
+  src/solver/fmin.ts
+  src/solver/index.ts
+  src/solver/normalize.ts
+  src/solver/regions.ts
+  src/solver/solve.ts
+
+MIT License
+
+Copyright (c) 2013 Ben Frederickson
+Copyright (c) 2021 Samuel Gratzl
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+fmin
+----
+
+fmin 0.0.4 (https://github.com/benfred/fmin), as venn.js 2.0.0 bundles it: `bisect`,
+`nelderMead`, `conjugateGradient` with its Wolfe line search, and the vector helpers.
+
+  src/solver/fmin.ts
+
+BSD 3-Clause License
+
+Copyright 2016, Ben Frederickson
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+========================================================================
+
+[16]
+Third-party notices for @mermaid-js/diagram-zenuml
+===================================================
+
+ZenUML Core
+-----------
+
+Adapted from https://github.com/mermaid-js/zenuml-core for Mermaid’s native renderer.
+
+  src/layout/core-comment.ts
+  src/layout/core-compatibility.ts
+  src/layout/core-frame.ts
+  src/layout/core-group.ts
+  src/layout/core-participant.ts
+  src/layout/core-return-debt.ts
+  src/layout/core-return.ts
+  src/layout/core-right-edge.ts
+  src/layout/core-vertical.ts
+  src/layout/frame-tab.ts
+  src/layout/measure.ts
+  src/layout/span-positions.ts
+  src/render/core-divider.ts
+  src/render/core-group.ts
+  src/render/core-msg.ts
+  src/render/core-return.ts
+  src/render/fragment-header.ts
+  src/render/frame-tab.ts
+  src/render/group-ink.ts
+  src/render/icons/fragment.ts
+  src/render/icons/participants.ts
+  src/render/icons/reserved.ts
+  src/render/icons/return.ts
+  src/render/icons/robustness.ts
+
+MIT License
+
+Copyright (c) 2022 Peng Xiao
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+========================================================================
+
+[17]
 (The MIT License)
 
 Copyright (c) 2015 Titus Wormer <tituswormer@gmail.com>
@@ -782,7 +1239,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[12]
+[18]
 (The MIT License)
 
 Copyright (c) 2011 TJ Holowaychuk <tj@vision-media.ca>
@@ -808,7 +1265,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[13]
+[19]
 Copyright (C) 2020 by Marijn Haverbeke <marijn@haverbeke.berlin>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -831,7 +1288,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[14]
+[20]
 (The MIT License)
 
 Copyright (c) 2014-2017 TJ Holowaychuk <tj@vision-media.ca>
@@ -854,7 +1311,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[15]
+[21]
 (The MIT License)
 
 Copyright (c) Titus Wormer <tituswormer@gmail.com>
@@ -880,7 +1337,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[16]
+[22]
 The MIT License (MIT)
 
 Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
@@ -905,7 +1362,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[17]
+[23]
 (The MIT License)
 
 Copyright (c) 2023 Titus Wormer <tituswormer@gmail.com>
@@ -931,7 +1388,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[18]
+[24]
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -1136,7 +1593,7 @@ Apache License
 
 ========================================================================
 
-[19]
+[25]
 Mozilla Public License Version 2.0
 ==================================
 
@@ -1513,7 +1970,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 ========================================================================
 
-[20]
+[26]
 MIT License
 
 Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
@@ -1526,7 +1983,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ========================================================================
 
-[21]
+[27]
 BSD 3-Clause License
 
 Copyright (c) 2006, Ivan Sagalaev.
@@ -1559,7 +2016,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
 
-[22]
+[28]
 The MIT License (MIT)
 
 Copyright (c) 2013-2020 Khan Academy and other contributors
@@ -1584,7 +2041,7 @@ SOFTWARE.
 
 ========================================================================
 
-[23]
+[29]
 (The MIT License)
 
 Copyright (c) 2015 Titus Wormer <mailto:tituswormer@gmail.com>
@@ -1610,7 +2067,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[24]
+[30]
 (The MIT License)
 
 Copyright (c) 2020 Titus Wormer <tituswormer@gmail.com>
@@ -1636,7 +2093,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[25]
+[31]
 (The MIT License)
 
 Copyright (c) 2017 Titus Wormer <tituswormer@gmail.com>
@@ -1663,7 +2120,265 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[26]
+[32]
+Third-party notices for mermaid
+===============================
+
+d3-sankey
+---------
+
+The CDN build (dist/mermaid.min.js, dist/mermaid.esm.min.mjs and its chunks) bundles
+@mermaid-js/diagram-sankey without its legal comments. That package's layout/d3-sankey.ts
+re-implements, step for step, d3-sankey's `sankey` layout and its four node aligns
+(https://github.com/d3/d3-sankey, release 0.12.3). d3-sankey is used under the
+BSD 3-Clause License:
+
+Copyright 2015, Mike Bostock
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+d3-array
+--------
+
+The same bundled file copies d3-array's `sum`, `min` and `max` with their semantics
+(https://github.com/d3/d3-array, release 2.12.1). d3-array is used under the
+BSD 3-Clause License:
+
+Copyright 2010-2020 Mike Bostock
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+d3-shape
+--------
+
+The bundled @mermaid-js/diagram-sankey's layout/layout.ts re-implements d3-shape's
+`linkHorizontal` (https://github.com/d3/d3-shape, release 1.3.7). d3-shape is used under the
+BSD 3-Clause License:
+
+Copyright 2010-2015 Mike Bostock
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+d3-hierarchy
+------------
+
+The CDN build also bundles @mermaid-js/diagram-treemap without its legal comments. That
+package's layout/tiles.ts and sum.ts re-implement, step for step, d3-hierarchy's `hierarchy`,
+`sum`, `sort` and `treemap` with `treemapSquarify`, `treemapDice`, `treemapSlice` and
+`treemapRound` (https://github.com/d3/d3-hierarchy, release 3.1.2). d3-hierarchy is used under
+the ISC License:
+
+ISC License
+
+Copyright 2010-2021 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+d3-format
+---------
+
+The same package's format/d3-format.ts re-implements d3-format's `format` in its default
+locale (https://github.com/d3/d3-format, release 3.1.2). d3-format is used under the ISC
+License:
+
+ISC License
+
+Copyright 2010-2026 Mike Bostock
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+
+venn.js
+-------
+
+The CDN build also bundles @mermaid-js/diagram-venn without its legal comments. That
+package's solver (solver/circles.ts, fmin.ts, index.ts, normalize.ts, regions.ts and solve.ts)
+is ported from venn.js's area-proportional circle layout, circle intersection areas, solution
+normalising and scaling, text centres and region paths (https://github.com/upsetjs/venn.js,
+release 2.0.0). venn.js is used under the MIT License:
+
+MIT License
+
+Copyright (c) 2013 Ben Frederickson
+Copyright (c) 2021 Samuel Gratzl
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+fmin
+----
+
+The same package's solver/fmin.ts is ported from fmin's `bisect`, `nelderMead` and
+`conjugateGradient` with its Wolfe line search, as venn.js 2.0.0 bundles them
+(https://github.com/benfred/fmin, release 0.0.4). fmin is used under the
+BSD 3-Clause License:
+
+BSD 3-Clause License
+
+Copyright 2016, Ben Frederickson
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the author nor the names of contributors may be used to
+  endorse or promote products derived from this software without specific prior
+  written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+ZenUML Core
+-----------
+
+Adapted from https://github.com/mermaid-js/zenuml-core for Mermaid’s native renderer.
+
+MIT License
+
+Copyright (c) 2022 Peng Xiao
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+========================================================================
+
+[33]
 Copyright (c) 2025 Tatsunori Uchino <tats.u@live.jp>
 
 MIT LICENSE
@@ -1695,7 +2410,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[27]
+[34]
 Copyright (c) 2025 Tatsunori Uchino <tats.u@live.jp>
 
 MIT LICENSE
@@ -1727,7 +2442,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[28]
+[35]
 Copyright (c) 2025 Tatsunori Uchino <tats.u@live.jp>
 
 MIT LICENSE
@@ -1759,7 +2474,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[29]
+[36]
 (The MIT License)
 
 Copyright (c) 2021 Titus Wormer <tituswormer@gmail.com>
@@ -1785,7 +2500,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[30]
+[37]
 The MIT License (MIT)
 
 Copyright (c) 2020 Vercel, Inc.
@@ -1810,7 +2525,7 @@ SOFTWARE.
 
 ========================================================================
 
-[31]
+[38]
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -1990,7 +2705,7 @@ Apache License
 
 ========================================================================
 
-[32]
+[39]
 MIT License
 
 Copyright (c) Meta Platforms, Inc. and affiliates.
@@ -2015,7 +2730,7 @@ SOFTWARE.
 
 ========================================================================
 
-[33]
+[40]
 Copyright (C) 2018 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -2038,7 +2753,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[34]
+[41]
 (The MIT license)
 
 Copyright (c) 2015 Titus Wormer <tituswormer@gmail.com>
@@ -2064,7 +2779,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[35]
+[42]
 (The MIT License)
 
 Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
@@ -2090,7 +2805,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[36]
+[43]
 Copyright (C) 2016 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -2113,7 +2828,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[37]
+[44]
 Copyright (C) Jonas Schievink <jonasschievink@gmail.com>
 
 Permission to use, copy, modify, and/or distribute this software for
@@ -2129,7 +2844,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ========================================================================
 
-[38]
+[45]
 Apache License
                         Version 2.0, January 2004
                      https://www.apache.org/licenses/LICENSE-2.0
@@ -2334,7 +3049,7 @@ limitations under the License.
 
 ========================================================================
 
-[39]
+[46]
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
 documentation files (the "Software"), to deal in the
@@ -2361,14 +3076,14 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[40]
+[47]
 This project is dual-licensed under the Unlicense and MIT licenses.
 
 You may use this code under the terms of either license.
 
 ========================================================================
 
-[41]
+[48]
 The MIT License (MIT)
 
 Copyright (c) 2015 Andrew Gallant
@@ -2393,7 +3108,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[42]
+[49]
 This is free and unencumbered software released into the public domain.
 
 Anyone is free to copy, modify, publish, use, compile, sell, or
@@ -2421,7 +3136,7 @@ For more information, please refer to <http://unlicense.org/>
 
 ========================================================================
 
-[43]
+[50]
 Copyright (c) 2015 David Roundy <roundyd@physics.oregonstate.edu>
 All rights reserved.
 
@@ -2451,7 +3166,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
 
-[44]
+[51]
 Copyright (c) Ulrik Sverdrup "bluss" 2015-2023
 
 Permission is hereby granted, free of charge, to any
@@ -2480,7 +3195,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[45]
+[52]
 Copyright © 2019–2026 Trevor Spiteri
 
 Permission is hereby granted, free of charge, to any
@@ -2509,7 +3224,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[46]
+[53]
 The MIT License (MIT)
 
 Copyright (c) 2025 Alice Maz, Marshall Pierce
@@ -2534,7 +3249,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[47]
+[54]
 The MIT License (MIT)
 
 Copyright (c) 2015 Alice Maz
@@ -2559,7 +3274,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[48]
+[55]
 Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -2764,7 +3479,7 @@ limitations under the License.
 
 ========================================================================
 
-[49]
+[56]
 The MIT License (MIT)
 
 Copyright (c) 2014 Ty Overby
@@ -2789,7 +3504,7 @@ SOFTWARE.
 
 ========================================================================
 
-[50]
+[57]
 Copyright (c) 2023 The Rust Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -2818,7 +3533,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[51]
+[58]
 Copyright (c) 2014 The Rust Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -2847,7 +3562,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[52]
+[59]
 Copyright (c) 2019 Nick Fitzgerald
 
 Permission is hereby granted, free of charge, to any
@@ -2876,7 +3591,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[53]
+[60]
 Copyright (c) 2017 Matt Brubeck
 
 Permission is hereby granted, free of charge, to any
@@ -2905,7 +3620,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[54]
+[61]
 MIT License
 
 Copyright (c) 2019 Daniel "Lokathor" Gee.
@@ -2918,7 +3633,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ========================================================================
 
-[55]
+[62]
 Copyright (c) 2019 Daniel "Lokathor" Gee.
 
 This software is provided 'as-is', without any express or implied warranty. In no event will the authors be held liable for any damages arising from the use of this software.
@@ -2933,7 +3648,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 ========================================================================
 
-[56]
+[63]
 Copyright (c) 2014 Alex Crichton
 
 Permission is hereby granted, free of charge, to any
@@ -2962,7 +3677,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[57]
+[64]
 MIT License
 
 Copyright (c) 2018 magiclen.org (Ron Li)
@@ -2987,7 +3702,7 @@ SOFTWARE.
 
 ========================================================================
 
-[58]
+[65]
 Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -3192,7 +3907,7 @@ limitations under the License.
 
 ========================================================================
 
-[59]
+[66]
 Licenses for third party components used by this project can be found below.
 
 ================================================================================
@@ -3205,7 +3920,7 @@ https://creativecommons.org/licenses/by-sa/3.0/
 
 ========================================================================
 
-[60]
+[67]
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -3410,7 +4125,7 @@ Apache License
 
 ========================================================================
 
-[61]
+[68]
 Copyright (c) 2015 The cobs.rs Developers
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -3433,7 +4148,7 @@ SOFTWARE.
 
 ========================================================================
 
-[62]
+[69]
 MIT License
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -3456,7 +4171,7 @@ SOFTWARE.
 
 ========================================================================
 
-[63]
+[70]
 The MIT License (MIT)
 
 Copyright (c) 2016 PistonDevelopers
@@ -3481,7 +4196,7 @@ SOFTWARE.
 
 ========================================================================
 
-[64]
+[71]
 MIT License
 
 Copyright (c) 2024 Robert Bastian
@@ -3506,7 +4221,7 @@ SOFTWARE.
 
 ========================================================================
 
-[65]
+[72]
 MIT License
 
 Copyright (c) 2018 Sam Rijs, Alex Crichton and contributors
@@ -3531,7 +4246,7 @@ SOFTWARE.
 
 ========================================================================
 
-[66]
+[73]
 The MIT License (MIT)
 
 Copyright (c) 2019 The Crossbeam Project Developers
@@ -3562,7 +4277,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[67]
+[74]
 Copyright (c) 2013-2025 The rust-url developers
 
 Permission is hereby granted, free of charge, to any
@@ -3591,7 +4306,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[68]
+[75]
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -3796,7 +4511,7 @@ Apache License
 
 ========================================================================
 
-[69]
+[76]
 Copyright (c) 2024 Jacob Pratt et al.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -3819,7 +4534,7 @@ SOFTWARE.
 
 ========================================================================
 
-[70]
+[77]
 Copyright (c) 2015
 
 Permission is hereby granted, free of charge, to any
@@ -3848,7 +4563,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[71]
+[78]
 MIT License
 
 Copyright (c) 2023 magiclen.org (Ron Li)
@@ -3873,7 +4588,7 @@ SOFTWARE.
 
 ========================================================================
 
-[72]
+[79]
 Copyright (c) 2016--2023
 
 Permission is hereby granted, free of charge, to any
@@ -3902,7 +4617,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[73]
+[80]
 Copyright (c) 2012-2013 Mozilla Foundation
 
 Permission is hereby granted, free of charge, to any
@@ -3931,7 +4646,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[74]
+[81]
 The MIT License
 
 Copyright 2015 The Fancy Regex Authors.
@@ -3956,7 +4671,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[75]
+[82]
 Copyright (c) 2018 Raph Levien
 
 Permission is hereby granted, free of charge, to any
@@ -3985,7 +4700,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[76]
+[83]
 Copyright (c) 2014-2026 Alex Crichton
 
 Permission is hereby granted, free of charge, to any
@@ -4014,7 +4729,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[77]
+[84]
 Copyright (c) 2014-2020 Optimal Computing (NZ) Ltd
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
@@ -4037,7 +4752,7 @@ IN THE SOFTWARE.
 
 ========================================================================
 
-[78]
+[85]
 Copyright (c) 2017 Contributors
 
 Permission is hereby granted, free of charge, to any
@@ -4066,7 +4781,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[79]
+[86]
 Copyright (c) 2024 Orson Peters
 
 This software is provided 'as-is', without any express or implied warranty. In
@@ -4089,7 +4804,7 @@ the following restrictions:
 
 ========================================================================
 
-[80]
+[87]
 Apache License
 
 Version 2.0, January 2004
@@ -4160,7 +4875,7 @@ limitations under the License.
 
 ========================================================================
 
-[81]
+[88]
 Copyright (c) 2019 Colin Rothfels
 
 Permission is hereby granted, free of charge, to any
@@ -4189,7 +4904,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[82]
+[89]
 The MIT License (MIT)
 
 Copyright (c) 2020 Yevhenii Reizner
@@ -4214,7 +4929,7 @@ SOFTWARE.
 
 ========================================================================
 
-[83]
+[90]
 Copyright (c) 2013-2016 The rust-url developers
 
 Permission is hereby granted, free of charge, to any
@@ -4243,7 +4958,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[84]
+[91]
 The MIT License (MIT)
 
 Copyright (c) 2015 nwin
@@ -4268,7 +4983,7 @@ SOFTWARE.
 
 ========================================================================
 
-[85]
+[92]
 Copyright 2025 the Vello Authors
 
 Permission is hereby granted, free of charge, to any
@@ -4297,7 +5012,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[86]
+[93]
 Copyright 2019 Nicolas Silva
 
 Licensed under the Apache License, Version 2.0 (the "License");
@@ -4314,7 +5029,7 @@ limitations under the License.
 
 ========================================================================
 
-[87]
+[94]
 The MIT License (MIT)
 
 Copyright (c) 2019 Nicolas Silva
@@ -4338,7 +5053,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[88]
+[95]
 Copyright (c) 2016 Amanieu d'Antras
 
 Permission is hereby granted, free of charge, to any
@@ -4367,7 +5082,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[89]
+[96]
 Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -4572,7 +5287,7 @@ limitations under the License.
 
 ========================================================================
 
-[90]
+[97]
 Licenses for third party components used by this project can be found below.
 
 ================================================================================
@@ -4584,7 +5299,7 @@ https://creativecommons.org/licenses/by-sa/3.0/
 
 ========================================================================
 
-[91]
+[98]
 Copyright (c) The Hayro Authors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -4595,7 +5310,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 ========================================================================
 
-[92]
+[99]
 Copyright (c) 2015 The Rust Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -4624,7 +5339,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[93]
+[100]
 UNICODE LICENSE V3
 
 COPYRIGHT AND PERMISSION NOTICE
@@ -4674,7 +5389,7 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 ========================================================================
 
-[94]
+[101]
 Copyright (c) The rust-url developers
 
 Permission is hereby granted, free of charge, to any
@@ -4703,7 +5418,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[95]
+[102]
 MIT License
 
 Copyright (c) 2017 Maiddog
@@ -4728,7 +5443,7 @@ SOFTWARE.
 
 ========================================================================
 
-[96]
+[103]
 Copyright (c) 2016--2017
 
 Permission is hereby granted, free of charge, to any
@@ -4757,7 +5472,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[97]
+[104]
 MIT License
 
 Copyright (c) 2019 Bojan
@@ -4782,7 +5497,7 @@ SOFTWARE.
 
 ========================================================================
 
-[98]
+[105]
 Copyright (c) 2016-2023 KAMADA Ken'ichi.
 All rights reserved.
 
@@ -4809,7 +5524,7 @@ SUCH DAMAGE.
 
 ========================================================================
 
-[99]
+[106]
 rust-lang/libm as a whole is available for use under the MIT license:
 
 ------------------------------------------------------------------------------
@@ -5071,7 +5786,7 @@ Copyright notices are retained in src/* files where relevant.
 
 ========================================================================
 
-[100]
+[107]
 MIT License
 
 Copyright (c) 2017 Martin Geisler
@@ -5096,7 +5811,7 @@ SOFTWARE.
 
 ========================================================================
 
-[101]
+[108]
 Copyright (c) 2016 The Rust Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -5125,7 +5840,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[102]
+[109]
 Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -5330,7 +6045,7 @@ limitations under the License.
 
 ========================================================================
 
-[103]
+[110]
 Copyright (c) 2020 Yevhenii Reizner
 Copyright (c) 2015 Dan Burkert
 
@@ -5360,7 +6075,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[104]
+[111]
 MIT License
 
 Copyright 2013-2014 RAD Game Tools and Valve Software
@@ -5389,7 +6104,7 @@ SOFTWARE.
 
 ========================================================================
 
-[105]
+[112]
 Copyright 2013-2014 RAD Game Tools and Valve Software
 Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
 Copyright (c) 2020 Frommi
@@ -5407,7 +6122,7 @@ Permission is granted to anyone to use this software for any purpose, including 
 
 ========================================================================
 
-[106]
+[113]
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -5612,7 +6327,7 @@ Apache License
 
 ========================================================================
 
-[107]
+[114]
 Copyright (c) Radzivon Bartoshyk. All rights reserved.
 
 Redistribution and use in source and binary forms, with or without modification,
@@ -5642,7 +6357,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
 
-[108]
+[115]
 Copyright (c) 2019 KAMADA Ken'ichi.
 All rights reserved.
 
@@ -5669,7 +6384,7 @@ SUCH DAMAGE.
 
 ========================================================================
 
-[109]
+[116]
 Copyright (c) Jacob Pratt
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -5692,7 +6407,7 @@ SOFTWARE.
 
 ========================================================================
 
-[110]
+[117]
 The MIT License (MIT)
 
 Copyright (c) 2015 Erik Hedvall
@@ -5717,7 +6432,7 @@ SOFTWARE.
 
 ========================================================================
 
-[111]
+[118]
 The MIT License (MIT)
 
 Copyright (c) 2014-2022 Steven Fackler, Yuki Okushi
@@ -5741,7 +6456,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[112]
+[119]
 Copyright (c) 2019 Yevhenii Reizner
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -5764,7 +6479,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[113]
+[120]
 Copyright (c) 2015 Edward Barnard
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -5787,7 +6502,7 @@ SOFTWARE.
 
 ========================================================================
 
-[114]
+[121]
 Copyright (c) 2015 nwin
 
 Permission is hereby granted, free of charge, to any
@@ -5816,7 +6531,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[115]
+[122]
 Copyright (c) 2019 Anthony James Munns
 
 Permission is hereby granted, free of charge, to any
@@ -5845,7 +6560,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[116]
+[123]
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -6050,7 +6765,7 @@ Apache License
 
 ========================================================================
 
-[117]
+[124]
 Copyright (c) 2023 Jacob Pratt et al.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -6073,7 +6788,7 @@ SOFTWARE.
 
 ========================================================================
 
-[118]
+[125]
 Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -6278,7 +6993,7 @@ limitations under the License.
 
 ========================================================================
 
-[119]
+[126]
 Copyright (c) 2019 The CryptoCorrosion Contributors
 
 Permission is hereby granted, free of charge, to any
@@ -6307,7 +7022,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[120]
+[127]
 Copyright (c) 2018 David Tolnay
 
 Permission is hereby granted, free of charge, to any
@@ -6336,7 +7051,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[121]
+[128]
 Copyright (c) 2015 The quick-error Developers
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -6359,7 +7074,7 @@ SOFTWARE.
 
 ========================================================================
 
-[122]
+[129]
 The MIT License (MIT)
 
 Copyright (c) 2016 Johann Tuffe
@@ -6386,7 +7101,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[123]
+[130]
 Apache License
                         Version 2.0, January 2004
                      https://www.apache.org/licenses/
@@ -6566,7 +7281,7 @@ END OF TERMS AND CONDITIONS
 
 ========================================================================
 
-[124]
+[131]
 Copyright 2018 Developers of the Rand project
 Copyright (c) 2014 The Rust Project Developers
 
@@ -6596,7 +7311,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[125]
+[132]
 Apache License
                         Version 2.0, January 2004
                      https://www.apache.org/licenses/
@@ -6801,7 +7516,7 @@ limitations under the License.
 
 ========================================================================
 
-[126]
+[133]
 Apache License
                         Version 2.0, January 2004
                      https://www.apache.org/licenses/
@@ -6992,7 +7707,7 @@ APPENDIX: How to apply the Apache License to your work.
 
 ========================================================================
 
-[127]
+[134]
 Copyright (c) 2010 The Rust Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -7021,7 +7736,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[128]
+[135]
 Copyright 2017 the Resvg Authors
 
 Permission is hereby granted, free of charge, to any
@@ -7050,7 +7765,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[129]
+[136]
 MIT License
 
 Copyright (c) 2019 Kornel
@@ -7075,7 +7790,7 @@ SOFTWARE.
 
 ========================================================================
 
-[130]
+[137]
 The MIT License (MIT)
 
 Copyright (c) 2018 Yevhenii Reizner
@@ -7100,7 +7815,7 @@ SOFTWARE.
 
 ========================================================================
 
-[131]
+[138]
 MIT License
 
 Copyright (c) 2016 Paul Mason
@@ -7125,7 +7840,7 @@ SOFTWARE.
 
 ========================================================================
 
-[132]
+[139]
 The MIT License (MIT)
 
 Copyright (c) HarfBuzz developers
@@ -7151,7 +7866,7 @@ SOFTWARE.
 
 ========================================================================
 
-[133]
+[140]
 Boost Software License - Version 1.0 - August 17th, 2003
 
 Permission is hereby granted, free of charge, to any person or organization
@@ -7178,7 +7893,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[134]
+[141]
 The MIT License (MIT)
 
 Copyright (c) 2017 Andrew Gallant
@@ -7203,7 +7918,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[135]
+[142]
 Copyright (c) 2016-2019 Ulrik Sverdrup "bluss" and scopeguard developers
 
 Permission is hereby granted, free of charge, to any
@@ -7232,7 +7947,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[136]
+[143]
 Copyright (c) Individual contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -7255,7 +7970,7 @@ SOFTWARE.
 
 ========================================================================
 
-[137]
+[144]
 MIT License
 
 Copyright (c) [2021] [Marvin Countryman]
@@ -7280,7 +7995,7 @@ SOFTWARE.
 
 ========================================================================
 
-[138]
+[145]
 The MIT License (MIT)
 
 Copyright (c) 2018 Reizner Evgeniy
@@ -7305,7 +8020,7 @@ SOFTWARE.
 
 ========================================================================
 
-[139]
+[146]
 Copyright 2012-2016 The Rust Project Developers.
 Copyright 2016-2026 Frank Denis.
 
@@ -7316,7 +8031,7 @@ option.
 
 ========================================================================
 
-[140]
+[147]
 Copyright (c) 2019 Carl Lerche
 
 Permission is hereby granted, free of charge, to any
@@ -7345,7 +8060,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[141]
+[148]
 Copyright (c) 2021 Orson Peters <orsonpeters@gmail.com>
 
 This software is provided 'as-is', without any express or implied warranty. In
@@ -7368,7 +8083,7 @@ the following restrictions:
 
 ========================================================================
 
-[142]
+[149]
 Copyright (c) 2018 The Servo Project Developers
 
 Permission is hereby granted, free of charge, to any
@@ -7397,7 +8112,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[143]
+[150]
 The MIT License (MIT)
 
 Copyright (c) 2014 Mathijs van de Nes
@@ -7422,7 +8137,7 @@ SOFTWARE.
 
 ========================================================================
 
-[144]
+[151]
 Copyright (c) 2017 Robert Grosse
 
 Permission is hereby granted, free of charge, to any
@@ -7451,7 +8166,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[145]
+[152]
 Copyright (c) 2022 Yevhenii Reizner
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -7474,7 +8189,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[146]
+[153]
 MIT License
 
 Copyright (c) 2019 Peter Glotfelty
@@ -7499,7 +8214,7 @@ SOFTWARE.
 
 ========================================================================
 
-[147]
+[154]
 # Code
 
 ttf-parser
@@ -8035,7 +8750,7 @@ SOFTWARE.
 
 ========================================================================
 
-[148]
+[155]
 Copyright (c) 2018 Yevhenii Reizner
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -8058,7 +8773,7 @@ THE SOFTWARE.
 
 ========================================================================
 
-[149]
+[156]
 Copyright 2016 Nika Layzell
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -8069,7 +8784,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ========================================================================
 
-[150]
+[157]
 MIT License
 
 Copyright (c) 2017 Tristan Hume, Keith Hall, Google Inc and other contributors
@@ -8094,7 +8809,7 @@ SOFTWARE.
 
 ========================================================================
 
-[151]
+[158]
 Copyright (c) Jacob Pratt et al.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -8117,7 +8832,7 @@ SOFTWARE.
 
 ========================================================================
 
-[152]
+[159]
 Copyright (c) 2011 Google Inc. All rights reserved.
 Copyright (c) 2020 Yevhenii Reizner All rights reserved.
 
@@ -8151,7 +8866,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
 
-[153]
+[160]
 MIT License
 
 Copyright (c) 2023-2023 The `two-face` developers (https://github.com/CosmicHorrorDev/two-face).
@@ -8176,7 +8891,7 @@ SOFTWARE.
 
 ========================================================================
 
-[154]
+[161]
 MIT License
 
 Copyright (c) 2018 The typed-arena developers
@@ -8201,7 +8916,7 @@ SOFTWARE.
 
 ========================================================================
 
-[155]
+[162]
 Licenses for third party components bundled by this project can be found below.
 
 ================================================================================
@@ -9757,7 +10472,7 @@ please read <https://www.gnu.org/licenses/why-not-lgpl.html>
 
 ========================================================================
 
-[156]
+[163]
 UNICODE LICENSE V3
 
 COPYRIGHT AND PERMISSION NOTICE
@@ -9800,7 +10515,7 @@ authorization of the copyright holder.
 
 ========================================================================
 
-[157]
+[164]
 UNICODE LICENSE V3
 
 COPYRIGHT AND PERMISSION NOTICE
@@ -9843,7 +10558,7 @@ authorization of the copyright holder.
 
 ========================================================================
 
-[158]
+[165]
 Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
@@ -10048,7 +10763,7 @@ limitations under the License.
 
 ========================================================================
 
-[159]
+[166]
 MIT License
 
 Copyright (c) 2019 Manish Goregaokar
@@ -10079,7 +10794,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[160]
+[167]
 Copyright Mozilla Foundation
 
 Permission is hereby granted, free of charge, to any
@@ -10108,7 +10823,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[161]
+[168]
 Copyright 2020 the Vello Authors
 
 Permission is hereby granted, free of charge, to any
@@ -10137,7 +10852,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[162]
+[169]
 The MIT License (MIT)
 
 Copyright (c) HeroicKatora 2020
@@ -10162,7 +10877,7 @@ SOFTWARE.
 
 ========================================================================
 
-[163]
+[170]
 The MIT License (MIT)
 
 Copyright (c) 2019 Reizner Evgeniy
@@ -10187,7 +10902,7 @@ SOFTWARE.
 
 ========================================================================
 
-[164]
+[171]
 The MIT License (MIT)
 
 Copyright (c) 2015 Chen Yuheng
@@ -10212,7 +10927,7 @@ SOFTWARE.
 
 ========================================================================
 
-[165]
+[172]
 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -10417,7 +11132,7 @@ Apache License
 
 ========================================================================
 
-[166]
+[173]
 Copyright 2019 The Fuchsia Authors.
 
 Redistribution and use in source and binary forms, with or without
@@ -10445,7 +11160,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
 
-[167]
+[174]
 Copyright 2023 The Fuchsia Authors
 
 Permission is hereby granted, free of charge, to any
@@ -10474,7 +11189,7 @@ DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 
-[168]
+[175]
 (C) 2024 Trifecta Tech Foundation 
 
 This software is provided 'as-is', without any express or implied
@@ -10497,7 +11212,7 @@ freely, subject to the following restrictions:
 
 ========================================================================
 
-[169]
+[176]
 MIT License
 
 Copyright (c) zune-image developers
@@ -10522,7 +11237,7 @@ SOFTWARE.
 
 ========================================================================
 
-[170]
+[177]
 zlib License
 
 (C) zune-image developers

@@ -1,72 +1,131 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { classify, countText } from '../core/language'
-import { loadConfig, missing } from '../translate/config'
-import { translateText } from '../translate/run'
-import { session } from './session'
-import { translation } from './translation'
+import { parseDocument } from '../core/parse'
+import { isWord, sentenceAt } from '../core/sentence'
+import type { Editor } from '../editor/view'
+import { getPrefs } from '../platform/prefs'
+import { downloadProgress, onDownload } from '../translate/builtin'
+import { effective, loadConfig, missing, SERVICE_NAMES } from '../translate/config'
+import { translateDocument, translateText } from '../translate/run'
+import { shell } from './shell'
+import { allowService } from './translation'
 import { Icon, Tool } from './ui'
 
-interface Box {
+interface Pick {
   text: string
+  /** 选中的是一个词时，它所在的整句 */
+  sentence: Pick | null
+  /** 在编辑区里的位置；预览区里选中的没有 */
+  range: { from: number; to: number } | null
+}
+interface Box {
+  pick: Pick
   x: number
   y: number
-  /** 只有按钮，还没有开始 */
-  idle: boolean
-  busy: boolean
+  /** idle：只有按钮，还没有开始 */
+  phase: 'idle' | 'busy' | 'done'
   result: string
   error: string
+  service: string
 }
 
+const BLOCKS = 'p, li, h1, h2, h3, h4, h5, h6, td, th, figcaption, blockquote, summary'
+
 /** 选中内容的文字；公式取它的 LaTeX 源码，而不是屏幕上重复的两份。 */
-export function selectedText(sel: Selection): string {
+function textOf(ranges: Range[]): string {
   const box = document.createElement('div')
-  for (let i = 0; i < sel.rangeCount; i++) box.append(sel.getRangeAt(i).cloneContents())
+  for (const r of ranges) box.append(r.cloneContents())
   box.querySelectorAll('.katex').forEach((k) => k.replaceWith(`$${k.querySelector('annotation')?.textContent?.trim() ?? ''}$`))
-  box.querySelectorAll('button, .code-lang').forEach((b) => b.remove())
+  box.querySelectorAll('button, .code-lang, svg').forEach((b) => b.remove())
   box.querySelectorAll('p, li, h1, h2, h3, h4, h5, h6, tr, pre, blockquote, div').forEach((b) => b.append('\n'))
   box.querySelectorAll('td, th').forEach((b) => b.append(' '))
-  return (box.textContent ?? '').replace(/[ \t]+/g, ' ').replace(/ ?\n[\s]*/g, '\n').trim()
+  return (box.textContent ?? '').replace(/[ \t]+/g, ' ').replace(/ ?\n[\s]*/g, '\n')
+}
+export const selectedText = (sel: Selection): string => textOf(Array.from({ length: sel.rangeCount }, (_, i) => sel.getRangeAt(i))).trim()
+
+/** 预览区：选中的词所在的整句。 */
+function sentenceAround(sel: Selection): Pick | null {
+  const range = sel.getRangeAt(0)
+  const start = range.startContainer
+  const block = (start instanceof Element ? start : start.parentElement)?.closest(BLOCKS)
+  if (!block) return null
+  const all = document.createRange()
+  all.selectNodeContents(block)
+  const before = document.createRange()
+  before.selectNodeContents(block)
+  before.setEnd(range.startContainer, range.startOffset)
+  const s = sentenceAt(textOf([all]), textOf([before]).length)
+  return s && { text: s.text, sentence: null, range: null }
 }
 
 let trigger: (() => boolean) | null = null
 /** 快捷键用：有选中文字就翻译它，返回 false 表示没有选中。 */
 export const translateSelection = () => trigger?.() ?? false
 
-export function SelectionTranslator({ scope }: { scope: React.RefObject<HTMLElement | null> }) {
+export function SelectionTranslator({ preview, editor, title }: { preview: React.RefObject<HTMLElement | null>; editor: React.RefObject<Editor | null>; title: string }) {
   const [box, setBox] = useState<Box | null>(null)
+  const [download, setDownload] = useState<number | null>(null)
   const abort = useRef<AbortController | null>(null)
   const self = useRef<HTMLDivElement>(null)
 
+  useEffect(() => onDownload(() => setDownload(downloadProgress())), [])
+
   const read = useCallback((): Box | null => {
+    const make = (pick: Pick, r: { left: number; right: number; bottom: number }): Box | null =>
+      /\p{L}/u.test(pick.text) && pick.text.length <= 20_000
+        ? { pick, x: Math.min(innerWidth - 60, Math.max(12, (r.left + r.right) / 2)), y: Math.min(innerHeight - 60, r.bottom + 8), phase: 'idle', result: '', error: '', service: '' }
+        : null
+    const e = editor.current
+    if (e?.view.hasFocus) {
+      const { from, to } = e.view.state.selection.main
+      if (from === to) return null
+      const doc = e.view.state.doc
+      const text = doc.sliceString(from, to)
+      let sentence: Pick | null = null
+      const line = doc.lineAt(from)
+      if (isWord(text) && to <= line.to) {
+        const s = sentenceAt(line.text, from - line.from)
+        if (s && s.text.length > text.length) sentence = { text: s.text, sentence: null, range: { from: line.from + s.from, to: line.from + s.to } }
+      }
+      const at = e.view.coordsAtPos(to) ?? { left: innerWidth / 2, right: innerWidth / 2, bottom: innerHeight / 3 }
+      return make({ text, sentence, range: { from, to } }, at)
+    }
     const sel = getSelection()
-    if (!sel || sel.isCollapsed || !scope.current?.contains(sel.anchorNode) || !scope.current.contains(sel.focusNode)) return null
+    if (!sel || sel.isCollapsed || !preview.current?.contains(sel.anchorNode) || !preview.current.contains(sel.focusNode)) return null
     const text = selectedText(sel)
-    if (!/\p{L}/u.test(text) || text.length > 20_000) return null
-    const r = sel.getRangeAt(sel.rangeCount - 1).getBoundingClientRect()
-    return { text, x: Math.min(innerWidth - 60, Math.max(12, r.left + r.width / 2)), y: Math.min(innerHeight - 60, r.bottom + 8), idle: true, busy: false, result: '', error: '' }
-  }, [scope])
+    const around = isWord(text) ? sentenceAround(sel) : null
+    return make({ text, sentence: around && around.text.length > text.length ? around : null, range: null }, sel.getRangeAt(sel.rangeCount - 1).getBoundingClientRect())
+  }, [preview, editor])
 
   const run = useCallback(async (b: Box) => {
     abort.current?.abort()
-    const config = await loadConfig()
-    if (missing(config)) {
-      setBox(null)
-      session.set({ dialog: 'translate' })
-      return session.toast('先设置一个翻译服务')
-    }
-    const { han, words } = countText(b.text)
-    const target = config.target === 'auto' ? (classify(han, words).lang === 'zh' ? 'en' : 'zh') : config.target
     const mine = new AbortController()
     abort.current = mine
-    setBox({ ...b, idle: false, busy: true })
+    setBox({ ...b, phase: 'busy', result: '', error: '' })
+    const finish = (patch: Partial<Box>) => abort.current === mine && setBox((x) => x && { ...x, phase: 'done', ...patch })
     try {
-      if (!(await translation.allow(config))) throw new Error('没有得到访问翻译服务的许可')
-      const result = await translateText(b.text, config, target, mine.signal, { title: session.state.doc?.name ?? '' })
-      if (abort.current === mine) setBox((x) => x && { ...x, busy: false, result })
+      const config = effective(await loadConfig())
+      const lack = missing(config)
+      if (lack) throw new Error(`${lack}。`)
+      const { han, words } = countText(b.pick.text)
+      const own = classify(han, words).lang
+      // 选中的文字已经是目标语言时，译成另一种。
+      const target = config.target === 'auto' || config.target === own ? (own === 'zh' ? 'en' : 'zh') : config.target
+      if (!(await allowService(config))) throw new Error('没有得到访问翻译服务的许可')
+      const { text, range } = b.pick
+      let result: string
+      if (range && /[*_`$[\]<>#|\\]|\n/.test(text)) {
+        // 编辑区里带记号的源码：公式、链接和格式都要原样留着。
+        const r = await translateDocument({ doc: parseDocument(text), fileName: title, config: { ...config, survey: false }, target, signal: mine.signal })
+        if (r.stopped) throw r.stopped
+        if (r.failures.length) throw new Error(r.failures[0].message)
+        result = r.text
+      } else result = await translateText(text, config, target, mine.signal, { title })
+      finish({ result, service: SERVICE_NAMES[config.service] })
     } catch (e) {
-      if (abort.current === mine && (e as Error).name !== 'AbortError') setBox((x) => x && { ...x, busy: false, error: (e as Error).message })
+      if ((e as Error).name !== 'AbortError') finish({ error: (e as Error).message })
     }
-  }, [])
+  }, [title])
 
   const close = useCallback(() => {
     abort.current?.abort()
@@ -81,11 +140,15 @@ export function SelectionTranslator({ scope }: { scope: React.RefObject<HTMLElem
       return !!b
     }
     const up = (e: PointerEvent) => {
-      if (self.current?.contains(e.target as Node)) return
+      const at = e.target as Node
+      if (self.current?.contains(at)) return
+      const inside = preview.current?.contains(at) || editor.current?.view.dom.contains(at)
       // 等浏览器更新完选区再读。
       setTimeout(() => {
-        const b = read()
-        setBox((old) => b ?? (old?.idle ? null : old))
+        const how = getPrefs().pickTranslate
+        const b = inside && how !== 'off' ? read() : null
+        if (b && how === 'instant') void run(b)
+        else setBox((old) => b ?? (old?.phase === 'idle' ? null : old))
       })
     }
     const down = (e: PointerEvent) => !self.current?.contains(e.target as Node) && close()
@@ -100,23 +163,34 @@ export function SelectionTranslator({ scope }: { scope: React.RefObject<HTMLElem
       removeEventListener('keydown', key)
       abort.current?.abort()
     }
-  }, [read, run, close])
+  }, [read, run, close, preview, editor])
 
   if (!box) return null
-  if (box.idle)
+  if (box.phase === 'idle')
     return (
       <div ref={self} className="sel-button" style={{ left: box.x, top: box.y }}>
-        <button type="button" onClick={() => void run(box)}><Icon name="translate" size={15} /> 翻译</button>
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => void run(box)}><Icon name="translate" size={15} /> 翻译</button>
       </div>
     )
+  const { pick } = box
+  const replace = () => {
+    const e = editor.current
+    if (!e || !pick.range || e.view.state.sliceDoc(pick.range.from, pick.range.to) !== pick.text) return shell.toast('原文已经变了，没有替换', 'error')
+    e.edit({ ...pick.range, insert: box.result })
+    close()
+  }
   return (
-    <div ref={self} className="sel-box" role="dialog" aria-label="翻译选中的文字" style={{ left: Math.min(box.x, innerWidth - 220), top: Math.min(box.y, innerHeight * 0.62) }}>
-      {box.busy && <p className="hint">翻译中…</p>}
+    <div ref={self} className="sel-box" role="dialog" aria-label="翻译选中的文字" style={{ left: Math.max(222, Math.min(box.x, innerWidth - 222)), top: Math.min(box.y, innerHeight * 0.62) }}>
+      {pick.text.length <= 300 && <p className="sel-source">{pick.text}</p>}
+      {box.phase === 'busy' && <p className="hint">{download === null ? '翻译中…' : `第一次使用，正在下载语言包 ${Math.round(download * 100)}%`}</p>}
       {box.error && <p className="bad">{box.error}</p>}
       {box.result && <div className="sel-result">{box.result}</div>}
       <footer>
-        {box.result && <button type="button" onClick={() => void navigator.clipboard.writeText(box.result).then(() => session.toast('已复制译文'))}>复制</button>}
-        {box.error && <button type="button" onClick={() => session.set({ dialog: 'translate' })}>翻译设置</button>}
+        {box.service && <small>{box.service}</small>}
+        {box.phase === 'done' && pick.sentence && <button type="button" onClick={() => void run({ ...box, pick: pick.sentence! })}>翻译整句</button>}
+        {box.result && pick.range && <button type="button" onClick={replace}>替换原文</button>}
+        {box.result && <button type="button" onClick={() => void navigator.clipboard.writeText(box.result).then(() => shell.toast('已复制译文'))}>复制</button>}
+        {box.error && <button type="button" onClick={() => shell.open('translate')}>翻译设置</button>}
         <Tool icon="close" label="关闭" onClick={close} />
       </footer>
     </div>

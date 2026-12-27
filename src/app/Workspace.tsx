@@ -3,14 +3,18 @@ import type { OutlineItem } from '../core/outline'
 import { DocumentParser, parseDocument, type ParsedDoc } from '../core/parse'
 import { interleave } from '../core/bilingual'
 import { Editor } from '../editor/view'
-import { readUrl } from '../platform/files'
+import { isMarkdown, readUrl } from '../platform/files'
 import { setPrefs, usePrefs, type Mode } from '../platform/prefs'
 import { Preview, type PreviewHost } from '../preview/view'
-import { appUrl, session, useSession } from './session'
-import { translation, useTranslation } from './translation'
+import { SideSwitch } from './FilePanel'
+import { useProject } from './project'
+import { appUrl, type Session } from './session'
+import { shell } from './shell'
+import { useStore } from './store'
+import { tabs, type Tab } from './tabs'
 import { SelectionTranslator } from './SelectionTranslator'
 import { Outline } from './Outline'
-import { Icon } from './ui'
+import { Icon, useDark } from './ui'
 
 /** 供工具栏和对话框调用的句柄。 */
 export interface WorkspaceApi {
@@ -22,10 +26,12 @@ export interface WorkspaceApi {
   setMode(mode: Mode): void
 }
 
+export const sideWidth = (x: number) => Math.min(480, Math.max(160, x))
+
 const blobs = new Map<string, string>()
 
 /** 图片地址 → 能显示的地址。读不到时说明原因，并给出可行的下一步。 */
-export async function resolveImage(src: string, remote: boolean): ReturnType<PreviewHost['resolveImage']> {
+export async function resolveImage(src: string, remote: boolean, session: Session): ReturnType<PreviewHost['resolveImage']> {
   if (/^(data:|blob:)/i.test(src)) return { url: src }
   if (/^https?:/i.test(src)) return remote ? { url: src } : { blocked: '已关闭网络图片，点击允许', action: 'remote' }
   const { doc } = session.state
@@ -34,7 +40,7 @@ export async function resolveImage(src: string, remote: boolean): ReturnType<Pre
   if (!src) return { blocked: '图片地址为空' }
   const key = `${doc?.id}\n${src}`
   if (!blobs.has(key)) {
-    const file = await session.sibling(src)
+    const file = await (await session.sibling(src))?.handle.getFile().catch(() => null)
     if (!file) return session.hasFolder ? { blocked: '图片没有找到' } : { blocked: '点击授权文档所在的文件夹', action: 'folder' }
     blobs.set(key, URL.createObjectURL(file))
   }
@@ -42,8 +48,8 @@ export async function resolveImage(src: string, remote: boolean): ReturnType<Pre
 }
 
 /** 导出 PDF 时取图片的原始字节。 */
-export async function loadImageBytes(src: string): Promise<Uint8Array | null> {
-  const r = await resolveImage(src, true)
+export async function loadImageBytes(src: string, session: Session): Promise<Uint8Array | null> {
+  const r = await resolveImage(src, true, session)
   if (!('url' in r)) return null
   let bytes: Uint8Array | null = null
   try {
@@ -65,10 +71,14 @@ export async function loadImageBytes(src: string): Promise<Uint8Array | null> {
   }
 }
 
-export function Workspace({ api }: { api: React.RefObject<WorkspaceApi | null> }) {
+/** 一个标签的编辑器和预览。切到别的标签时只是藏起来，撤销历史、光标和位置都留着。 */
+export function Workspace({ tab, active: visible }: { tab: Tab; active: boolean }) {
+  const { api, session, translation } = tab
   const prefs = usePrefs()
-  const s = useSession()
-  const tr = useTranslation()
+  const dark = useDark()
+  const inProject = useProject().status !== 'none'
+  const s = useStore(session)
+  const tr = useStore(translation)
   const scroller = useRef<HTMLDivElement>(null)
   const editorHost = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
@@ -84,27 +94,32 @@ export function Workspace({ api }: { api: React.RefObject<WorkspaceApi | null> }
   const [cursor, setCursor] = useState({ line: 1, column: 1, selected: 0 })
   const [mathErrors, setMathErrors] = useState(0)
   const mode = tr.view === 'both' ? 'read' : prefs.mode
-  const live = useRef({ prefs, mode, view: tr.view })
-  live.current = { prefs, mode, view: tr.view }
+  const live = useRef({ prefs, mode, view: tr.view, visible })
+  live.current = { prefs, mode, view: tr.view, visible }
+  /** 藏起来的元素会丢掉滚动位置，自己记着 */
+  const scrolled = useRef({ preview: 0, editor: 0 })
 
   const activeText = tr.view === 'target' && tr.text !== null ? tr.text : s.text
 
   const host = useMemo<PreviewHost>(
     () => ({
-      resolveImage: (src) => resolveImage(src, live.current.prefs.remoteImages),
+      resolveImage: (src) => resolveImage(src, live.current.prefs.remoteImages, session),
       openLink(href, newTab) {
         const { doc } = session.state
         if (/^(https?|mailto|tel):/i.test(href)) return void window.open(href, '_blank', 'noopener,noreferrer')
         const base = doc?.url
         const target = /^file:/i.test(href) ? href : base ? new URL(href.replace(/\\/g, '/'), base).href : null
         if (target) {
-          const isDoc = /\.(md|markdown|mdown|mkd)$/i.test(target.split(/[?#]/)[0])
-          const url = isDoc ? new URL(appUrl(target), location.href).href : target
-          if (newTab || !isDoc) void chrome.tabs.create({ url })
-          else if (!session.dirty || confirm('当前文档有未保存的修改，确定要离开吗？（草稿会保留）')) void session.saveDraft().then(() => (location.href = url))
-          return
+          const isDoc = isMarkdown(target.split(/[?#]/)[0])
+          if (!isDoc) return void chrome.tabs.create({ url: target })
+          if (newTab && !live.current.prefs.tabs) return void chrome.tabs.create({ url: new URL(appUrl(target), location.href).href })
+          return void tabs.openUrl(target, { background: newTab })
         }
-        void session.sibling(href).then((file) => (file ? session.toast('从文件夹里打开的文档暂不支持跳到另一篇，请直接打开它') : session.toast('不知道这篇文档的位置，无法打开相对链接', 'error')))
+        void session.sibling(href).then((hit) => {
+          if (!hit) return shell.toast(session.hasFolder ? '链接的文件没有找到' : '要打开相对链接，请先用“打开文件夹”打开文档所在的文件夹', 'error')
+          if (!isMarkdown(hit.handle.name)) return shell.toast('只能打开文件夹里的 Markdown 文档')
+          tabs.openInFolder(hit.dir, hit.path, hit.handle, { background: newTab, anchor: href.split('#')[1] })
+        })
       },
       toggleTask(offset, checked) {
         const text = editor.current?.text ?? ''
@@ -122,7 +137,7 @@ export function Workspace({ api }: { api: React.RefObject<WorkspaceApi | null> }
         else void session.authorizeFolder(false)
       },
     }),
-    [],
+    [session],
   )
 
   // 切换模式前后停在同一处源码。
@@ -145,6 +160,8 @@ export function Workspace({ api }: { api: React.RefObject<WorkspaceApi | null> }
       {
         onChange: (text) => (live.current.view === 'target' ? translation.edit(text) : session.edit(text)),
         onScroll: () => {
+          if (!live.current.visible) return
+          scrolled.current.editor = e.view.scrollDOM.scrollTop
           if (driver.current === 'editor' && live.current.mode === 'split' && live.current.prefs.syncScroll) p.scrollToLine(e.topLine())
         },
         onCursor: (line, column, selected) => setCursor({ line, column, selected }),
@@ -165,14 +182,16 @@ export function Workspace({ api }: { api: React.RefObject<WorkspaceApi | null> }
       },
     }
     let frame = 0
+    const sc = scroller.current!
     const onScroll = () => {
+      if (!live.current.visible) return
+      scrolled.current.preview = sc.scrollTop
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
         setActive(p.activeHeading())
         if (driver.current === 'preview' && live.current.mode === 'split' && live.current.prefs.syncScroll) e.scrollToLine(p.topLine())
       })
     }
-    const sc = scroller.current!
     sc.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       cancelAnimationFrame(frame)
@@ -182,7 +201,7 @@ export function Workspace({ api }: { api: React.RefObject<WorkspaceApi | null> }
       session.onReplace = undefined
       api.current = null
     }
-  }, [api, host, remember])
+  }, [api, host, remember, session, translation])
 
   // 打开新文件或切换原文/译文时，编辑器换内容。
   const shown = useRef('')
@@ -194,10 +213,23 @@ export function Workspace({ api }: { api: React.RefObject<WorkspaceApi | null> }
     editor.current?.show(tr.view === 'target' ? 'target' : 'source', tr.view === 'target' ? (tr.text ?? '') : s.text, fresh)
     if (fresh) {
       scroller.current!.scrollTop = 0
-      const hash = location.hash.slice(1)
-      if (hash) setTimeout(() => preview.current?.gotoAnchor(hash), 60)
+      scrolled.current = { preview: 0, editor: 0 }
+      const { anchor } = session
+      session.anchor = ''
+      if (anchor) setTimeout(() => preview.current?.gotoAnchor(anchor), 60)
     }
   }, [s.revision, s.text, tr.view, tr.text])
+
+  // 切回这个标签时回到原来的位置。
+  useLayoutEffect(() => {
+    if (!visible) return
+    const { preview: a, editor: b } = scrolled.current
+    scroller.current!.scrollTop = a
+    if (editor.current) {
+      editor.current.view.requestMeasure()
+      editor.current.view.scrollDOM.scrollTop = b
+    }
+  }, [visible])
 
   // 译文由翻译过程更新时，同步到编辑器。
   useEffect(() => {
@@ -209,6 +241,8 @@ export function Workspace({ api }: { api: React.RefObject<WorkspaceApi | null> }
   // 渲染：短文档几乎即时，长文档按上次耗时自动放缓。
   const cost = useRef(0)
   useEffect(() => {
+    // 看不见的标签不排版，切过来时再补。
+    if (!visible) return
     const run = () => {
       const t = performance.now()
       const { source, target } = parsers
@@ -221,8 +255,9 @@ export function Workspace({ api }: { api: React.RefObject<WorkspaceApi | null> }
     if (!wait) return run()
     const id = setTimeout(run, wait)
     return () => clearTimeout(id)
-  }, [activeText, tr.view, s.text, tr.text, mode, parsers])
+  }, [activeText, tr.view, s.text, tr.text, mode, parsers, visible])
 
+  useEffect(() => preview.current?.setDark(dark), [dark])
   useEffect(() => preview.current?.setBreaks(prefs.breaks), [prefs.breaks])
   useEffect(() => editor.current?.setLineNumbers(prefs.lineNumbers), [prefs.lineNumbers])
   useEffect(() => preview.current?.refreshImages(), [prefs.remoteImages, s.imageEpoch])
@@ -246,7 +281,7 @@ export function Workspace({ api }: { api: React.RefObject<WorkspaceApi | null> }
     const box = body.current!.getBoundingClientRect()
     const move = (ev: PointerEvent) => {
       if (which === 'split') setPrefs({ split: Math.min(0.8, Math.max(0.2, (ev.clientX - box.left) / box.width)) })
-      else setPrefs({ outlineWidth: Math.min(480, Math.max(160, ev.clientX)) })
+      else setPrefs({ outlineWidth: sideWidth(ev.clientX) })
     }
     const up = () => {
       el.removeEventListener('pointermove', move)
@@ -268,10 +303,10 @@ export function Workspace({ api }: { api: React.RefObject<WorkspaceApi | null> }
   }, [activeText])
 
   return (
-    <div className={`workspace mode-${mode}`} style={{ '--outline-w': `${prefs.outlineWidth}px`, '--split': `${prefs.split * 100}%` } as React.CSSProperties}>
-      {prefs.outline && mode !== 'edit' && (
+    <div className={`workspace mode-${mode}`} hidden={!visible} style={{ '--outline-w': `${prefs.outlineWidth}px`, '--split': `${prefs.split * 100}%` } as React.CSSProperties}>
+      {prefs.outline && mode !== 'edit' && !(inProject && prefs.side === 'files') && (
         <>
-          <Outline items={outline} active={active} onPick={(o) => {
+          <Outline head={inProject ? <SideSwitch value="outline" /> : null} items={outline} active={active} onPick={(o) => {
             driver.current = 'preview'
             preview.current?.scrollToLine(o.line)
             if (mode === 'split') editor.current?.scrollToLine(o.line)
@@ -293,7 +328,7 @@ export function Workspace({ api }: { api: React.RefObject<WorkspaceApi | null> }
           style={{ '--page-w': `${prefs.pageWidth}px`, '--doc-size': `${prefs.fontSize}px`, '--doc-line': prefs.lineHeight, '--doc-zoom': prefs.zoom } as React.CSSProperties}
         />
       </div>
-      <SelectionTranslator scope={scroller} />
+      {visible && s.phase === 'open' && <SelectionTranslator preview={scroller} editor={editor} title={s.name} />}
       <div className="status" role="status">
         {mathErrors > 0 && (
           <button type="button" className="status-warn" onClick={() => scroller.current?.querySelector('.math-error')?.scrollIntoView({ block: 'center' })}>

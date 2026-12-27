@@ -18,6 +18,9 @@ export const DIST = resolve(import.meta.dirname, '../../dist')
 export const ORIGIN = 'chrome-extension://inkpagetest'
 
 const realFetch = globalThis.fetch
+const RealChannel = globalThis.BroadcastChannel
+/** 上一个页面留下的频道；测试中途失败没关页面时，也不连累后面的 */
+const openChannels = []
 const NodeEvent = globalThis.Event
 const NodeEventTarget = globalThis.EventTarget
 /** 测试可以接管对外请求；没有接管时一律拒绝，保证不会访问真实网络。 */
@@ -101,15 +104,21 @@ export class DiskFolder {
     this.path = path
     this.name = basename(path)
   }
-  async queryPermission() { return 'granted' }
-  async requestPermission() { return 'granted' }
+  permission = 'granted'
+  async queryPermission() { return this.permission }
+  async requestPermission() { return (this.permission = this.answer ?? 'granted') }
+  async isSameEntry(o) { return o.path === this.path }
+  async *values() {
+    for (const e of readdirSync(this.path, { withFileTypes: true })) yield e.isDirectory() ? new DiskFolder(join(this.path, e.name)) : new DiskFile(join(this.path, e.name))
+  }
   async getDirectoryHandle(n) {
     const p = join(this.path, n)
     if (!existsSync(p) || !statSync(p).isDirectory()) throw new DOMException('no', 'NotFoundError')
     return new DiskFolder(p)
   }
-  async getFileHandle(n) {
+  async getFileHandle(n, o) {
     const p = join(this.path, n)
+    if (o?.create && !existsSync(p)) writeFileSync(p, '')
     if (!existsSync(p)) throw new DOMException('no', 'NotFoundError')
     return new DiskFile(p)
   }
@@ -117,6 +126,29 @@ export class DiskFolder {
     const r = relative(this.path, h.path)
     return r.startsWith('..') ? null : r.split(sep)
   }
+}
+
+/** 真实浏览器能把文件句柄原样存进 IndexedDB；替身是普通对象，复制时要重新包装。 */
+export const reopened = { permission: 'granted' }
+const rawClone = globalThis.structuredClone
+globalThis.structuredClone = (value, options) => {
+  const found = []
+  const strip = (v) => {
+    if (v instanceof DiskFile || v instanceof DiskFolder) return { $handle: found.push(v) - 1 }
+    if (Array.isArray(v)) return v.map(strip)
+    if (v && Object.getPrototypeOf(v) === Object.prototype) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, strip(x)]))
+    return v
+  }
+  const revive = (v) => {
+    if (Array.isArray(v)) return v.map(revive)
+    if (!v || typeof v !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(v))) return v
+    if ('$handle' in v) {
+      const h = found[v.$handle]
+      return Object.assign(new h.constructor(h.path), { permission: reopened.permission })
+    }
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, revive(x)]))
+  }
+  return found.length || value instanceof DiskFile || value instanceof DiskFolder || (value && typeof value === 'object') ? revive(rawClone(strip(value), options)) : rawClone(value, options)
 }
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -151,7 +183,7 @@ function freshCopy() {
 }
 
 /** 打开一个扩展页面，执行构建出来的入口脚本。 */
-export async function openPage(path, { chromeStorage, fileAccess = true, picker, width = 1280 } = {}) {
+export async function openPage(path, { chromeStorage, fileAccess = true, picker, width = 1280, sessionStorage: kept, others = 0, translator } = {}) {
   if (chromeStorage) storage = chromeStorage
   const html = readFileSync(join(DIST, path.split(/[?#]/)[0]), 'utf8')
   const errors = []
@@ -188,6 +220,14 @@ export async function openPage(path, { chromeStorage, fileAccess = true, picker,
   window.document.fonts.check = () => true
   window.innerWidth = width
   Object.assign(window, picker ?? {})
+  // jsdom 不让扩展地址改地址栏；这里只记下来。
+  window.history.replaceState = (_, __, u) => void (window.address = new URL(u, window.location.href).href)
+  // jsdom 把扩展地址当成没有来源的页面，不给 sessionStorage；真实的扩展页面有。
+  const bag = { ...kept }
+  Object.defineProperty(window, 'sessionStorage', { configurable: true, value: { getItem: (k) => bag[k] ?? null, setItem: (k, v) => void (bag[k] = String(v)), removeItem: (k) => void delete bag[k] } })
+  window.prompt = (text, value) => (window.prompted = text, window.reply === undefined ? value : window.reply)
+  if (translator) globalThis.Translator = translator
+  else delete globalThis.Translator
   const clip = { text: '', async writeText(t) { this.text = t } }
   Object.defineProperty(window.navigator, 'clipboard', { value: clip, configurable: true })
 
@@ -210,7 +250,18 @@ export async function openPage(path, { chromeStorage, fileAccess = true, picker,
       onChanged: { addListener: (f) => listeners.add(f) },
     },
     permissions: { granted: new Set(), async contains({ origins }) { return origins.every((o) => this.granted.has(o)) }, async request({ origins }) { origins.forEach((o) => this.granted.add(o)); return true } },
-    tabs: { created: [], async create(o) { this.created.push(o.url) } },
+    tabs: { created: [], removed: [], updated: [], async create(o) { this.created.push(o.url) }, async getCurrent() { return { id: 11, windowId: 3 } }, async update(id, o) { this.updated.push([id, o]) }, async remove(id) { this.removed.push(id) } },
+    windows: { updated: [], async update(id, o) { this.updated.push([id, o]) } },
+  }
+  chrome.runtime.getContexts = async () => Array.from({ length: 1 + others }, () => ({ contextType: 'TAB', documentUrl: `${ORIGIN}/app.html` }))
+  // 页面之间的广播用 Node 自带的实现；页面关闭时一并关掉，不影响后面的测试。
+  for (const c of openChannels.splice(0)) c.close()
+  const channels = openChannels
+  const Channel = class extends RealChannel {
+    constructor(name) {
+      super(name)
+      channels.push(this)
+    }
   }
 
   for (const key of Object.getOwnPropertyNames(window)) {
@@ -219,7 +270,7 @@ export async function openPage(path, { chromeStorage, fileAccess = true, picker,
       Object.defineProperty(globalThis, key, { configurable: true, get: () => window[key], set: (v) => { window[key] = v } })
     } catch { /* 只读的跳过 */ }
   }
-  Object.assign(globalThis, { chrome, Worker: WorkerShim, DOMMatrix, Path2D, ImageData })
+  Object.assign(globalThis, { BroadcastChannel: Channel, chrome, Worker: WorkerShim, DOMMatrix, Path2D, ImageData })
   globalThis.fetch = fetchShim
   for (const f of ['addEventListener', 'removeEventListener', 'dispatchEvent', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame']) globalThis[f] = window[f].bind(window)
   for (const k of ['window', 'self']) Object.defineProperty(globalThis, k, { configurable: true, writable: true, value: window })
@@ -234,7 +285,7 @@ export async function openPage(path, { chromeStorage, fileAccess = true, picker,
   const $ = (s) => window.document.querySelector(s)
   const $$ = (s) => [...window.document.querySelectorAll(s)]
   return {
-    window, chrome, errors, $, $$, clip, storage: () => storage,
+    window, chrome, errors, sessionStorage: () => ({ ...bag }), $, $$, clip, storage: () => storage,
     text: (s = 'body') => ($(s)?.textContent ?? '').replace(/\s+/g, ' ').trim(),
     button: (label) => $$('button').find((b) => b.textContent.trim() === label || b.getAttribute('aria-label') === label || b.textContent.trim().startsWith(label)),
     async click(target) {
@@ -269,6 +320,7 @@ export async function openPage(path, { chromeStorage, fileAccess = true, picker,
     async close() {
       process.off('unhandledRejection', onReject)
       for (const w of WorkerShim.all) w.terminate()
+      for (const c of channels) c.close()
       window.close()
     },
   }

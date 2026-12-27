@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { session, useSession } from './session'
-import { translation, useTranslation, type View } from './translation'
+import { shell } from './shell'
+import { tabs, useSession, useTranslation } from './tabs'
+import type { View } from './translation'
 import { Segmented, Tool } from './ui'
 
 const VIEWS: [View, string][] = [['source', '原文'], ['target', '译文'], ['both', '对照']]
@@ -10,7 +11,8 @@ export function TranslateBar() {
   const tr = useTranslation()
   const { text } = useSession()
   const [list, setList] = useState(false)
-  if (tr.text === null && !tr.running && !tr.error) return null
+  const translation = tabs.active?.translation
+  if (!translation || (tr.text === null && !tr.running && !tr.error)) return null
   const stale = !tr.running && tr.text !== null && tr.source !== text
   const unfinished = !tr.running && tr.total > 0 && tr.done < tr.total
   return (
@@ -45,7 +47,7 @@ export function TranslateBar() {
           {(tr.error || unfinished || tr.failures.length > 0) && <button type="button" onClick={() => void translation.resume()}>{unfinished || tr.error ? '继续' : '重试'}</button>}
           {stale && !tr.error && !unfinished && <button type="button" onClick={() => void translation.resume()}>更新译文</button>}
           {tr.text !== null && <button type="button" onClick={() => void translation.save()}>另存译文…</button>}
-          <button type="button" onClick={() => session.set({ dialog: 'translate' })}>设置</button>
+          <button type="button" onClick={() => shell.open('translate')}>设置</button>
           <Tool icon="close" label="丢弃译文" onClick={() => void translation.clear()} />
         </>
       )}

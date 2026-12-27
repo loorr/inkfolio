@@ -28,13 +28,21 @@ export interface Recent {
   time: number
 }
 
-const STORES = ['handles', 'folders', 'drafts', 'recents'] as const
+/** 打开过的文件夹（项目） */
+export interface SavedProject {
+  id: string
+  name: string
+  dir: FileSystemDirectoryHandle
+  time: number
+}
+
+const STORES = ['handles', 'folders', 'drafts', 'recents', 'projects'] as const
 type Store = (typeof STORES)[number]
 
 let opening: Promise<IDBDatabase> | null = null
 function open(): Promise<IDBDatabase> {
   return (opening ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open('inkpage', 1)
+    const req = indexedDB.open('inkpage', 2)
     req.onupgradeneeded = () => {
       for (const s of STORES) if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s)
     }
@@ -76,6 +84,7 @@ export const folders = table<FileSystemDirectoryHandle>('folders')
 export const drafts = table<Draft>('drafts')
 export const translations = table<SavedTranslation>('drafts')
 export const recents = table<Recent>('recents')
+export const projects = table<SavedProject>('projects')
 
 export async function remember(item: Recent): Promise<void> {
   await recents.set(item.id, item)

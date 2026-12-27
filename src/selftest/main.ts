@@ -12,6 +12,7 @@ import { typeset } from '../pdf/typeset'
 import { drafts } from '../platform/db'
 import { fileAccessAllowed } from '../platform/files'
 import { Preview } from '../preview/view'
+import { builtinStatus } from '../translate/builtin'
 import sample from './sample.md?raw'
 
 const out = document.getElementById('out')!
@@ -71,6 +72,21 @@ await check('渲染阅读页', async () => {
   p.scrollToLine(0)
   return `${n} 个公式；定位误差 ${Math.abs(line - 20).toFixed(1)} 行`
 })
+await check('Mermaid 图表', async () => {
+  const view = document.querySelector('#read .diagram-view')
+  for (let i = 0; i < 100 && !view?.querySelector('svg'); i++) await new Promise((r) => setTimeout(r, 50))
+  const svg = view?.querySelector('svg')
+  if (!svg) throw new Error('图表没有画出来')
+  await document.fonts.load('14px "Noto Sans SC"', '图')
+  // 字宽表和实际字体对不上时，文字会超出方框。
+  let wide = 0
+  for (const g of svg.querySelectorAll('g.node')) {
+    const [box, text] = [g.querySelector('rect, path, circle'), g.querySelector('text')]
+    if (box && text && text.getBoundingClientRect().width > box.getBoundingClientRect().width) wide++
+  }
+  if (wide) throw new Error(`${wide} 处文字超出方框`)
+  return `${svg.querySelectorAll('g.node').length} 个节点，文字都在方框里`
+})
 await check('公式和代码字体', async () => {
   await document.fonts.ready
   await Promise.all(['16px KaTeX_Main', '16px "JetBrains Mono"', '16px "Source Serif 4"'].map((f) => document.fonts.load(f)))
@@ -89,6 +105,24 @@ await check('本机存储（草稿）', async () => {
 await check('保存文件的接口', async () => {
   if (!('showSaveFilePicker' in window) || !('showDirectoryPicker' in window)) throw new Error('这个浏览器不支持直接改写文件，只能下载副本')
   return '可用'
+}, true)
+await check('合并标签（页面之间传递文件）', async () => {
+  const [a, b] = [new BroadcastChannel('selftest'), new BroadcastChannel('selftest')]
+  const got = await new Promise<boolean>((resolve) => {
+    b.onmessage = () => resolve(true)
+    a.postMessage(1)
+    setTimeout(() => resolve(false), 1000)
+  })
+  a.close()
+  b.close()
+  if (!got) throw new Error('页面之间收不到消息，双击的文件会各占一个标签页')
+  return '可用'
+}, true)
+await check('Chrome 自带的翻译', async () => {
+  const [zh, en] = [await builtinStatus('zh'), await builtinStatus('en')]
+  const text = { missing: '这个版本的 Chrome 没有', unavailable: '这台电脑用不了', downloadable: '可用，第一次翻译时下载语言包', downloading: '正在下载语言包', available: '已就绪' }
+  if ([zh, en].some((s) => s === 'missing' || s === 'unavailable')) throw new Error(`英译中：${text[zh]}；中译英：${text[en]}`)
+  return `英译中：${text[zh]}；中译英：${text[en]}`
 }, true)
 await check('排版引擎生成 PDF', async () => {
   const engine = new WorkerEngine()

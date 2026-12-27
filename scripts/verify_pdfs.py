@@ -13,6 +13,7 @@ EXPECT = {
     '04': ['数学公式排版测试', '欧拉方程为'],
     '05': ['表格与图片测试', 'heartbeat_interval_ms', '服务端发送 ping 的间隔'],
     '06': ['日志结构键值存储引擎设计说明', 'compaction_rate_limit', 'matches_reference_model', '协同遗漏'],
+    '07': ['Mermaid 图表样例', '令牌桶还有余量', '101 Switching Protocols', '编解码', 'BinaryCodec', 'A[没有闭合', '断线后按序号补发'],
 }
 squash = lambda s: re.sub(r'\s+', '', s)
 bad = 0
@@ -63,6 +64,10 @@ for path in sorted(root.glob('*.pdf')):
         n = sum('调大的好处' in t for t in texts)
         extra = f'，参数表表头出现在 {n} 页'
         if n < 2: errors.append('参数表表头没有重复')
+    if path.name.startswith('07'):
+        # 图表必须是矢量图形，不能是贴上去的位图。
+        n = sum(1 for p in reader.pages for x in (p['/Resources'].get_object().get('/XObject') or {}).values() if x.get_object().get('/Subtype') == '/Image')
+        if n: errors.append(f'有 {n} 张位图')
     meta = reader.metadata
     if not (meta and meta.title): errors.append('没有写入标题')
     print(f"{'✗' if errors else '✓'} {path.name}：{len(reader.pages)} 页，{path.stat().st_size // 1024} KB，{len(fonts)} 个嵌入字体，{marks} 个书签，外链 {links['uri']}、内部跳转 {links['goto']}{extra}；标题“{meta.title if meta else ''}”")

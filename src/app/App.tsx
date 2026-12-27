@@ -1,76 +1,93 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { titleOf } from '../core/outline'
+import { recents, type Recent } from '../platform/db'
 import { getPrefs, setPrefs, usePrefs, type Mode } from '../platform/prefs'
 import { AuthorizeDialog, ConflictDialog, GuideDialog, ReadingSettings, SettingsDialog, ShortcutsDialog } from './Dialogs'
 import { ErrorPage, Home } from './Home'
-import { session, useSession } from './session'
-import { Icon, keys, Tool } from './ui'
+import { FilePanel } from './FilePanel'
+import { project, useProject } from './project'
+import { shell, useShell } from './shell'
+import { tabs, useSession, useTabs, useTranslation } from './tabs'
+import { TabStrip } from './TabStrip'
+import { Icon, keys, Tool, useDark } from './ui'
 import { translateSelection } from './SelectionTranslator'
 import { TranslateBar } from './TranslateBar'
 import { TranslateDialog } from './TranslateDialog'
-import { translation, useTranslation, type View } from './translation'
-import { Workspace, type WorkspaceApi } from './Workspace'
+import type { View } from './translation'
+import { sideWidth, Workspace } from './Workspace'
 
 const PdfDialog = lazy(() => import('./PdfDialog').then((m) => ({ default: m.PdfDialog })))
 
+const VIEWS: View[] = ['source', 'target', 'both']
 const MODES: [Mode, 'read' | 'split' | 'edit', string, string][] = [
   ['read', 'read', '阅读', 'Alt+1'],
   ['split', 'split', '分屏', 'Alt+2'],
   ['edit', 'edit', '编辑', 'Alt+3'],
 ]
 
-export function App() {
+/** 取当前标签的内容；事件处理函数里用，总是最新的。 */
+const now = () => tabs.active
+const apiOf = () => tabs.active?.api.current ?? null
+
+/** opening：正要打开文件，先不闪一下主页。 */
+export function App({ opening }: { opening: boolean }) {
   const s = useSession()
+  const { list, active } = useTabs()
+  const ui = useShell()
+  const folder = useProject()
+  const dark = useDark()
   const prefs = usePrefs()
   const tr = useTranslation()
-  const api = useRef<WorkspaceApi | null>(null)
-  const [popover, setPopover] = useState(false)
+  const [popover, setPopover] = useState<'type' | 'open' | null>(null)
+  const [booting, setBooting] = useState(opening)
   const [dragging, setDragging] = useState(false)
   const [immersive, setImmersive] = useState(false)
   const dirty = !!s.doc && s.text !== s.doc.disk
-  const open = s.phase === 'open'
-
-  // 主题
+  const open = !!active && s.phase === 'open'
+  const inFolder = folder.status !== 'none'
   useEffect(() => {
-    const dark = matchMedia('(prefers-color-scheme: dark)')
-    const apply = () => (document.documentElement.dataset.theme = prefs.theme === 'system' ? (dark.matches ? 'dark' : 'light') : prefs.theme)
-    apply()
-    dark.addEventListener('change', apply)
-    return () => dark.removeEventListener('change', apply)
-  }, [prefs.theme])
+    if (active) setBooting(false)
+  }, [active])
+  useEffect(() => {
+    // 上次的记录都失效时，回到主页，不停在空白页上。
+    const id = setTimeout(() => setBooting(false), 1500)
+    return () => clearTimeout(id)
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  }, [dark])
 
   // 标签页标题
   useEffect(() => {
-    if (!open || !s.doc) return void (document.title = '墨笺')
+    if (!open || !s.doc) return void (document.title = s.name || folder.name || '墨笺')
     const id = setTimeout(() => {
-      const parsed = api.current?.parsed()
+      const parsed = apiOf()?.parsed()
       const title = parsed ? titleOf(parsed, s.doc!.name) : s.doc!.name
       document.title = `${dirty ? '● ' : ''}${title === s.doc!.name ? title : `${title} — ${s.doc!.name}`}`
     }, 120)
     return () => clearTimeout(id)
-  }, [open, s.doc, s.text, dirty])
-
-  // 换了文档，译文也跟着换
-  useEffect(() => {
-    if (s.doc) void translation.attach(s.doc.id, s.revision)
-  }, [s.doc?.id, s.revision])
+  }, [open, s.doc, s.name, s.text, dirty, folder.name])
 
   // 离开前提醒；草稿随时落盘
   useEffect(() => {
     const leave = (e: BeforeUnloadEvent) => {
-      if (session.dirty || translation.state.running) e.preventDefault()
+      if (!tabs.leaving && tabs.dirty) e.preventDefault()
     }
-    const hide = () => void (document.visibilityState === 'hidden' ? session.saveDraft() : session.checkDisk())
-    const focus = () => void session.checkDisk()
+    const back = () => {
+      void now()?.session.checkDisk()
+      project.refresh()
+    }
+    const hide = () => (document.visibilityState === 'hidden' ? tabs.saveDrafts() : back())
     addEventListener('beforeunload', leave)
     addEventListener('pagehide', hide)
     document.addEventListener('visibilitychange', hide)
-    addEventListener('focus', focus)
+    addEventListener('focus', back)
     return () => {
       removeEventListener('beforeunload', leave)
       removeEventListener('pagehide', hide)
       document.removeEventListener('visibilitychange', hide)
-      removeEventListener('focus', focus)
+      removeEventListener('focus', back)
     }
   }, [])
 
@@ -87,7 +104,7 @@ export function App() {
       e.stopPropagation()
       depth = 0
       setDragging(false)
-      void session.drop(e.dataTransfer!)
+      void tabs.dropped(e.dataTransfer!)
     }
     addEventListener('dragenter', enter)
     addEventListener('dragover', over)
@@ -121,23 +138,26 @@ export function App() {
       if (e.isComposing) return
       const mod = e.metaKey || e.ctrlKey
       const k = e.key.toLowerCase()
-      const doc = session.state.phase === 'open'
-      const busy = session.state.dialog !== null
+      const tab = now()
+      const doc = tab?.session.state.phase === 'open'
+      const busy = shell.state.dialog !== null
       const act = (f: () => void) => {
         e.preventDefault()
         e.stopPropagation()
         if (!busy) f()
       }
       if (mod && !e.altKey) {
-        if (k === 's' && doc) return act(() => void (translation.state.view === 'target' ? translation.save() : e.shiftKey ? session.saveAs() : session.save()))
-        if (k === 'o' && !e.shiftKey) return act(() => void session.pick())
-        if (k === 'p' && doc) return act(() => session.set({ dialog: 'pdf' }))
-        if (k === 'e' && doc && !e.shiftKey) return act(() => api.current?.setMode(getPrefs().mode === 'read' ? 'split' : 'read'))
+        if (k === 's' && doc) return act(() => void (tab.translation.state.view === 'target' ? tab.translation.save() : e.shiftKey ? tab.session.saveAs() : tab.session.save()))
+        if (k === 'o' && !e.shiftKey) return act(() => void tabs.pick())
+        if (k === 'p' && doc) return act(() => shell.open('pdf'))
+        if (k === 'e' && doc && !e.shiftKey) return act(() => apiOf()?.setMode(getPrefs().mode === 'read' ? 'split' : 'read'))
         if (e.code === 'Backslash') return act(() => setPrefs({ outline: !getPrefs().outline }))
+      } else if (e.altKey && !mod && tab && ['BracketLeft', 'BracketRight', 'KeyW'].includes(e.code)) {
+        return act(() => (e.code === 'KeyW' ? void tabs.close(tab) : tabs.step(e.code === 'BracketRight' ? 1 : -1)))
       } else if (e.altKey && !mod && doc) {
-        if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') return act(() => api.current?.setMode((['read', 'split', 'edit'] as const)[+e.code[5] - 1]))
-        if (e.code === 'KeyT') return act(() => translateSelection() || session.set({ dialog: 'translate' }))
-        if (e.code === 'KeyQ') return act(() => translation.setView((['source', 'target', 'both'] as View[])[((['source', 'target', 'both'] as View[]).indexOf(translation.state.view) + 1) % 3]))
+        if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3') return act(() => apiOf()?.setMode((['read', 'split', 'edit'] as const)[+e.code[5] - 1]))
+        if (e.code === 'KeyT') return act(() => translateSelection() || shell.open('translate'))
+        if (e.code === 'KeyQ') return act(() => tab.translation.setView(VIEWS[(VIEWS.indexOf(tab.translation.state.view) + 1) % 3]))
         if (e.code === 'Digit0') return act(() => setPrefs({ zoom: 1 }))
         if (e.code === 'Equal') return act(() => zoom(0.1))
         if (e.code === 'Minus') return act(() => zoom(-0.1))
@@ -150,8 +170,8 @@ export function App() {
 
   useEffect(() => {
     if (!popover) return
-    const close = (e: PointerEvent) => !(e.target as Element).closest('.popover, .popover-anchor') && setPopover(false)
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setPopover(false)
+    const close = (e: PointerEvent) => !(e.target as Element).closest('.popover, .popover-anchor') && setPopover(null)
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setPopover(null)
     addEventListener('pointerdown', close)
     addEventListener('keydown', esc)
     return () => {
@@ -160,34 +180,39 @@ export function App() {
     }
   }, [popover])
 
-  const close = () => session.set({ dialog: null })
+  const close = () => shell.open(null)
+  const session = active?.session
+  const translation = active?.translation
   // 引用保持不变，否则对话框会把每次重绘都当成内容变化而重新排版。
-  const parsed = useCallback(() => api.current!.parsed(), [])
+  const parsed = useCallback(() => apiOf()!.parsed(), [])
   return (
     <div className={`app ${immersive ? 'immersive' : ''}`}>
-      {open && (
+      {(active || inFolder) && (
         <header className="toolbar">
           <div className="tools">
-            <Tool icon="outline" label="目录" keys={keys('Mod+\\')} active={prefs.outline} onClick={() => setPrefs({ outline: !prefs.outline })} />
-            <Tool icon="open" label="打开文件" keys={keys('Mod+O')} onClick={() => void session.pick()} />
+            <Tool icon="outline" label={inFolder ? '侧栏' : '目录'} keys={keys('Mod+\\')} active={prefs.outline} onClick={() => setPrefs({ outline: !prefs.outline })} />
+            <span className="popover-anchor">
+              <Tool icon="open" label="打开" active={popover === 'open'} aria-expanded={popover === 'open'} onClick={() => setPopover(popover === 'open' ? null : 'open')} />
+              {popover === 'open' && <OpenMenu done={() => setPopover(null)} />}
+            </span>
           </div>
-          <div className="doc-name" title={s.doc!.url ? decodeSafe(s.doc!.url) : s.doc!.name}>
-            <strong>{s.doc!.name}</strong>
+          <div className="doc-name" title={s.doc?.url ? decodeSafe(s.doc.url) : s.name}>
+            <strong>{active ? s.name : folder.name}</strong>
             {dirty && <span className="dirty" title="有未保存的修改">未保存</span>}
           </div>
-          <div className="tools">
+          {open && session && translation ? <div className="tools">
             <span className="segmented modes" role="radiogroup" aria-label="模式">
               {MODES.map(([mode, icon, label, k]) => (
-                <button key={mode} type="button" role="radio" aria-checked={prefs.mode === mode} className={prefs.mode === mode ? 'on' : ''} title={`${label}模式（${keys(k)}）`} onClick={() => api.current?.setMode(mode)}>
+                <button key={mode} type="button" role="radio" aria-checked={prefs.mode === mode} className={prefs.mode === mode ? 'on' : ''} title={`${label}模式（${keys(k)}）`} onClick={() => apiOf()?.setMode(mode)}>
                   <Icon name={icon} size={16} /><span>{label}</span>
                 </button>
               ))}
             </span>
             {prefs.mode !== 'read' && (
               <>
-                <Tool icon="undo" label="撤销" keys={keys('Mod+Z')} onClick={() => api.current?.editor()?.undo()} />
-                <Tool icon="redo" label="重做" keys={keys('Mod+Shift+Z')} onClick={() => api.current?.editor()?.redo()} />
-                <Tool icon="find" label="查找和替换" keys={keys('Mod+F')} onClick={() => api.current?.editor()?.find()} />
+                <Tool icon="undo" label="撤销" keys={keys('Mod+Z')} onClick={() => apiOf()?.editor()?.undo()} />
+                <Tool icon="redo" label="重做" keys={keys('Mod+Shift+Z')} onClick={() => apiOf()?.editor()?.redo()} />
+                <Tool icon="find" label="查找和替换" keys={keys('Mod+F')} onClick={() => apiOf()?.editor()?.find()} />
               </>
             )}
             {tr.view === 'target' ? (
@@ -195,57 +220,100 @@ export function App() {
             ) : (
               <Tool icon="save" label="保存" keys={keys('Mod+S')} disabled={s.saving || (!dirty && !!s.doc?.handle)} onClick={() => void session.save()} />
             )}
-            <Tool icon="translate" label="翻译" keys={keys('Alt+T')} active={tr.running || tr.view !== 'source'} onClick={() => session.set({ dialog: 'translate' })} />
+            <Tool icon="translate" label="翻译" keys={keys('Alt+T')} active={tr.running || tr.view !== 'source'} onClick={() => shell.open('translate')} />
             <span className="popover-anchor">
-              <Tool icon="type" label="阅读外观" active={popover} onClick={() => setPopover(!popover)} />
-              {popover && <div className="popover" role="dialog" aria-label="阅读外观"><ReadingSettings /></div>}
+              <Tool icon="type" label="阅读外观" active={popover === 'type'} onClick={() => setPopover(popover === 'type' ? null : 'type')} />
+              {popover === 'type' && <div className="popover" role="dialog" aria-label="阅读外观"><ReadingSettings /></div>}
             </span>
             <Tool icon="full" label="全屏阅读" keys={keys('Alt+Enter')} onClick={() => void toggleFull()} />
-            <Tool icon="settings" label="设置" onClick={() => session.set({ dialog: 'settings' })} />
-            <button type="button" className="primary export" title={`导出 PDF（${keys('Mod+P')}）`} onClick={() => session.set({ dialog: 'pdf' })}><Icon name="pdf" size={16} /> PDF</button>
-          </div>
+            <Tool icon="settings" label="设置" onClick={() => shell.open('settings')} />
+            <button type="button" className="primary export" title={`导出 PDF（${keys('Mod+P')}）`} onClick={() => shell.open('pdf')}><Icon name="pdf" size={16} /> PDF</button>
+          </div> : <div className="tools"><Tool icon="settings" label="设置" onClick={() => shell.open('settings')} /></div>}
         </header>
       )}
-      {open && s.draft && (
+      <TabStrip />
+      {open && session && s.draft && (
         <div className="banner">
           <span>发现上次没有保存的草稿（{new Date(s.draft.time).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}）{s.draft.base !== s.doc!.disk && '，之后原文件又有改动'}。</span>
           <button type="button" className="primary" onClick={() => session.restoreDraft()}>恢复草稿</button>
           <button type="button" onClick={() => session.discardDraft()}>丢弃</button>
         </div>
       )}
-      {open && s.outside !== null && s.dialog !== 'conflict' && (
+      {open && s.outside !== null && ui.dialog !== 'conflict' && (
         <div className="banner warn">
           <span>这个文件刚刚被别的程序改过，而你这里也有未保存的修改。</span>
-          <button type="button" onClick={() => session.set({ dialog: 'conflict' })}>查看差别</button>
+          <button type="button" onClick={() => shell.open('conflict')}>查看差别</button>
         </div>
       )}
       {open && <TranslateBar />}
-      {open && <Workspace api={api} />}
-      {s.phase === 'home' && <Home />}
-      {s.phase === 'error' && <ErrorPage />}
+      <div className="main">
+        {inFolder && prefs.outline && prefs.side === 'files' && (
+          <div className="side" style={{ '--outline-w': `${prefs.outlineWidth}px` } as React.CSSProperties}>
+            <FilePanel />
+            <div className="grip outline-grip" onPointerDown={dragSide} aria-hidden="true" />
+          </div>
+        )}
+        {list.map((t) => t.seen && <Workspace key={t.key} tab={t} active={t === active && open} />)}
+        {!active && inFolder && <p className="main-empty">从左侧选择一个文件</p>}
+        {!active && !inFolder && !booting && <Home />}
+        {active && s.phase === 'error' && <ErrorPage />}
+      </div>
 
-      {s.dialog === 'settings' && <SettingsDialog onClose={close} extra={<SettingsLinks />} />}
-      {s.dialog === 'shortcuts' && <ShortcutsDialog onClose={close} />}
-      {s.dialog === 'translate' && <TranslateDialog onClose={close} />}
-      {s.dialog === 'guide' && <GuideDialog onClose={close} />}
-      {s.dialog === 'authorize' && s.doc && <AuthorizeDialog onClose={close} />}
-      {s.dialog === 'conflict' && s.outside !== null && <ConflictDialog onClose={close} />}
-      {s.dialog === 'pdf' && open && (
+      {ui.dialog === 'settings' && <SettingsDialog onClose={close} extra={<SettingsLinks />} />}
+      {ui.dialog === 'shortcuts' && <ShortcutsDialog onClose={close} />}
+      {ui.dialog === 'translate' && <TranslateDialog onClose={close} />}
+      {ui.dialog === 'guide' && <GuideDialog onClose={close} />}
+      {ui.dialog === 'authorize' && s.doc && active && <AuthorizeDialog onClose={close} />}
+      {ui.dialog === 'conflict' && s.outside !== null && <ConflictDialog onClose={close} />}
+      {ui.dialog === 'pdf' && open && translation && (
         <Suspense fallback={<div className="pdf-dialog"><p className="center">载入中…</p></div>}>
-          <PdfDialog parsed={parsed} fileName={tr.view === 'source' ? s.doc!.name : translation.fileName(tr.view === 'both' ? '对照' : tr.target)} onClose={close} onJump={(o) => api.current?.jumpToSource(o)} />
+          <PdfDialog parsed={parsed} fileName={tr.view === 'source' ? s.doc!.name : translation.fileName(tr.view === 'both' ? '对照' : tr.target)} onClose={close} onJump={(o) => apiOf()?.jumpToSource(o)} />
         </Suspense>
       )}
       {dragging && <div className="dropzone"><p>松开鼠标打开文档</p></div>}
-      {s.toast && <div key={s.toast.key} className={`toast ${s.toast.tone}`} role={s.toast.tone === 'error' ? 'alert' : 'status'}>{s.toast.text}</div>}
+      {ui.toast && <div key={ui.toast.key} className={`toast ${ui.toast.tone}`} role={ui.toast.tone === 'error' ? 'alert' : 'status'}>{ui.toast.text}</div>}
+    </div>
+  )
+}
+
+function dragSide(e: React.PointerEvent): void {
+  e.preventDefault()
+  const el = e.currentTarget as HTMLElement
+  el.setPointerCapture(e.pointerId)
+  const move = (ev: PointerEvent) => setPrefs({ outlineWidth: sideWidth(ev.clientX) })
+  const up = () => {
+    el.removeEventListener('pointermove', move)
+    el.removeEventListener('pointerup', up)
+  }
+  el.addEventListener('pointermove', move)
+  el.addEventListener('pointerup', up)
+}
+
+function OpenMenu({ done }: { done(): void }) {
+  const [recent, setRecent] = useState<Recent[]>([])
+  useEffect(() => {
+    const here = new Set(tabs.state.list.map((t) => t.id))
+    void recents.all().then((r) => setRecent(r.filter((x) => !here.has(x.id)).sort((a, b) => b.time - a.time).slice(0, 6)), () => undefined)
+  }, [])
+  const item = (label: string, run: () => void, hint = '') => (
+    <button type="button" role="menuitem" onClick={() => { done(); run() }}><span>{label}</span>{hint && <small>{hint}</small>}</button>
+  )
+  return (
+    <div className="popover menu" role="menu" aria-label="打开">
+      {item('打开文件…', () => void tabs.pick(), keys('Mod+O'))}
+      {item('打开文件夹…', () => void project.pick())}
+      {item('新建文档', () => tabs.openText('未命名.md', ''))}
+      {recent.length > 0 && <hr />}
+      {recent.map((r) => <div key={r.id}>{item(r.name, () => void tabs.openRecent(r.id, r.name, r.url))}</div>)}
     </div>
   )
 }
 
 const SettingsLinks = () => (
   <section className="settings-links">
-    <button type="button" className="link" onClick={() => session.set({ dialog: 'translate' })}>翻译服务和密钥</button>
-    <button type="button" className="link" onClick={() => session.set({ dialog: 'shortcuts' })}>快捷键</button>
-    <button type="button" className="link" onClick={() => session.set({ dialog: 'guide' })}>使用引导</button>
+    <button type="button" className="link" onClick={() => shell.open('translate')}>翻译服务和密钥</button>
+    <button type="button" className="link" onClick={() => shell.open('shortcuts')}>快捷键</button>
+    <button type="button" className="link" onClick={() => shell.open('guide')}>使用引导</button>
   </section>
 )
 

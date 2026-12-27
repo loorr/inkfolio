@@ -8,7 +8,7 @@ os.chdir(ROOT)
 texts, out = {}, []
 
 def text_of(folder):
-    names = sorted(p for p in pathlib.Path(folder).iterdir() if p.is_file() and re.match(r'(licen[cs]e|copying|notice|unlicense)', p.name, re.I))
+    names = sorted(p for p in pathlib.Path(folder).iterdir() if p.is_file() and re.match(r'(licen[cs]e|copying|notice|unlicense|third_party_notices)', p.name, re.I))
     return [n.read_text('utf8', 'replace').strip() for n in names]
 
 def add(name, version, licence, folder):

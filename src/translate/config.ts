@@ -1,7 +1,7 @@
 /** 翻译服务的设置。密钥只存在本机的扩展存储里，不进入源码、日志和导出文件。 */
 import type { Lang } from '../core/language'
 
-export type ServiceId = 'google' | 'youdao' | 'llm'
+export type ServiceId = 'chrome' | 'google' | 'youdao' | 'llm'
 export type DocStyle = 'auto' | 'technical' | 'academic' | 'business' | 'literary' | 'general'
 
 export interface LlmConfig {
@@ -34,7 +34,7 @@ export interface TranslateConfig {
 }
 
 export const DEFAULT_CONFIG: TranslateConfig = {
-  service: 'google', target: 'auto', style: 'auto', glossary: '', survey: true,
+  service: 'chrome', target: 'auto', style: 'auto', glossary: '', survey: true,
   google: { key: '' }, youdao: { appKey: '', secret: '', vocabId: '' },
   llm: { baseUrl: '', key: '', model: '', temperature: '', json: true, extra: '', concurrency: 3 },
   sessionOnly: false,
@@ -49,10 +49,16 @@ export const LLM_PRESETS: { id: string; name: string; baseUrl: string; model: st
   { id: 'local', name: '本机模型（Ollama 等）', baseUrl: 'http://localhost:11434/v1', model: '', extra: '', temperature: '', keyUrl: '' },
 ]
 
-export const SERVICE_NAMES: Record<ServiceId, string> = { google: '谷歌云翻译', youdao: '有道智云', llm: '大模型接口' }
+export const SERVICE_NAMES: Record<ServiceId, string> = { chrome: 'Chrome 自带', google: '谷歌云翻译', youdao: '有道智云', llm: '大模型接口' }
 
 /** 价格和额度取自各家官网，2026 年 12 月 27 日查看。 */
 export const SERVICE_NOTES: Record<ServiceId, { key: string; price: string; limit: string; link: string }> = {
+  chrome: {
+    key: '不需要密钥，也不需要注册。',
+    price: '免费，没有字数限制。',
+    limit: '用谷歌提供的模型在本机翻译，正文不会发送出去。需要桌面版 Chrome 138 或更新的版本，第一次使用要联网下载语言包。译文质量通常不如大模型。',
+    link: '',
+  },
   google: {
     key: '需要谷歌云项目和 API 密钥，并启用 Cloud Translation API。建议把密钥限制为只能调用这个 API。',
     price: '每月前 50 万字符免费，之后每 100 万字符 20 美元，记号和空格也计费。',
@@ -82,7 +88,7 @@ export function mergeConfig(stored: unknown): TranslateConfig {
     return Object.fromEntries(Object.entries(base).map(([k, d]) => [k, fill(d, isObject(v) ? v[k] : undefined)])) as T
   }
   const c = fill(DEFAULT_CONFIG, stored)
-  if (!(c.service in SERVICE_NAMES)) c.service = 'google'
+  if (!Object.hasOwn(SERVICE_NAMES, c.service)) c.service = 'chrome'
   if (!['auto', 'zh', 'en'].includes(c.target)) c.target = 'auto'
   c.llm.concurrency = Math.min(8, Math.max(1, Math.round(c.llm.concurrency) || 3))
   return c
@@ -109,6 +115,7 @@ export async function saveConfig(c: TranslateConfig): Promise<void> {
 
 /** 还差什么才能用；都齐了返回 null。 */
 export function missing(c: TranslateConfig): string | null {
+  if (c.service === 'chrome') return null
   if (c.service === 'google') return c.google.key.trim() ? null : '还没有填写谷歌云的 API 密钥'
   if (c.service === 'youdao') return c.youdao.appKey.trim() && c.youdao.secret.trim() ? null : '还没有填写有道智云的应用 ID 和应用密钥'
   if (!c.llm.baseUrl.trim()) return '还没有填写接口地址'
@@ -130,11 +137,17 @@ export function missing(c: TranslateConfig): string | null {
   return null
 }
 
+/** 实际使用的设置：谷歌云或有道还没填密钥时，先用 Chrome 自带的免费翻译。 */
+export function effective(c: TranslateConfig): TranslateConfig {
+  return (c.service === 'google' || c.service === 'youdao') && missing(c) ? { ...c, service: 'chrome' } : c
+}
+
 export const GOOGLE_URL = 'https://translation.googleapis.com/language/translate/v2'
 export const YOUDAO_URL = 'https://openapi.youdao.com'
 
-/** 需要向 Chrome 申请访问权限的网址。只申请所选服务的那一个。 */
-export function originOf(c: TranslateConfig): string {
+/** 需要向 Chrome 申请访问权限的网址。只申请所选服务的那一个；本机翻译不需要。 */
+export function originOf(c: TranslateConfig): string | null {
+  if (c.service === 'chrome') return null
   if (c.service === 'google') return new URL(GOOGLE_URL).origin + '/*'
   if (c.service === 'youdao') return YOUDAO_URL + '/*'
   // 匹配规则里不能带端口。
