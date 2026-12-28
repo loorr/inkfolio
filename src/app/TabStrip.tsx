@@ -3,6 +3,7 @@ import { pathFromUrl } from '../platform/files'
 import { useStore } from './store'
 import { tabs, useTabs, type Tab } from './tabs'
 import { Icon, keys } from './ui'
+import { msg } from '../platform/i18n'
 
 /** 同名文件多打开几个时，用上级文件夹区分。 */
 const folderOf = (t: Tab): string => {
@@ -38,8 +39,8 @@ function Item({ tab, active, twin }: { tab: Tab; active: boolean; twin: boolean 
         else if (e.key === 'Delete') tabs.close(tab)
       }}
     >
-      <span className="tab-name">{name || '未命名'}{twin && where && <small> {where}</small>}</span>
-      <button type="button" className="tab-close" tabIndex={-1} aria-label={`关闭 ${name}`} title={active ? `关闭（${keys('Alt+W')}）` : '关闭'} onClick={() => tabs.close(tab)}><Icon name="close" size={12} /></button>
+      <span className="tab-name">{name || msg('未命名')}{twin && where && <small> {where}</small>}</span>
+      <button type="button" className="tab-close" tabIndex={-1} aria-label={msg`关闭 ${name}`} title={active ? msg`关闭（${keys('Alt+W')}）` : msg('关闭')} onClick={() => tabs.close(tab)}><Icon name="close" size={12} /></button>
     </div>
   )
 }
@@ -49,7 +50,7 @@ export function TabStrip() {
   if (list.length < 2) return null
   const names = list.map((t) => t.session.state.name)
   return (
-    <div className="tab-strip" role="tablist" aria-label="打开的文档" onWheel={(e) => { if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY }}>
+    <div className="tab-strip" role="tablist" aria-label={msg('打开的文档')} onWheel={(e) => { if (!e.deltaX) e.currentTarget.scrollLeft += e.deltaY }}>
       {list.map((t, i) => <Item key={t.key} tab={t} active={t === active} twin={names.indexOf(names[i]) !== names.lastIndexOf(names[i])} />)}
     </div>
   )

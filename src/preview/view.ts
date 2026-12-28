@@ -11,6 +11,7 @@ import { toUnits, type Unit } from '../core/units'
 import { collectMacros } from '../math/macros'
 import { renderDiagram } from '../diagram/mermaid'
 import { sanitize, sanitizeSvg } from './sanitize'
+import { msg } from '../platform/i18n'
 
 export interface PreviewHost {
   /** 图片地址 → 可以加载的地址；返回说明文字表示不能显示 */
@@ -59,6 +60,8 @@ export class Preview {
   constructor(readonly scroller: HTMLElement, private host: PreviewHost) {
     this.root = document.createElement('article')
     this.root.className = 'doc'
+    // 排版规则和字体按中文环境调好，不随界面语言变；英文标题各自标了 lang。
+    this.root.lang = 'zh-CN'
     this.notes = document.createElement('section')
     this.notes.className = 'footnotes'
     scroller.append(this.root)
@@ -255,7 +258,7 @@ export class Preview {
       back.href = `#fnref-${no}`
       back.dataset.back = String(no)
       back.textContent = '↩'
-      back.setAttribute('aria-label', '回到正文')
+      back.setAttribute('aria-label', msg('回到正文'))
       ;(li.lastElementChild?.tagName === 'P' ? li.lastElementChild : li).append(' ', back)
       return li
     })
@@ -310,13 +313,13 @@ export class Preview {
           box.dataset.allow = action
           ;(box as HTMLButtonElement).type = 'button'
         }
-        box.textContent = `${img.alt || src.split('/').pop()?.slice(0, 60) || '图片'} · ${why}`
+        box.textContent = `${img.alt || src.split('/').pop()?.slice(0, 60) || msg('图片')} · ${why}`
         img.replaceWith(box)
       }
-      img.onerror = () => fail('图片没有载入')
+      img.onerror = () => fail(msg('图片没有载入'))
       this.host.resolveImage(src).then(
         (r) => ('url' in r ? (img.src = r.url) : fail(r.blocked, r.action)),
-        () => fail('图片没有载入'),
+        () => fail(msg('图片没有载入')),
       )
     }
   }
@@ -336,12 +339,12 @@ export class Preview {
         size.type = 'button'
         size.className = 'code-copy'
         size.dataset.diagramSize = ''
-        size.textContent = '原始大小'
+        size.textContent = msg('原始大小')
         const toggle = document.createElement('button')
         toggle.type = 'button'
         toggle.className = 'code-copy'
         toggle.dataset.diagramSource = ''
-        toggle.textContent = '源码'
+        toggle.textContent = msg('源码')
         block.querySelector('.code-bar')?.prepend(size, toggle)
         block.prepend(view)
       }
@@ -362,7 +365,7 @@ export class Preview {
             box.replaceChildren()
             const p = document.createElement('p')
             p.className = 'diagram-error'
-            p.textContent = `这个图表没有画出来：${why?.error ?? '内容不受支持'}`
+            p.textContent = msg`这个图表没有画出来：${why?.error ?? msg('内容不受支持')}`
             block.append(p)
           }
         },
@@ -422,21 +425,21 @@ export class Preview {
     if (copy) {
       const code = copy.closest('.code-block')?.querySelector('code')?.textContent?.replace(/\n$/, '') ?? ''
       void navigator.clipboard.writeText(code).then(
-        () => flash(copy, '已复制'),
-        () => flash(copy, '复制失败'),
+        () => flash(copy, msg('已复制')),
+        () => flash(copy, msg('复制失败')),
       )
       return
     }
     const source = target.closest<HTMLElement>('[data-diagram-source]')
     if (source) {
       const on = source.closest('.code-block')!.classList.toggle('show-source')
-      source.textContent = on ? '图表' : '源码'
+      source.textContent = on ? msg('图表') : msg('源码')
       return
     }
     const size = target.closest<HTMLElement>('[data-diagram-size]')
     if (size) {
       const on = size.closest('.code-block')!.classList.toggle('full-size')
-      size.textContent = on ? '适合宽度' : '原始大小'
+      size.textContent = on ? msg('适合宽度') : msg('原始大小')
       return
     }
     const wrong = target.closest('.diagram-error')

@@ -16,6 +16,7 @@ import { tabs, type Tab } from './tabs'
 import { SelectionTranslator } from './SelectionTranslator'
 import { Outline } from './Outline'
 import { Icon, useDark } from './ui'
+import { msg } from '../platform/i18n'
 
 /** 供工具栏和对话框调用的句柄。 */
 export interface WorkspaceApi {
@@ -41,15 +42,15 @@ const blobs = new Map<string, string>()
 /** 图片地址 → 能显示的地址。读不到时说明原因，并给出可行的下一步。 */
 export async function resolveImage(src: string, remote: boolean, session: Session): ReturnType<PreviewHost['resolveImage']> {
   if (/^(data:|blob:)/i.test(src)) return { url: src }
-  if (/^https?:/i.test(src)) return remote ? { url: src } : { blocked: '已关闭网络图片，点击允许', action: 'remote' }
+  if (/^https?:/i.test(src)) return remote ? { url: src } : { blocked: msg('已关闭网络图片，点击允许'), action: 'remote' }
   const { doc } = session.state
   if (/^file:/i.test(src)) return { url: src }
   if (doc?.url) return { url: new URL(src.replace(/\\/g, '/'), doc.url).href }
-  if (!src) return { blocked: '图片地址为空' }
+  if (!src) return { blocked: msg('图片地址为空') }
   const key = `${doc?.id}\n${src}`
   if (!blobs.has(key)) {
     const file = await (await session.sibling(src))?.handle.getFile().catch(() => null)
-    if (!file) return session.hasFolder ? { blocked: '图片没有找到' } : { blocked: '点击授权文档所在的文件夹', action: 'folder' }
+    if (!file) return session.hasFolder ? { blocked: msg('图片没有找到') } : { blocked: msg('点击授权文档所在的文件夹'), action: 'folder' }
     blobs.set(key, URL.createObjectURL(file))
   }
   return { url: blobs.get(key)! }
@@ -134,8 +135,8 @@ export function Workspace({ tab, active: visible }: { tab: Tab; active: boolean 
           return void tabs.openUrl(target, { background: newTab })
         }
         void session.sibling(href).then((hit) => {
-          if (!hit) return shell.toast(session.hasFolder ? '链接的文件没有找到' : '要打开相对链接，请先用“打开文件夹”打开文档所在的文件夹', 'error')
-          if (!isMarkdown(hit.handle.name)) return shell.toast('只能打开文件夹里的 Markdown 文档')
+          if (!hit) return shell.toast(session.hasFolder ? msg('链接的文件没有找到') : msg('要打开相对链接，请先用“打开文件夹”打开文档所在的文件夹'), 'error')
+          if (!isMarkdown(hit.handle.name)) return shell.toast(msg('只能打开文件夹里的 Markdown 文档'))
           tabs.openInFolder(hit.dir, hit.path, hit.handle, { background: newTab, anchor: href.split('#')[1] })
         })
       },
@@ -366,7 +367,7 @@ export function Workspace({ tab, active: visible }: { tab: Tab; active: boolean 
       )}
       <div className="panes" ref={body}>
         <div className="pane pane-editor" ref={editorHost} style={{ fontSize: prefs.editorFontSize }} onWheel={drive('editor')} onPointerDown={drive('editor')} onKeyDown={drive('editor')} onTouchStart={drive('editor')} />
-        <div className="grip split-grip" role="separator" aria-orientation="vertical" aria-label="调整左右宽度" aria-valuenow={Math.round(prefs.split * 100)} tabIndex={mode === 'split' ? 0 : -1} onPointerDown={drag('split')} onKeyDown={nudge} onDoubleClick={() => setPrefs({ split: 0.5 })} />
+        <div className="grip split-grip" role="separator" aria-orientation="vertical" aria-label={msg('调整左右宽度')} aria-valuenow={Math.round(prefs.split * 100)} tabIndex={mode === 'split' ? 0 : -1} onPointerDown={drag('split')} onKeyDown={nudge} onDoubleClick={() => setPrefs({ split: 0.5 })} />
         <div
           className={`pane pane-preview font-${prefs.font}`}
           ref={scroller}
@@ -382,13 +383,13 @@ export function Workspace({ tab, active: visible }: { tab: Tab; active: boolean 
       <div className="status" role="status">
         {mathErrors > 0 && (
           <button type="button" className="status-warn" onClick={() => scroller.current?.querySelector('.math-error')?.scrollIntoView({ block: 'center' })}>
-            <Icon name="more" size={12} /> {mathErrors} 个公式有误
+            <Icon name="more" size={12} /> {msg`${mathErrors} 个公式有误`}
           </button>
         )}
-        <span>{chars.toLocaleString()} 字</span>
+        <span>{msg`${chars.toLocaleString()} 字`}</span>
         {mode !== 'read' && (
           <span>
-            第 {cursor.line} 行，第 {cursor.column} 列{cursor.selected ? `，选中 ${cursor.selected}` : ''}
+            {msg`第 ${cursor.line} 行，第 ${cursor.column} 列`}{cursor.selected ? msg`，选中 ${cursor.selected}` : ''}
           </span>
         )}
       </div>

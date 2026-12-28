@@ -15,14 +15,15 @@ import { TranslateBar } from './TranslateBar'
 import { TranslateDialog } from './TranslateDialog'
 import type { View } from './translation'
 import { sideWidth, Workspace } from './Workspace'
+import { LOCALE, msg } from '../platform/i18n'
 
 const PdfDialog = lazy(() => import('./PdfDialog').then((m) => ({ default: m.PdfDialog })))
 
 const VIEWS: View[] = ['source', 'target', 'both']
 const MODES: [Mode, 'read' | 'split' | 'edit', string, string][] = [
-  ['read', 'read', '阅读', 'Alt+1'],
-  ['split', 'split', '分屏', 'Alt+2'],
-  ['edit', 'edit', '编辑', 'Alt+3'],
+  ['read', 'read', msg('阅读'), 'Alt+1'],
+  ['split', 'split', msg('分屏'), 'Alt+2'],
+  ['edit', 'edit', msg('编辑'), 'Alt+3'],
 ]
 
 /** 没有打开文档时也能用的快捷键。⌘N、⌘T、⌘W 由 Chrome 保留，网页收不到，所以用 Alt。 */
@@ -223,45 +224,45 @@ export function App({ opening }: { opening: boolean }) {
       {(active || inFolder) && (
         <header className="toolbar">
           <div className="tools">
-            <Tool icon="outline" label={inFolder ? '侧栏' : '目录'} keys={keys('Mod+\\')} active={prefs.outline} onClick={() => setPrefs({ outline: !prefs.outline })} />
+            <Tool icon="outline" label={inFolder ? msg('侧栏') : msg('目录')} keys={keys('Mod+\\')} active={prefs.outline} onClick={() => setPrefs({ outline: !prefs.outline })} />
             <span className="popover-anchor">
-              <Tool icon="open" label="打开" keys={keys('Mod+O')} active={popover === 'open'} aria-expanded={popover === 'open'} onClick={() => setPopover(popover === 'open' ? null : 'open')} />
+              <Tool icon="open" label={msg('打开')} keys={keys('Mod+O')} active={popover === 'open'} aria-expanded={popover === 'open'} onClick={() => setPopover(popover === 'open' ? null : 'open')} />
               {popover === 'open' && <OpenMenu done={() => setPopover(null)} />}
             </span>
           </div>
           <div className="doc-name" title={s.doc?.url ? decodeSafe(s.doc.url) : s.name}>
             <strong>{active ? s.name : folder.name}</strong>
-            {dirty && <span className="dirty" title="有未保存的修改">未保存</span>}
+            {dirty && <span className="dirty" title={msg('有未保存的修改')}>{msg('未保存')}</span>}
           </div>
           {open && session && translation ? <div className="tools">
-            <span className="segmented modes" role="radiogroup" aria-label="模式">
+            <span className="segmented modes" role="radiogroup" aria-label={msg('模式')}>
               {MODES.map(([mode, icon, label, k]) => (
-                <button key={mode} type="button" role="radio" aria-checked={prefs.mode === mode} className={prefs.mode === mode ? 'on' : ''} title={`${label}模式（${keys(k)}）`} onClick={() => apiOf()?.setMode(mode)}>
+                <button key={mode} type="button" role="radio" aria-checked={prefs.mode === mode} className={prefs.mode === mode ? 'on' : ''} title={msg`${label}模式（${keys(k)}）`} onClick={() => apiOf()?.setMode(mode)}>
                   <Icon name={icon} size={16} /><span>{label}</span>
                 </button>
               ))}
             </span>
             {prefs.mode !== 'read' && (
               <>
-                <Tool icon="undo" label="撤销" keys={keys('Mod+Z')} onClick={() => apiOf()?.editor()?.undo()} />
-                <Tool icon="redo" label="重做" keys={keys('Mod+Shift+Z')} onClick={() => apiOf()?.editor()?.redo()} />
-                <Tool icon="find" label="查找和替换" keys={keys('Mod+F')} onClick={() => apiOf()?.editor()?.find()} />
+                <Tool icon="undo" label={msg('撤销')} keys={keys('Mod+Z')} onClick={() => apiOf()?.editor()?.undo()} />
+                <Tool icon="redo" label={msg('重做')} keys={keys('Mod+Shift+Z')} onClick={() => apiOf()?.editor()?.redo()} />
+                <Tool icon="find" label={msg('查找和替换')} keys={keys('Mod+F')} onClick={() => apiOf()?.editor()?.find()} />
               </>
             )}
             {tr.view === 'target' ? (
-              <Tool icon="save" label="另存译文" keys={keys('Mod+S')} disabled={tr.running} onClick={() => void translation.save()} />
+              <Tool icon="save" label={msg('另存译文')} keys={keys('Mod+S')} disabled={tr.running} onClick={() => void translation.save()} />
             ) : (
-              <Tool icon="save" label="保存" keys={keys('Mod+S')} disabled={s.saving || (!dirty && !!s.doc?.handle)} onClick={() => void session.save()} />
+              <Tool icon="save" label={msg('保存')} keys={keys('Mod+S')} disabled={s.saving || (!dirty && !!s.doc?.handle)} onClick={() => void session.save()} />
             )}
-            <Tool icon="translate" label="翻译" keys={keys('Alt+T')} active={tr.running || tr.view !== 'source'} onClick={() => shell.open('translate')} />
+            <Tool icon="translate" label={msg('翻译')} keys={keys('Alt+T')} active={tr.running || tr.view !== 'source'} onClick={() => shell.open('translate')} />
             <span className="popover-anchor">
-              <Tool icon="type" label="阅读外观" active={popover === 'type'} onClick={() => setPopover(popover === 'type' ? null : 'type')} />
-              {popover === 'type' && <div className="popover" role="dialog" aria-label="阅读外观"><ReadingSettings /></div>}
+              <Tool icon="type" label={msg('阅读外观')} active={popover === 'type'} onClick={() => setPopover(popover === 'type' ? null : 'type')} />
+              {popover === 'type' && <div className="popover" role="dialog" aria-label={msg('阅读外观')}><ReadingSettings /></div>}
             </span>
-            <Tool icon="full" label="全屏阅读" keys={keys('Alt+Enter')} onClick={() => void toggleFull()} />
-            <Tool icon="settings" label="设置" keys={keys('Alt+,')} onClick={() => shell.open('settings')} />
-            <button type="button" className="primary export" title={`导出 PDF（${keys('Mod+P')}）`} onClick={() => shell.open('pdf')}><Icon name="pdf" size={16} /> PDF</button>
-          </div> : <div className="tools"><Tool icon="settings" label="设置" keys={keys('Alt+,')} onClick={() => shell.open('settings')} /></div>}
+            <Tool icon="full" label={msg('全屏阅读')} keys={keys('Alt+Enter')} onClick={() => void toggleFull()} />
+            <Tool icon="settings" label={msg('设置')} keys={keys('Alt+,')} onClick={() => shell.open('settings')} />
+            <button type="button" className="primary export" title={msg`导出 PDF（${keys('Mod+P')}）`} onClick={() => shell.open('pdf')}><Icon name="pdf" size={16} /> PDF</button>
+          </div> : <div className="tools"><Tool icon="settings" label={msg('设置')} keys={keys('Alt+,')} onClick={() => shell.open('settings')} /></div>}
         </header>
       )}
       <TabStrip />
@@ -269,15 +270,15 @@ export function App({ opening }: { opening: boolean }) {
       </div>
       {open && session && s.draft && (
         <div className="banner">
-          <span>发现上次没有保存的草稿（{new Date(s.draft.time).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}）{s.draft.base !== s.doc!.disk && '，之后原文件又有改动'}。</span>
-          <button type="button" className="primary" onClick={() => session.restoreDraft()}>恢复草稿</button>
-          <button type="button" onClick={() => session.discardDraft()}>丢弃</button>
+          <span>{msg`发现上次没有保存的草稿（${new Date(s.draft.time).toLocaleString(LOCALE, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}）${s.draft.base !== s.doc!.disk ? msg('，之后原文件又有改动') : ''}。`}</span>
+          <button type="button" className="primary" onClick={() => session.restoreDraft()}>{msg('恢复草稿')}</button>
+          <button type="button" onClick={() => session.discardDraft()}>{msg('丢弃')}</button>
         </div>
       )}
       {open && s.outside !== null && ui.dialog !== 'conflict' && (
         <div className="banner warn">
-          <span>这个文件刚刚被别的程序改过，而你这里也有未保存的修改。</span>
-          <button type="button" onClick={() => shell.open('conflict')}>查看差别</button>
+          <span>{msg('这个文件刚刚被别的程序改过，而你这里也有未保存的修改。')}</span>
+          <button type="button" onClick={() => shell.open('conflict')}>{msg('查看差别')}</button>
         </div>
       )}
       {open && <TranslateBar />}
@@ -289,7 +290,7 @@ export function App({ opening }: { opening: boolean }) {
           </div>
         )}
         {list.map((t) => t.seen && <Workspace key={t.key} tab={t} active={t === active && open} />)}
-        {!active && inFolder && <p className="main-empty">从左侧选择一个文件</p>}
+        {!active && inFolder && <p className="main-empty">{msg('从左侧选择一个文件')}</p>}
         {!active && !inFolder && !booting && <Home />}
         {active && s.phase === 'error' && <ErrorPage />}
       </div>
@@ -301,11 +302,11 @@ export function App({ opening }: { opening: boolean }) {
       {ui.dialog === 'authorize' && s.doc && active && <AuthorizeDialog onClose={close} />}
       {ui.dialog === 'conflict' && s.outside !== null && <ConflictDialog onClose={close} />}
       {ui.dialog === 'pdf' && open && translation && (
-        <Suspense fallback={<div className="pdf-dialog"><p className="center">载入中…</p></div>}>
-          <PdfDialog parsed={parsed} fileName={tr.view === 'source' ? s.doc!.name : translation.fileName(tr.view === 'both' ? '对照' : tr.target)} onClose={close} onJump={(o) => apiOf()?.jumpToSource(o)} />
+        <Suspense fallback={<div className="pdf-dialog"><p className="center">{msg('载入中…')}</p></div>}>
+          <PdfDialog parsed={parsed} fileName={tr.view === 'source' ? s.doc!.name : translation.fileName(tr.view === 'both' ? msg('对照##文件名') : tr.target)} onClose={close} onJump={(o) => apiOf()?.jumpToSource(o)} />
         </Suspense>
       )}
-      {dragging && <div className="dropzone"><p>松开鼠标打开文档</p></div>}
+      {dragging && <div className="dropzone"><p>{msg('松开鼠标打开文档')}</p></div>}
       {ui.toast && <div key={ui.toast.key} className={`toast ${ui.toast.tone}`} role={ui.toast.tone === 'error' ? 'alert' : 'status'}>{ui.toast.text}</div>}
     </div>
   )
@@ -334,10 +335,10 @@ function OpenMenu({ done }: { done(): void }) {
     <button type="button" role="menuitem" onClick={() => { done(); run() }}><span>{label}</span>{hint && <small>{hint}</small>}</button>
   )
   return (
-    <div className="popover menu" role="menu" aria-label="打开">
-      {item('打开文件…', () => void tabs.pick(), keys('Mod+O'))}
-      {item('打开文件夹…', () => void project.pick(), keys('Alt+O'))}
-      {item('新建文档', () => tabs.newDoc(), keys('Alt+N'))}
+    <div className="popover menu" role="menu" aria-label={msg('打开')}>
+      {item(msg('打开文件…'), () => void tabs.pick(), keys('Mod+O'))}
+      {item(msg('打开文件夹…'), () => void project.pick(), keys('Alt+O'))}
+      {item(msg('新建文档'), () => tabs.newDoc(), keys('Alt+N'))}
       {recent.length > 0 && <hr />}
       {recent.map((r) => <div key={r.id}>{item(r.name, () => void tabs.openRecent(r.id, r.name, r.url))}</div>)}
     </div>
@@ -346,9 +347,9 @@ function OpenMenu({ done }: { done(): void }) {
 
 const SettingsLinks = () => (
   <section className="settings-links">
-    <button type="button" className="link" onClick={() => shell.open('translate')}>翻译服务和密钥</button>
-    <button type="button" className="link" onClick={() => shell.open('shortcuts')}>快捷键</button>
-    <button type="button" className="link" onClick={() => shell.open('guide')}>使用引导</button>
+    <button type="button" className="link" onClick={() => shell.open('translate')}>{msg('翻译服务和密钥')}</button>
+    <button type="button" className="link" onClick={() => shell.open('shortcuts')}>{msg('快捷键')}</button>
+    <button type="button" className="link" onClick={() => shell.open('guide')}>{msg('使用引导')}</button>
   </section>
 )
 

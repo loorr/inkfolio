@@ -1,10 +1,11 @@
 /** mdast 块 → HTML 字符串。这里生成的内容全部转义；文档自带的 HTML 由 sanitize 统一清洗。 */
 import type { AlignType, Definition, Nodes, RootContent, Table } from 'mdast'
 import { highlight, languageName } from './highlight'
-import { ALERTS, alertOf, captionOf, isTocMarker, soleImages } from './outline'
+import { ALERTS, ALERTS_EN, alertOf, captionOf, isTocMarker, soleImages } from './outline'
 import { macroPrefix, type MacroDefs } from '../math/macros'
 import { softBreak } from './softbreak'
 import { renderMath } from '../math/katex'
+import { LANG, msg } from '../platform/i18n'
 
 export interface RenderContext {
   definitions: ReadonlyMap<string, Definition>
@@ -62,7 +63,7 @@ class Renderer {
 
   private link(url: string, title: string | null | undefined, body: string): string {
     const href = safeUrl(url)
-    if (!href) return `<span class="link-blocked" title="已拦截不安全的链接">${body}</span>`
+    if (!href) return `<span class="link-blocked" title="${msg('已拦截不安全的链接')}">${body}</span>`
     return `<a href="${escapeHtml(href)}"${title ? ` title="${escapeHtml(title)}"` : ''}>${body}</a>`
   }
 
@@ -92,7 +93,7 @@ class Renderer {
         return '<hr>'
       case 'blockquote': {
         const alert = alertOf(n)
-        if (alert) return `<div class="alert alert-${alert.kind.toLowerCase()}"><p class="alert-title">${ALERTS[alert.kind]}</p>${this.list(alert.children)}</div>`
+        if (alert) return `<div class="alert alert-${alert.kind.toLowerCase()}"><p class="alert-title">${(LANG === 'zh' ? ALERTS : ALERTS_EN)[alert.kind]}</p>${this.list(alert.children)}</div>`
         return `<blockquote>${this.list(n.children)}</blockquote>`
       }
       case 'list': {
@@ -123,7 +124,7 @@ class Renderer {
         const body = highlight(n.value, lang)
           .map((t) => (t.kind ? `<span class="tk-${t.kind}">${escapeHtml(t.text)}</span>` : escapeHtml(t.text)))
           .join('')
-        return `<div class="code-block"${diagram}><div class="code-bar"><span class="code-lang">${escapeHtml(lang)}</span><button type="button" class="code-copy" data-copy>复制</button></div><pre><code>${body}\n</code></pre></div>`
+        return `<div class="code-block"${diagram}><div class="code-bar"><span class="code-lang">${escapeHtml(lang)}</span><button type="button" class="code-copy" data-copy>${msg('复制')}</button></div><pre><code>${body}\n</code></pre></div>`
       }
       case 'math':
         return this.formula(n.value, true, n)

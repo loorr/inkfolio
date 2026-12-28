@@ -72,7 +72,7 @@
     "build": "vite build && vite build --mode background && vite build --mode redirect",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:build": "node --test --test-reporter=spec tests/build/package.test.mjs tests/build/app.test.mjs tests/build/translate.test.mjs tests/build/features.test.mjs",
+    "test:build": "node --test --test-reporter=spec tests/build/package.test.mjs tests/build/app.test.mjs tests/build/translate.test.mjs tests/build/features.test.mjs tests/build/language.test.mjs",
     "verify:pdf": "python3 scripts/verify_pdfs.py",
     "bench": "tsx scripts/bench.ts",
     "samples": "tsx scripts/export-samples.ts",
@@ -82,6 +82,7 @@
     "icons": "node scripts/icons.mjs",
     "gen:symbols": "node scripts/gen-katex-symbols.mjs",
     "zip": "python3 scripts/package.py",
+    "zip:store": "python3 scripts/package.py --store",
     "gen:diagram-font": "mermaid font-table public/fonts/NotoSansSC-Regular.ttf --bold public/fonts/NotoSansSC-Bold.ttf --family \"Noto Sans SC\" --ranges latin-ext,greek,cyrillic -o src/diagram/noto-sans-sc.json"
   }
 }

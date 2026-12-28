@@ -1,5 +1,7 @@
 /** 打开与保存本地文件。浏览器里没有任何模拟：读写的都是磁盘上的真实文件。 */
+import { BROWSER } from './browser'
 import { folders, handles, projects } from './db'
+import { msg } from './i18n'
 
 export interface FileDoc {
   /** 草稿、最近文件等记录的键 */
@@ -52,9 +54,9 @@ export function encodeText(text: string, doc: Pick<FileDoc, 'eol' | 'bom' | 'enc
 export const nameFromUrl = (url: string): string => {
   const last = url.split(/[?#]/)[0].split('/').pop() ?? ''
   try {
-    return decodeURIComponent(last) || '未命名.md'
+    return decodeURIComponent(last) || msg('未命名.md')
   } catch {
-    return last || '未命名.md'
+    return last || msg('未命名.md')
   }
 }
 
@@ -89,8 +91,8 @@ export async function readUrl(url: string): Promise<Uint8Array> {
       const xhr = new XMLHttpRequest()
       xhr.open('GET', url)
       xhr.responseType = 'arraybuffer'
-      xhr.onload = () => (xhr.response && (xhr.status === 0 || xhr.status === 200) ? resolve(new Uint8Array(xhr.response)) : reject(new Error('读取失败')))
-      xhr.onerror = () => reject(new Error('读取失败'))
+      xhr.onload = () => (xhr.response && (xhr.status === 0 || xhr.status === 200) ? resolve(new Uint8Array(xhr.response)) : reject(new Error(msg('读取失败'))))
+      xhr.onerror = () => reject(new Error(msg('读取失败')))
       xhr.send()
     })
   }
@@ -102,8 +104,8 @@ export async function openUrl(url: string): Promise<FileDoc> {
   try {
     bytes = await readUrl(clean)
   } catch {
-    if (!(await fileAccessAllowed())) throw new FileAccessError('no-permission', '还没有打开“允许访问文件网址”')
-    throw new FileAccessError('not-found', `读不到这个文件：${pathFromUrl(clean)}`)
+    if (!(await fileAccessAllowed())) throw new FileAccessError('no-permission', msg`还没有打开“${BROWSER.fileSwitch}”`)
+    throw new FileAccessError('not-found', msg`读不到这个文件：${pathFromUrl(clean)}`)
   }
   const handle = (await handles.get(clean).catch(() => undefined)) ?? null
   return makeDoc(bytes, { id: clean, name: nameFromUrl(clean), url: clean, handle })
@@ -138,7 +140,7 @@ export async function openFile(file: File): Promise<FileDoc> {
   return makeDoc(new Uint8Array(await file.arrayBuffer()), { id: `copy:${file.name}:${file.lastModified}`, name: file.name, url: null, handle: null })
 }
 
-export const MD_TYPES: FilePickerAcceptType[] = [{ description: 'Markdown 文档', accept: { 'text/markdown': ['.md', '.markdown', '.mdown', '.mkd'], 'text/plain': ['.txt'] } }]
+export const MD_TYPES: FilePickerAcceptType[] = [{ description: msg('Markdown 文档'), accept: { 'text/markdown': ['.md', '.markdown', '.mdown', '.mkd'], 'text/plain': ['.txt'] } }]
 
 export async function canWrite(handle: FileSystemFileHandle | FileSystemDirectoryHandle, ask: boolean): Promise<boolean> {
   const mode = { mode: 'readwrite' } as const

@@ -7,6 +7,7 @@ import { canonical, plainOf, type Encoded, type Piece } from './pieces'
 import { surveyPrompt, type BatchContext, type Survey } from './prompt'
 import { assembleChecked, collectSegments, renderSegment, type Segment } from './segment'
 import { chat, createService, extractJson, TranslateError, type Item, type Service } from './services'
+import { msg } from '../platform/i18n'
 
 export const targetOf = (c: TranslateConfig, doc: ParsedDoc): Lang => (c.target === 'auto' ? (detectLanguage(doc).lang === 'zh' ? 'en' : 'zh') : c.target)
 
@@ -49,7 +50,7 @@ const pause = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
     const stop = () => {
       clearTimeout(id)
-      reject(new DOMException('已取消', 'AbortError'))
+      reject(new DOMException(msg('已取消'), 'AbortError'))
     }
     if (signal.aborted) return stop()
     const id = setTimeout(() => {
@@ -181,7 +182,7 @@ export async function translateDocument(input: TranslateInput): Promise<Translat
       } catch (e) {
         if (!(e instanceof TranslateError) || !['rate', 'network', 'server'].includes(e.kind) || attempt >= 4) throw e
         const ms = Math.min(60_000, Math.max(e.retryAfter, 1000 * 2 ** attempt * (0.8 + Math.random() * 0.4)))
-        report(`${e.message.split('：')[0]}，${Math.ceil(ms / 1000)} 秒后重试`)
+        report(msg`${e.message.split(msg('：'))[0]}，${Math.ceil(ms / 1000)} 秒后重试`)
         await wait(ms, signal)
       }
     }
@@ -204,7 +205,7 @@ export async function translateDocument(input: TranslateInput): Promise<Translat
       const got = await send(batch.map((s) => ({ id: s.id, text: encodeText(s) })), contextOf(batch[0], batch.map((s) => s.text).join('\n')))
       for (const s of batch) {
         const t = got.get(s.id)
-        const error = t === undefined ? '缺少这一项' : accept(s, t)
+        const error = t === undefined ? msg('缺少这一项') : accept(s, t)
         if (error) problems.set(s.id, error)
         else done++
       }
@@ -272,7 +273,7 @@ export async function translateDocument(input: TranslateInput): Promise<Translat
       const got = await send([{ id: s.id, text: service.codec(s).encode({ pieces, tokens: s.tokens }) }], contextOf(s, s.text))
       texts.push(got.get(s.id) ?? '')
     }
-    const error = texts.every(Boolean) ? accept(s, texts.join(target === 'en' ? ' ' : '')) : '服务没有返回译文'
+    const error = texts.every(Boolean) ? accept(s, texts.join(target === 'en' ? ' ' : '')) : msg('服务没有返回译文')
     if (error) failures.set(s.id, { id: s.id, text: s.text, message: error })
     done++
   }
@@ -280,13 +281,13 @@ export async function translateDocument(input: TranslateInput): Promise<Translat
   let stopped: Error | null = null
   try {
     if (config.service === 'llm' && config.survey && todo.reduce((n, s) => n + s.text.length, 0) > 1500) {
-      report('通读全文，统一术语')
+      report(msg('通读全文，统一术语'))
       survey = await readThrough(doc, config, target, signal).catch((e) => {
         if (signal.aborted || (e instanceof TranslateError && e.fatal)) throw e
         return null
       })
     }
-    report('翻译中')
+    report(msg('翻译中'))
     const sizes = todo.map((s) => encodeText(s).length)
     const jobs: (() => Promise<void>)[] = []
     const normal = todo.filter((_, i) => sizes[i] <= service.maxItemChars)
@@ -303,7 +304,7 @@ export async function translateDocument(input: TranslateInput): Promise<Translat
           broken ??= e as Error
           return
         }
-        report('翻译中')
+        report(msg('翻译中'))
         onPartial?.(text().text)
       }
     }
@@ -316,9 +317,9 @@ export async function translateDocument(input: TranslateInput): Promise<Translat
   for (const id of final.reverted) {
     const s = all[id]
     memory.delete(keyOf(s))
-    failures.set(id, { id, text: s.text, message: '译文改变了文档结构，已退回原文' })
+    failures.set(id, { id, text: s.text, message: msg('译文改变了文档结构，已退回原文') })
   }
-  report(stopped ? '已停止' : '完成')
+  report(stopped ? msg('已停止') : msg('完成'))
   return { text: final.text, failures: [...failures.values()].sort((a, b) => a.id - b.id), total, stopped }
 }
 
@@ -349,7 +350,7 @@ export async function translateText(text: string, config: TranslateConfig, targe
       const part = { pieces, tokens: [] }
       const got = await service.send([{ id: 1, text: service.codec(part).encode(part) }], { title: '', path: [], before: [], ...context, terms: termsIn(parseGlossary(config.glossary), para, target) }, signal)
       const t = got.get(1)
-      if (!t) throw new TranslateError('format', `${service.name}没有返回译文`)
+      if (!t) throw new TranslateError('format', msg`${service.name}没有返回译文`)
       out.push(plainOf(service.codec(part).decode(t)))
     }
   }

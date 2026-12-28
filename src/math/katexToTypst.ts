@@ -9,6 +9,7 @@ import katex from 'katex'
 import symbols from './katex-symbols.json'
 import { cssColorToHex } from './css-colors'
 import { katexOptions } from './katex'
+import { msg } from '../platform/i18n'
 
 // KaTeX 的 __parse 没有公开类型；节点形状见 katex/src/types/nodes.ts。
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -126,7 +127,7 @@ function em(m: { number: number; unit: string }): number {
 function symbolChar(node: Node): string {
   const table = node.mode === 'text' ? textTable : mathTable
   const ch = table[node.text] ?? mathTable[node.text] ?? textTable[node.text] ?? node.text
-  if (ch.length > 1 && ch.startsWith('\\')) throw new UnsupportedMath(`没有字符对应 ${node.text}`)
+  if (ch.length > 1 && ch.startsWith('\\')) throw new UnsupportedMath(msg`没有字符对应 ${node.text}`)
   return PRIVATE[ch] ?? ch
 }
 
@@ -278,7 +279,7 @@ class Converter {
         return this.text(node)
       case 'font': {
         const wrap = FONT[node.font]
-        if (!wrap) throw new UnsupportedMath(`字体 ${node.font}`)
+        if (!wrap) throw new UnsupportedMath(msg`字体 ${node.font}`)
         return wrap(arg(this.group(node.body)))
       }
       case 'styling': {
@@ -367,7 +368,7 @@ class Converter {
       case 'cdlabelparent':
         return this.group(node.fragment)
       default:
-        throw new UnsupportedMath(`暂不支持 ${node.type}`)
+        throw new UnsupportedMath(msg`暂不支持 ${node.type}`)
     }
   }
 
@@ -376,7 +377,7 @@ class Converter {
     if (name === '<' || name === '\\lt') return '\\⟨'
     if (name === '>' || name === '\\gt') return '\\⟩'
     const ch = mathTable[name] ?? name
-    if (ch.length > 1 && ch.startsWith('\\')) throw new UnsupportedMath(`定界符 ${name}`)
+    if (ch.length > 1 && ch.startsWith('\\')) throw new UnsupportedMath(msg`定界符 ${name}`)
     if (ch === '∣') return '\\|'
     if (ch === '∥') return '‖'
     return glyph(PRIVATE[ch] ?? ch)

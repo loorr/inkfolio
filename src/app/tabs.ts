@@ -9,6 +9,7 @@ import { shell } from './shell'
 import { Store, useStore } from './store'
 import { TranslationStore } from './translation'
 import type { WorkspaceApi } from './Workspace'
+import { msg } from '../platform/i18n'
 
 export class Tab {
   readonly translation: TranslationStore
@@ -164,7 +165,7 @@ export class Tabs extends Store<TabsState> {
     const parts = path.split('/')
     const handle = dir && (await handleAt(dir, parts))
     if (!dir || !handle) {
-      shell.toast('文件已被移动或删除', 'error')
+      shell.toast(msg('文件已被移动或删除'), 'error')
       return void project.rescan()
     }
     this.openInFolder(dir, parts, handle, options)
@@ -187,7 +188,7 @@ export class Tabs extends Store<TabsState> {
   /** 新建空白文档，直接可以写：空文档停在阅读模式没有意义。 */
   newDoc(): void {
     const before = this.active
-    this.openText('未命名.md', '')
+    this.openText(msg('未命名.md'), '')
     const tab = this.active
     // 不合并标签时，用户可能不愿意关掉原来的文档。
     if (!tab || tab === before) return
@@ -200,7 +201,7 @@ export class Tabs extends Store<TabsState> {
       try {
         for (const handle of await window.showOpenFilePicker({ types: MD_TYPES, multiple: getPrefs().tabs })) await this.openHandle(handle)
       } catch (e) {
-        if ((e as DOMException).name !== 'AbortError') shell.toast(`打不开文件选择框：${(e as Error).message}`, 'error')
+        if ((e as DOMException).name !== 'AbortError') shell.toast(msg`打不开文件选择框：${(e as Error).message}`, 'error')
       }
       return
     }
@@ -227,7 +228,7 @@ export class Tabs extends Store<TabsState> {
       }
       if (!file) continue
       if (!isMarkdown(file.name) && !/\.txt$/i.test(file.name)) {
-        shell.toast('只支持 .md、.markdown 和 .txt 文件', 'error')
+        shell.toast(msg('只支持 .md、.markdown 和 .txt 文件'), 'error')
         continue
       }
       // 正好是当前文档：把它当作“授权保存”，不重新打开。
@@ -235,7 +236,7 @@ export class Tabs extends Store<TabsState> {
       const cur = now?.state.doc
       if (now && cur && !cur.handle && handle?.kind === 'file' && file.name === cur.name && (await readHandle(handle as FileSystemFileHandle)) === cur.disk) {
         await now.bind(handle as FileSystemFileHandle)
-        shell.toast('已关联原文件，可以直接保存了')
+        shell.toast(msg('已关联原文件，可以直接保存了'))
         continue
       }
       if (handle?.kind === 'file') await this.openHandle(handle as FileSystemFileHandle)
@@ -246,7 +247,7 @@ export class Tabs extends Store<TabsState> {
   async openRecent(id: string, name: string, url: string | null): Promise<void> {
     if (url) return void (await this.openUrl(url))
     const handle = await handles.get(id)
-    if (!handle) return shell.toast('这个文件的访问记录已失效，请重新选择', 'error')
+    if (!handle) return shell.toast(msg('这个文件的访问记录已失效，请重新选择'), 'error')
     const place = await this.placeOf(id)
     this.place(id, name, (s) => s.openHandle(handle, { id, place }))
   }
@@ -279,9 +280,9 @@ export class Tabs extends Store<TabsState> {
     const name = session.state.name
     if (session.dirty) {
       const fresh = session.state.doc!.id.startsWith('new:')
-      if (!confirm(fresh ? `“${name}”还没有保存成文件，关闭后内容会丢失。确定关闭吗？` : `“${name}”有未保存的修改，确定离开吗？草稿会保留，下次打开可以恢复。`)) return false
+      if (!confirm(fresh ? msg`“${name}”还没有保存成文件，关闭后内容会丢失。确定关闭吗？` : msg`“${name}”有未保存的修改，确定离开吗？草稿会保留，下次打开可以恢复。`)) return false
     }
-    return !translation.state.running || confirm(`“${name}”正在翻译，关闭会停下来。确定关闭吗？`)
+    return !translation.state.running || confirm(msg`“${name}”正在翻译，关闭会停下来。确定关闭吗？`)
   }
 
   /** 收尾：存草稿、停翻译。返回 false 表示用户取消了。 */

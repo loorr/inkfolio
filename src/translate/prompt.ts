@@ -1,8 +1,9 @@
 /** 大模型翻译用的提示词。 */
 import type { Lang } from '../core/language'
 import type { DocStyle, Term } from './config'
+import { msg } from '../platform/i18n'
 
-export const STYLE_NAMES: Record<DocStyle, string> = { auto: '自动判断', technical: '技术文档', academic: '学术论文', business: '商务公文', literary: '文学随笔', general: '日常文字' }
+export const STYLE_NAMES: Record<DocStyle, string> = { auto: msg('自动判断'), technical: msg('技术文档'), academic: msg('学术论文'), business: msg('商务公文'), literary: msg('文学随笔'), general: msg('日常文字') }
 
 const STYLES: Record<DocStyle, Record<Lang, string>> = {
   auto: { zh: '先判断文体（技术文档、论文、公文、随笔等），再用该文体地道的中文。', en: 'Work out the genre first (technical, academic, business, essay…) and write in the natural register for it.' },

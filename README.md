@@ -25,7 +25,7 @@
 ## Install
 
 > [!NOTE]
-> The extension's interface and detailed guides are currently in Chinese. The images above show the document area only.
+> The interface follows your browser language: Chinese in a Chinese browser, English in any other. The detailed guides are in Chinese.
 
 Requires desktop Chrome 116 or later; built-in translation requires Chrome 138 or later.
 
@@ -63,6 +63,7 @@ The extension is written to `dist/`. After changing code, run `npm run build` ag
 | `npm run icons` | Redraw the pixel-art icons |
 | `npm run gen:diagram-font` | Regenerate the diagram font metrics after changing Noto Sans SC |
 | `npm run zip` | Bundle the extension, docs and samples into one archive (add `-- --source` to include the source) |
+| `npm run zip:store` | Build the archive to upload to extension stores |
 
 ## Project structure
 

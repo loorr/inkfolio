@@ -8,6 +8,7 @@ import { targetOf, translateDocument, type Failure } from '../translate/run'
 import type { Session } from './session'
 import { shell } from './shell'
 import { Store } from './store'
+import { msg } from '../platform/i18n'
 
 export type View = 'source' | 'target' | 'both'
 
@@ -101,11 +102,11 @@ export class TranslationStore extends Store<TranslationState> {
     if (this.memory.key !== key) this.memory = { key, map: new Map() }
     const abort = new AbortController()
     this.abort = abort
-    this.set({ running: true, error: null, failures: [], done: 0, total: 0, stage: '准备中', target, source: text, edited: false, saved: false, text: this.state.text ?? null })
+    this.set({ running: true, error: null, failures: [], done: 0, total: 0, stage: msg('准备中'), target, source: text, edited: false, saved: false, text: this.state.text ?? null })
     let first = true
     const stopWatching = onDownload(() => {
       const p = downloadProgress()
-      if (this.abort === abort) this.set({ stage: p === null ? '翻译中' : `下载语言包 ${Math.round(p * 100)}%` })
+      if (this.abort === abort) this.set({ stage: p === null ? msg('翻译中') : msg`下载语言包 ${Math.round(p * 100)}%` })
     })
     const r = await translateDocument({
       doc: parsed, fileName: doc.name, config, target, signal: abort.signal, memory: this.memory.map,
@@ -128,17 +129,17 @@ export class TranslationStore extends Store<TranslationState> {
       error: r.stopped && !cancelled ? r.stopped.message : null,
     })
     this.persist()
-    if (!r.total) shell.toast(`没有需要翻译成${target === 'zh' ? '中文' : '英文'}的内容`)
-    else if (cancelled) shell.toast(usable ? '已停止，译好的部分留着，可以继续' : '已停止')
-    else if (!r.stopped && !r.failures.length) shell.toast('翻译完成')
+    if (!r.total) shell.toast(msg`没有需要翻译成${target === 'zh' ? msg('中文') : msg('英文')}的内容`)
+    else if (cancelled) shell.toast(usable ? msg('已停止，译好的部分留着，可以继续') : msg('已停止'))
+    else if (!r.stopped && !r.failures.length) shell.toast(msg('翻译完成'))
   }
 
   /** 沿用现有设置：继续、重试没译成的段落，或者只补上原文改动过的段落。 */
   async resume(): Promise<void> {
-    if (this.state.edited && !confirm('重新生成译文会覆盖你对译文的修改，确定继续吗？')) return
+    if (this.state.edited && !confirm(msg('重新生成译文会覆盖你对译文的修改，确定继续吗？'))) return
     const config = effective(await loadConfig())
     if (missing(config)) return shell.open('translate')
-    if (!(await this.allow(config))) return shell.toast('没有得到访问翻译服务的许可', 'error')
+    if (!(await this.allow(config))) return shell.toast(msg('没有得到访问翻译服务的许可'), 'error')
     await this.start(config)
   }
 
@@ -148,7 +149,7 @@ export class TranslationStore extends Store<TranslationState> {
 
   /** 丢掉译文，回到只有原文的状态。 */
   async clear(): Promise<void> {
-    if (!this.state.saved && this.state.text !== null && !confirm('译文还没有另存为文件，确定丢弃吗？')) return
+    if (!this.state.saved && this.state.text !== null && !confirm(msg('译文还没有另存为文件，确定丢弃吗？'))) return
     this.abort?.abort()
     this.abort = null
     clearTimeout(this.timer)
@@ -159,7 +160,7 @@ export class TranslationStore extends Store<TranslationState> {
 
   /** 译文文件名：笔记.md → 笔记.en.md */
   fileName(suffix: string = this.state.target): string {
-    const name = this.session.state.doc?.name ?? '译文.md'
+    const name = this.session.state.doc?.name ?? msg('译文.md')
     return name.replace(/(\.(?:md|markdown|mdown|mkd|txt))?$/i, (ext) => `.${suffix}${ext || '.md'}`)
   }
 
@@ -173,12 +174,12 @@ export class TranslationStore extends Store<TranslationState> {
         if (!same) return null
         // 系统的保存窗口在选中已有文件时可能已经把它清空，这里把原文写回去。
         if ((await readHandle(handle)) !== doc.disk) await writeHandle(handle, encodeText(doc.disk, doc))
-        return '不能用译文覆盖原文，请换一个文件名'
+        return msg('不能用译文覆盖原文，请换一个文件名')
       })
       if (r === null) return
       this.set({ saved: true })
       this.persist()
-      shell.toast(r === 'downloaded' ? '译文已下载' : `译文已保存为 ${r.name}`)
+      shell.toast(r === 'downloaded' ? msg('译文已下载') : msg`译文已保存为 ${r.name}`)
     } catch (e) {
       shell.toast((e as Error).message, 'error')
     }

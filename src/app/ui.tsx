@@ -1,5 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { fill, pattern } from '../platform/i18n'
 import { usePrefs } from '../platform/prefs'
+import { msg } from '../platform/i18n'
 
 const PATHS = {
   outline: 'M4 6h16M4 12h10M4 18h13',
@@ -32,11 +34,17 @@ export const Icon = ({ name, size = 18 }: { name: IconName; size?: number }) => 
   </svg>
 )
 
+/** 带格式的句子：**加粗**、`按键`。填进去的内容原样显示，不当作格式。 */
+export const rich = (text: TemplateStringsArray, ...args: unknown[]): ReactNode =>
+  pattern(text).split(/(\*\*.+?\*\*|`.+?`)/).map((s, i) =>
+    s.startsWith('**') ? <strong key={i}>{fill(s.slice(2, -2), args)}</strong> : s.startsWith('`') ? <kbd key={i}>{fill(s.slice(1, -1), args)}</kbd> : fill(s, args),
+  )
+
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { icon?: IconName; label: string; active?: boolean; showLabel?: boolean; keys?: string }
 
 /** 工具栏按钮：图标 + 悬停提示（含快捷键）。 */
 export const Tool = ({ icon, label, active, showLabel, keys, className = '', ...rest }: ButtonProps) => (
-  <button type="button" className={`tool ${active ? 'on' : ''} ${className}`} aria-label={label} aria-pressed={active} title={keys ? `${label}（${keys}）` : label} {...rest}>
+  <button type="button" className={`tool ${active ? 'on' : ''} ${className}`} aria-label={label} aria-pressed={active} title={keys ? msg`${label}（${keys}）` : label} {...rest}>
     {icon && <Icon name={icon} />}
     {showLabel && <span>{label}</span>}
   </button>
@@ -81,7 +89,7 @@ export function DialogBox({ title, onClose, children, wide, actions }: { title: 
       <div className="dialog-inner">
         <header>
           <h2>{title}</h2>
-          <Tool icon="close" label="关闭" onClick={onClose} />
+          <Tool icon="close" label={msg('关闭')} onClick={onClose} />
         </header>
         <div className="dialog-body">{children}</div>
         {actions && <footer>{actions}</footer>}

@@ -24,7 +24,7 @@
 
 ## 安装
 
-需要桌面版 Chrome 116 或更新的版本；自带的翻译需要 Chrome 138 或更新的版本。
+需要桌面版 Chrome 116 或更新的版本；自带的翻译需要 Chrome 138 或更新的版本。界面语言跟随浏览器：中文浏览器显示中文，其他显示英文。
 
 1. 从 [Releases](https://github.com/loorr/quokkadown-markdown/releases) 下载扩展的 `.zip`，解压到一个不会移动的位置。也可以按下一节从源码构建。
 2. 打开 `chrome://extensions`，开启**开发者模式**。
@@ -64,6 +64,7 @@ PDF 引擎（Rust 编译成的 WASM）和字体已经放在仓库里，平时不
 | `npm run icons` | 重新生成像素图标 |
 | `npm run gen:diagram-font` | 重新生成图表的字宽表，换了思源黑体后运行 |
 | `npm run zip` | 把扩展、文档和样例打成一个压缩包（加 `-- --source` 附上源码） |
+| `npm run zip:store` | 打一个上传应用商店用的包 |
 
 ## 目录
 

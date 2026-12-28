@@ -1,4 +1,6 @@
 /** IndexedDB：文件句柄、草稿、最近文件。句柄只能存在这里，chrome.storage 存不了。 */
+import { SECRETS_DB } from './secrets'
+
 export interface Draft {
   id: string
   name: string
@@ -43,13 +45,13 @@ const NAME = 'quokkadown'
 type Entry = [store: Store, key: IDBValidKey, value: unknown]
 
 /**
- * 扩展改过名，数据库也跟着换了名字。扩展只有一个库，所以新库还不存在时，另外那个就是改名前的，
+ * 扩展改过名，数据库也跟着换了名字。除了放加密钥匙的，扩展只有一个库，所以新库还不存在时，另外那个就是改名前的，
  * 把里面的草稿和句柄读出来，放进新库。旧库不删；读不出来就从空库开始。
  */
 async function inherit(): Promise<Entry[]> {
   try {
     const names = (await indexedDB.databases()).map((d) => d.name)
-    const old = names.find((n) => n && n !== NAME)
+    const old = names.find((n) => n && n !== NAME && n !== SECRETS_DB)
     if (!old || names.includes(NAME)) return []
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const req = indexedDB.open(old)

@@ -8,11 +8,12 @@ import { Annotation, Compartment, EditorSelection, EditorState, type ChangeSpec 
 import { drawSelection, dropCursor, EditorView, highlightActiveLine, highlightSpecialChars, keymap, lineNumbers, rectangularSelection } from '@codemirror/view'
 import { tags as t } from '@lezer/highlight'
 import { mathMarkdown } from './math-highlight'
+import { msg } from '../platform/i18n'
 
 const PHRASES = {
-  Find: '查找', Replace: '替换为', next: '下一个', previous: '上一个', all: '全选', 'match case': '区分大小写', regexp: '正则', 'by word': '整词',
-  replace: '替换', 'replace all': '全部替换', close: '关闭', 'current match': '当前匹配', 'replaced $ matches': '已替换 $ 处', 'replaced match on line $': '已替换第 $ 行', 'on line': '在第',
-  'Go to line': '跳到行', go: '跳转',
+  Find: msg('查找'), Replace: msg('替换为'), next: msg('下一个'), previous: msg('上一个'), all: msg('全选'), 'match case': msg('区分大小写'), regexp: msg('正则'), 'by word': msg('整词'),
+  replace: msg('替换'), 'replace all': msg('全部替换'), close: msg('关闭'), 'current match': msg('当前匹配'), 'replaced $ matches': msg('已替换 $ 处'), 'replaced match on line $': msg('已替换第 $ 行'), 'on line': msg('在第'),
+  'Go to line': msg('跳到行'), go: msg('跳转'),
 }
 
 const colors = HighlightStyle.define([
@@ -77,7 +78,7 @@ export class Editor {
         search({ top: true }),
         markdown({ base: markdownLanguage, codeLanguages: languages, extensions: [mathMarkdown] }),
         syntaxHighlighting(colors),
-        EditorView.contentAttributes.of({ 'aria-label': 'Markdown 源码', spellcheck: 'false' }),
+        EditorView.contentAttributes.of({ 'aria-label': msg('Markdown 源码'), spellcheck: 'false' }),
         keymap.of([
           { key: 'Mod-b', run: (v) => wrap(v, '**') },
           { key: 'Mod-i', run: (v) => wrap(v, '*') },

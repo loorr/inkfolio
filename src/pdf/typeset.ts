@@ -9,6 +9,7 @@ import { imageSize, sniffImage } from './image-info'
 import { normalizeOptions, type PdfOptions } from './options'
 import { buildTemplate, metricsOf } from './template'
 import { collectDiagrams, collectImages, toTypst, type ImageAsset, type Issue } from './to-typst'
+import { msg } from '../platform/i18n'
 
 export interface Diagnostic {
   severity: 'error' | 'warning'
@@ -79,7 +80,7 @@ function pruneFonts(template: string, files: string[]): string {
 export async function typeset(engine: EngineClient, input: TypesetInput): Promise<TypesetResult> {
   const { doc, onProgress, signal } = input
   const stop = () => {
-    if (signal?.aborted) throw new DOMException('已取消', 'AbortError')
+    if (signal?.aborted) throw new DOMException(msg('已取消'), 'AbortError')
   }
   const options = normalizeOptions(input.options)
   // 双语对照时，版式跟随原文。
@@ -90,7 +91,7 @@ export async function typeset(engine: EngineClient, input: TypesetInput): Promis
   const date = doc.frontmatter.date ?? doc.frontmatter['日期'] ?? ''
   const keywords = (doc.frontmatter.keywords ?? doc.frontmatter.tags ?? '').split(/[,，]/).map((k) => k.trim()).filter(Boolean)
 
-  onProgress?.('载入字体')
+  onProgress?.(msg('载入字体'))
   const charts = collectDiagrams(doc)
   const fonts = fontsFor(lang, doc.text)
   // 图表统一用思源黑体，字宽表也是按它算的。
@@ -98,7 +99,7 @@ export async function typeset(engine: EngineClient, input: TypesetInput): Promis
   await engine.fonts(fonts)
   stop()
 
-  onProgress?.('读取图片')
+  onProgress?.(msg('读取图片'))
   const images = new Map<string, ImageAsset | null>()
   const files: { path: string; data: Uint8Array }[] = []
   await Promise.all(
@@ -113,7 +114,7 @@ export async function typeset(engine: EngineClient, input: TypesetInput): Promis
   )
   const diagrams = new Map<string, ImageAsset | string>()
   if (charts.length) {
-    onProgress?.('绘制图表')
+    onProgress?.(msg('绘制图表'))
     const { renderDiagram } = await import('../diagram/mermaid')
     for (const [i, code] of charts.entries()) {
       stop()
@@ -136,7 +137,7 @@ export async function typeset(engine: EngineClient, input: TypesetInput): Promis
   const badImages = new Set<string>()
   const convert = () => toTypst({ doc, lang, metrics, images, title, author, date, toc: options.toc, tocDepth: options.tocDepth, breaks: options.breaks, badMath, badImages, diagrams })
 
-  onProgress?.('检查公式')
+  onProgress?.(msg('检查公式'))
   let out = convert()
   const items = out.math.map((code, i) => [i, code] as const).filter(([, code]) => code)
   if (items.length) {
@@ -147,7 +148,7 @@ export async function typeset(engine: EngineClient, input: TypesetInput): Promis
     if (badMath.size) out = convert()
   }
 
-  onProgress?.('排版')
+  onProgress?.(msg('排版'))
   const helpers = '#let gap = h(0.2em, weak: true)\n// 零宽断行点：不在复制出来的文字里留下痕迹\n#let zb = h(0.01pt)\n'
   for (let round = 0; ; round++) {
     stop()
@@ -167,7 +168,7 @@ export async function typeset(engine: EngineClient, input: TypesetInput): Promis
     }
     if (badMath.size + badImages.size === before || round >= 12) {
       const first = result.diagnostics.find((d) => d.severity === 'error')
-      throw new TypesetError(`排版失败：${first?.message ?? '未知错误'}`, result.diagnostics)
+      throw new TypesetError(msg`排版失败：${first?.message ?? msg('未知错误')}`, result.diagnostics)
     }
     out = convert()
   }

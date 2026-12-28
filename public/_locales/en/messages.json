@@ -1,0 +1,5 @@
+{
+  "name": { "message": "Quokkadown — Markdown reader, editor and PDF export" },
+  "description": { "message": "Open local Markdown as formatted pages: LaTeX, Mermaid, live editing, folders, book-quality PDF, Chinese–English translation." },
+  "open": { "message": "Open Quokkadown" }
+}

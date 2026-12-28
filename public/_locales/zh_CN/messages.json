@@ -1,0 +1,5 @@
+{
+  "name": { "message": "Quokkadown — Markdown 阅读、编辑与 PDF 排版" },
+  "description": { "message": "打开本地 Markdown 就是排好版的文档：LaTeX 公式、Mermaid 图表、实时编辑、文件夹、出版级 PDF 导出、中英互译。文档默认只在本机处理。" },
+  "open": { "message": "打开 Quokkadown" }
+}

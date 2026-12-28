@@ -10,6 +10,7 @@ import { shell } from './shell'
 import { tabs, useSession } from './tabs'
 import { Icon, Segmented, Slider, Switch, Tool } from './ui'
 import { loadImageBytes } from './Workspace'
+import { msg } from '../platform/i18n'
 
 let engine: WorkerEngine | null = null
 export const sharedEngine = () => (engine ??= new WorkerEngine())
@@ -26,7 +27,7 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 export function PdfDialog({ parsed, fileName, onClose, onJump }: { parsed(): ParsedDoc; fileName: string; onClose(): void; onJump(offset: number): void }) {
   const { pdf: options } = usePrefs()
   const { text, doc } = useSession()
-  const [status, setStatus] = useState<Status>({ kind: 'working', stage: '准备排版引擎' })
+  const [status, setStatus] = useState<Status>({ kind: 'working', stage: msg('准备排版引擎') })
   const [result, setResult] = useState<TypesetResult | null>(null)
   const [page, setPage] = useState(1)
   const [zoom, setZoom] = useState<'width' | 'page'>('width')
@@ -53,7 +54,7 @@ export function PdfDialog({ parsed, fileName, onClose, onJump }: { parsed(): Par
   useEffect(() => {
     const abort = new AbortController()
     const id = setTimeout(async () => {
-      setStatus({ kind: 'working', stage: '准备排版引擎' })
+      setStatus({ kind: 'working', stage: msg('准备排版引擎') })
       try {
         const r = await typeset(sharedEngine(), {
           doc: parsed(), fileName, options, loadImage: (src) => loadImageBytes(src, tabs.active!.session), signal: abort.signal,
@@ -80,10 +81,10 @@ export function PdfDialog({ parsed, fileName, onClose, onJump }: { parsed(): Par
     if (!result) return
     const name = fileName.replace(/\.(md|markdown|mdown|mkd|txt)$/i, '') + '.pdf'
     try {
-      const r = await saveAs(result.pdf, name, [{ description: 'PDF 文档', accept: { 'application/pdf': ['.pdf'] } }], 'application/pdf')
-      if (r) shell.toast(r === 'downloaded' ? 'PDF 已下载' : `已导出 ${r.name}`)
+      const r = await saveAs(result.pdf, name, [{ description: msg('PDF 文档'), accept: { 'application/pdf': ['.pdf'] } }], 'application/pdf')
+      if (r) shell.toast(r === 'downloaded' ? msg('PDF 已下载') : msg`已导出 ${r.name}`)
     } catch (e) {
-      shell.toast(`导出失败：${(e as Error).message}`, 'error')
+      shell.toast(msg`导出失败：${(e as Error).message}`, 'error')
     }
   }
 
@@ -97,79 +98,79 @@ export function PdfDialog({ parsed, fileName, onClose, onJump }: { parsed(): Par
   )
 
   return (
-    <div className="pdf-dialog" role="dialog" aria-modal="true" aria-label="导出 PDF" tabIndex={-1} ref={box} onKeyDown={(e) => {
+    <div className="pdf-dialog" role="dialog" aria-modal="true" aria-label={msg('导出 PDF')} tabIndex={-1} ref={box} onKeyDown={(e) => {
       if (e.key === 'Escape') onClose()
       e.stopPropagation()
     }}>
       <header className="pdf-head">
-        <Tool icon="close" label="关闭" onClick={onClose} />
-        <strong>导出 PDF</strong>
+        <Tool icon="close" label={msg('关闭')} onClick={onClose} />
+        <strong>{msg('导出 PDF')}</strong>
         <span className="pdf-state" role="status">
           {status.kind === 'working' && <><i className="spinner" />{status.stage}…</>}
-          {status.kind === 'ready' && result && `第 ${page} / ${result.pages} 页 · ${(result.pdf.length / 1024).toFixed(0)} KB`}
+          {status.kind === 'ready' && result && msg`第 ${page} / ${result.pages} 页 · ${(result.pdf.length / 1024).toFixed(0)} KB`}
           {status.kind === 'failed' && <span className="bad">{status.message}</span>}
         </span>
-        <Segmented label="预览缩放" value={zoom} options={[['width', '适合宽度'], ['page', '整页']]} onChange={(v) => setZoom(v)} />
+        <Segmented label={msg('预览缩放')} value={zoom} options={[['width', msg('适合宽度')], ['page', msg('整页')]]} onChange={(v) => setZoom(v)} />
         <button type="button" className="primary" disabled={status.kind !== 'ready'} onClick={save}>
-          <Icon name="pdf" size={16} /> 导出
+          <Icon name="pdf" size={16} /> {msg('导出')}
         </button>
       </header>
       <div className="pdf-main">
-        <div className="pdf-pages" ref={host} tabIndex={0} aria-label="分页预览" />
+        <div className="pdf-pages" ref={host} tabIndex={0} aria-label={msg('分页预览')} />
         <aside className="pdf-options">
           <section>
-            <h3>版式</h3>
-            <Field label="模板">
-              <Segmented label="模板" value={options.template} options={[['auto', '自动'], ['zh', '中文'], ['en', '英文']]} onChange={(template) => set({ template })} />
+            <h3>{msg('版式')}</h3>
+            <Field label={msg('模板')}>
+              <Segmented label={msg('模板')} value={options.template} options={[['auto', msg('自动')], ['zh', msg('中文')], ['en', msg('英文')]]} onChange={(template) => set({ template })} />
             </Field>
-            {options.template === 'auto' && result && <p className="hint">按正文判断为{result.lang === 'zh' ? '中文' : '英文'}文档</p>}
-            <Field label="纸张">
+            {options.template === 'auto' && result && <p className="hint">{msg`按正文判断为${result.lang === 'zh' ? msg('中文') : msg('英文')}文档`}</p>}
+            <Field label={msg('纸张')}>
               <select value={options.paper} onChange={(e) => set({ paper: e.target.value as PdfOptions['paper'] })}>
                 {Object.entries(PAPERS).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
               </select>
             </Field>
-            <Field label="方向">
-              <Segmented label="方向" value={options.landscape ? 'l' : 'p'} options={[['p', '纵向'], ['l', '横向']]} onChange={(v) => set({ landscape: v === 'l' })} />
+            <Field label={msg('方向')}>
+              <Segmented label={msg('方向')} value={options.landscape ? 'l' : 'p'} options={[['p', msg('纵向')], ['l', msg('横向')]]} onChange={(v) => set({ landscape: v === 'l' })} />
             </Field>
-            <Field label="页边距（毫米）">
-              <span className="margins">{margin('top', '上')}{margin('bottom', '下')}{margin('left', '左')}{margin('right', '右')}</span>
+            <Field label={msg('页边距（毫米）')}>
+              <span className="margins">{margin('top', msg('上'))}{margin('bottom', msg('下'))}{margin('left', msg('左'))}{margin('right', msg('右'))}</span>
             </Field>
           </section>
           <section>
-            <h3>文字</h3>
-            <Field label="字号">
-              <Slider label="字号" value={options.fontSize || defaults.fontSize} min={8} max={16} step={0.5} format={(v) => `${v} pt`} onChange={(fontSize) => set({ fontSize })} />
+            <h3>{msg('文字')}</h3>
+            <Field label={msg('字号')}>
+              <Slider label={msg('字号')} value={options.fontSize || defaults.fontSize} min={8} max={16} step={0.5} format={(v) => `${v} pt`} onChange={(fontSize) => set({ fontSize })} />
             </Field>
-            <Field label="行距">
-              <Slider label="行距" value={options.lineHeight || defaults.lineHeight} min={1.2} max={2.2} step={0.02} format={(v) => v.toFixed(2)} onChange={(lineHeight) => set({ lineHeight })} />
+            <Field label={msg('行距')}>
+              <Slider label={msg('行距')} value={options.lineHeight || defaults.lineHeight} min={1.2} max={2.2} step={0.02} format={(v) => v.toFixed(2)} onChange={(lineHeight) => set({ lineHeight })} />
             </Field>
-            <Field label="段落">
-              <Segmented label="段落" value={options.paragraph} options={[['auto', '自动'], ['indent', '首行缩进'], ['spaced', '段间留白']]} onChange={(paragraph) => set({ paragraph })} />
+            <Field label={msg('段落')}>
+              <Segmented label={msg('段落')} value={options.paragraph} options={[['auto', msg('自动')], ['indent', msg('首行缩进')], ['spaced', msg('段间留白')]]} onChange={(paragraph) => set({ paragraph })} />
             </Field>
-            <Field label="两端对齐"><Switch label="两端对齐" checked={options.justify} onChange={(justify) => set({ justify })} /></Field>
-            <Field label="链接用颜色标出"><Switch label="链接用颜色标出" checked={options.coloredLinks} onChange={(coloredLinks) => set({ coloredLinks })} /></Field>
+            <Field label={msg('两端对齐')}><Switch label={msg('两端对齐')} checked={options.justify} onChange={(justify) => set({ justify })} /></Field>
+            <Field label={msg('链接用颜色标出')}><Switch label={msg('链接用颜色标出')} checked={options.coloredLinks} onChange={(coloredLinks) => set({ coloredLinks })} /></Field>
           </section>
           <section>
-            <h3>页面元素</h3>
-            <Field label="目录"><Switch label="目录" checked={options.toc} onChange={(toc) => set({ toc })} /></Field>
+            <h3>{msg('页面元素')}</h3>
+            <Field label={msg('目录##PDF')}><Switch label={msg('目录##PDF')} checked={options.toc} onChange={(toc) => set({ toc })} /></Field>
             {options.toc && (
-              <Field label="目录层级">
-                <Slider label="目录层级" value={options.tocDepth} min={1} max={6} step={1} format={(v) => `${v} 级`} onChange={(tocDepth) => set({ tocDepth })} />
+              <Field label={msg('目录层级')}>
+                <Slider label={msg('目录层级')} value={options.tocDepth} min={1} max={6} step={1} format={(v) => msg`${v} 级`} onChange={(tocDepth) => set({ tocDepth })} />
               </Field>
             )}
-            <Field label="页眉（从第二页起）"><Switch label="页眉" checked={options.header} onChange={(header) => set({ header })} /></Field>
-            <Field label="页码">
-              <Segmented label="页码" value={options.pageNumber} options={[['total', '1 / 9'], ['plain', '1'], ['none', '无']]} onChange={(pageNumber) => set({ pageNumber })} />
+            <Field label={msg('页眉（从第二页起）')}><Switch label={msg('页眉')} checked={options.header} onChange={(header) => set({ header })} /></Field>
+            <Field label={msg('页码')}>
+              <Segmented label={msg('页码')} value={options.pageNumber} options={[['total', '1 / 9'], ['plain', '1'], ['none', msg('无')]]} onChange={(pageNumber) => set({ pageNumber })} />
             </Field>
           </section>
           {result && result.issues.length > 0 && (
             <section className="pdf-issues">
-              <h3>需要留意（{result.issues.length}）</h3>
+              <h3>{msg`需要留意（${result.issues.length}）`}</h3>
               <ul>
                 {result.issues.slice(0, 30).map((i, k) => (
                   <li key={k}>
                     <button type="button" onClick={() => { onClose(); onJump(i.offset) }}>
-                      {i.kind === 'math' ? '公式：' : ''}{i.message}
+                      {i.kind === 'math' ? msg('公式：') : ''}{i.message}
                     </button>
                   </li>
                 ))}
@@ -177,9 +178,9 @@ export function PdfDialog({ parsed, fileName, onClose, onJump }: { parsed(): Par
             </section>
           )}
           <button type="button" className="link" onClick={() => set({ fontSize: 0, lineHeight: 0, paragraph: 'auto', margin: { top: 25, bottom: 23, left: 26, right: 26 }, paper: 'a4', landscape: false, justify: true })}>
-            恢复默认版式
+            {msg('恢复默认版式')}
           </button>
-          {doc?.url === null && !tabs.active?.session.hasFolder && <p className="hint">本地图片需要先授权文档所在的文件夹才会出现在 PDF 里。</p>}
+          {doc?.url === null && !tabs.active?.session.hasFolder && <p className="hint">{msg('本地图片需要先授权文档所在的文件夹才会出现在 PDF 里。')}</p>}
         </aside>
       </div>
     </div>

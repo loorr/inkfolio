@@ -1,5 +1,6 @@
 /** 扫描文件夹，得到其中的 Markdown 文件树。只读目录，不读文件内容。 */
 import { isMarkdown } from './files'
+import { msg } from './i18n'
 
 export interface FileNode {
   kind: 'file'
@@ -54,7 +55,7 @@ export async function scanFolder(dir: FileSystemDirectoryHandle, stopped: () => 
       }
     } catch {
       // 没有权限读的子文件夹跳过，不影响其余部分。
-      if (!depth) throw new Error('读不到这个文件夹')
+      if (!depth) throw new Error(msg('读不到这个文件夹'))
     }
     if (depth >= limits.depth) {
       truncated ||= dirs.length > 0

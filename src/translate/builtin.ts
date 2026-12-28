@@ -3,6 +3,8 @@
  * 不需要密钥，不收费，语言包下载后在本机运行，正文不会发送出去。
  */
 import type { Lang } from '../core/language'
+import { BROWSER } from '../platform/browser'
+import { msg } from '../platform/i18n'
 
 interface NativeTranslator {
   translate(text: string, options?: { signal?: AbortSignal }): Promise<string>
@@ -54,7 +56,7 @@ export function builtinTranslator(target: Lang): Promise<NativeTranslator> {
   const old = ready.get(target)
   if (old) return old
   const t = api()
-  if (!t) return Promise.reject(new BuiltinError('这个浏览器没有自带翻译，需要桌面版 Chrome 138 或更新的版本。也可以在翻译设置里填写谷歌云或有道的密钥'))
+  if (!t) return Promise.reject(new BuiltinError(msg`这个浏览器没有自带翻译，需要桌面版 ${BROWSER.name} ${BROWSER.translator} 或更新的版本。也可以在翻译设置里填写谷歌云或有道的密钥`))
   let downloading = false
   const made = t
     .create({
@@ -69,10 +71,10 @@ export function builtinTranslator(target: Lang): Promise<NativeTranslator> {
       ready.delete(target)
       const why =
         e.name === 'NotAllowedError'
-          ? '第一次使用要下载语言包，请再点一次翻译'
+          ? msg('第一次使用要下载语言包，请再点一次翻译')
           : e.name === 'NotSupportedError'
-            ? '这台电脑不支持 Chrome 自带的翻译（可能是硬件、磁盘空间或管理员的限制）。可以在翻译设置里改用谷歌云或有道'
-            : `Chrome 自带的翻译没有准备好：${e.message}`
+            ? msg`这台电脑不支持 ${BROWSER.name} 自带的翻译（可能是硬件、磁盘空间或管理员的限制）。可以在翻译设置里改用谷歌云或有道`
+            : msg`${BROWSER.name} 自带的翻译没有准备好：${e.message}`
       throw new BuiltinError(why)
     })
     .finally(() => downloading && report(null))

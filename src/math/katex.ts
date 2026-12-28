@@ -1,5 +1,6 @@
 import katex from 'katex'
 import 'katex/contrib/mhchem'
+import { msg } from '../platform/i18n'
 
 /** 常见但 KaTeX 不认识的写法。阅读页和 PDF 共用这一份，两边表现一致。 */
 export const MACROS: Record<string, string> = {
@@ -35,15 +36,15 @@ export function explainMathError(e: unknown): MathError {
   const position = typeof err.position === 'number' ? err.position : -1
   let m: RegExpExecArray | null
   let message = raw
-  if ((m = /Undefined control sequence: (\\.+)/.exec(raw))) message = `不认识的命令 ${m[1]}`
-  else if ((m = /Expected '(.+?)', got '(.+?)'/.exec(raw))) message = m[2] === 'EOF' ? `公式提前结束，缺少 ${m[1]}` : `这里应为 ${m[1] === 'EOF' ? '公式结尾' : m[1]}，却遇到 ${m[2]}`
-  else if (/Unexpected end of input/.test(raw)) message = '公式提前结束，可能少了右括号'
-  else if ((m = /No such environment: (.+)/.exec(raw))) message = `不支持的环境 ${m[1]}`
-  else if ((m = /Mismatch: Expected end of (.+), got/.exec(raw))) message = `环境 ${m[1]} 没有正确结束`
-  else if (/Double superscript/.test(raw)) message = '连续两个上标，请用花括号分组'
-  else if (/Double subscript/.test(raw)) message = '连续两个下标，请用花括号分组'
-  else if (/Too many expansions/.test(raw)) message = '宏展开次数过多，可能有循环定义'
-  else if ((m = /Can't use function '(.+?)' in (\w+) mode/.exec(raw))) message = `${m[1]} 不能用在${m[2] === 'math' ? '公式' : '文字'}模式里`
+  if ((m = /Undefined control sequence: (\\.+)/.exec(raw))) message = msg`不认识的命令 ${m[1]}`
+  else if ((m = /Expected '(.+?)', got '(.+?)'/.exec(raw))) message = m[2] === 'EOF' ? msg`公式提前结束，缺少 ${m[1]}` : msg`这里应为 ${m[1] === 'EOF' ? msg('公式结尾') : m[1]}，却遇到 ${m[2]}`
+  else if (/Unexpected end of input/.test(raw)) message = msg('公式提前结束，可能少了右括号')
+  else if ((m = /No such environment: (.+)/.exec(raw))) message = msg`不支持的环境 ${m[1]}`
+  else if ((m = /Mismatch: Expected end of (.+), got/.exec(raw))) message = msg`环境 ${m[1]} 没有正确结束`
+  else if (/Double superscript/.test(raw)) message = msg('连续两个上标，请用花括号分组')
+  else if (/Double subscript/.test(raw)) message = msg('连续两个下标，请用花括号分组')
+  else if (/Too many expansions/.test(raw)) message = msg('宏展开次数过多，可能有循环定义')
+  else if ((m = /Can't use function '(.+?)' in (\w+) mode/.exec(raw))) message = msg`${m[1]} 不能用在${m[2] === 'math' ? msg('公式') : msg('文字##模式')}模式里`
   return { message, position }
 }
 
@@ -67,7 +68,7 @@ export function renderMath(tex: string, display: boolean, prefix = ''): { html: 
     const src = at < 0 ? escapeHtml(tex) : `${escapeHtml(tex.slice(0, at))}<mark>${escapeHtml(tex.slice(at, at + 12))}</mark>${escapeHtml(tex.slice(at + 12))}`
     const tagName = display ? 'div' : 'span'
     result = {
-      html: `<${tagName} class="math-error" role="note" tabindex="0" title="点击定位到源码"><code>${src}</code><span class="math-error-why">公式有误：${escapeHtml(error.message)}</span></${tagName}>`,
+      html: `<${tagName} class="math-error" role="note" tabindex="0" title="${msg('点击定位到源码')}"><code>${src}</code><span class="math-error-why">${msg`公式有误：${escapeHtml(error.message)}`}</span></${tagName}>`,
       error,
     }
   }

@@ -10,6 +10,7 @@ import { translateDocument, translateText } from '../translate/run'
 import { shell } from './shell'
 import { allowService } from './translation'
 import { Icon, Tool } from './ui'
+import { msg } from '../platform/i18n'
 
 interface Pick {
   text: string
@@ -106,12 +107,12 @@ export function SelectionTranslator({ preview, editor, title }: { preview: React
     try {
       const config = effective(await loadConfig())
       const lack = missing(config)
-      if (lack) throw new Error(`${lack}。`)
+      if (lack) throw new Error(msg`${lack}。`)
       const { han, words } = countText(b.pick.text)
       const own = classify(han, words).lang
       // 选中的文字已经是目标语言时，译成另一种。
       const target = config.target === 'auto' || config.target === own ? (own === 'zh' ? 'en' : 'zh') : config.target
-      if (!(await allowService(config))) throw new Error('没有得到访问翻译服务的许可')
+      if (!(await allowService(config))) throw new Error(msg('没有得到访问翻译服务的许可'))
       const { text, range } = b.pick
       let result: string
       if (range && /[*_`$[\]<>#|\\]|\n/.test(text)) {
@@ -169,29 +170,29 @@ export function SelectionTranslator({ preview, editor, title }: { preview: React
   if (box.phase === 'idle')
     return (
       <div ref={self} className="sel-button" style={{ left: box.x, top: box.y }}>
-        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => void run(box)}><Icon name="translate" size={15} /> 翻译</button>
+        <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => void run(box)}><Icon name="translate" size={15} /> {msg('翻译')}</button>
       </div>
     )
   const { pick } = box
   const replace = () => {
     const e = editor.current
-    if (!e || !pick.range || e.view.state.sliceDoc(pick.range.from, pick.range.to) !== pick.text) return shell.toast('原文已经变了，没有替换', 'error')
+    if (!e || !pick.range || e.view.state.sliceDoc(pick.range.from, pick.range.to) !== pick.text) return shell.toast(msg('原文已经变了，没有替换'), 'error')
     e.edit({ ...pick.range, insert: box.result })
     close()
   }
   return (
-    <div ref={self} className="sel-box" role="dialog" aria-label="翻译选中的文字" style={{ left: Math.max(222, Math.min(box.x, innerWidth - 222)), top: Math.min(box.y, innerHeight * 0.62) }}>
+    <div ref={self} className="sel-box" role="dialog" aria-label={msg('翻译选中的文字')} style={{ left: Math.max(222, Math.min(box.x, innerWidth - 222)), top: Math.min(box.y, innerHeight * 0.62) }}>
       {pick.text.length <= 300 && <p className="sel-source">{pick.text}</p>}
-      {box.phase === 'busy' && <p className="hint">{download === null ? '翻译中…' : `第一次使用，正在下载语言包 ${Math.round(download * 100)}%`}</p>}
+      {box.phase === 'busy' && <p className="hint">{download === null ? msg('翻译中…') : msg`第一次使用，正在下载语言包 ${Math.round(download * 100)}%`}</p>}
       {box.error && <p className="bad">{box.error}</p>}
       {box.result && <div className="sel-result">{box.result}</div>}
       <footer>
         {box.service && <small>{box.service}</small>}
-        {box.phase === 'done' && pick.sentence && <button type="button" onClick={() => void run({ ...box, pick: pick.sentence! })}>翻译整句</button>}
-        {box.result && pick.range && <button type="button" onClick={replace}>替换原文</button>}
-        {box.result && <button type="button" onClick={() => void navigator.clipboard.writeText(box.result).then(() => shell.toast('已复制译文'))}>复制</button>}
-        {box.error && <button type="button" onClick={() => shell.open('translate')}>翻译设置</button>}
-        <Tool icon="close" label="关闭" onClick={close} />
+        {box.phase === 'done' && pick.sentence && <button type="button" onClick={() => void run({ ...box, pick: pick.sentence! })}>{msg('翻译整句')}</button>}
+        {box.result && pick.range && <button type="button" onClick={replace}>{msg('替换原文')}</button>}
+        {box.result && <button type="button" onClick={() => void navigator.clipboard.writeText(box.result).then(() => shell.toast(msg('已复制译文')))}>{msg('复制')}</button>}
+        {box.error && <button type="button" onClick={() => shell.open('translate')}>{msg('翻译设置')}</button>}
+        <Tool icon="close" label={msg('关闭')} onClick={close} />
       </footer>
     </div>
   )

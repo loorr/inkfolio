@@ -3,11 +3,14 @@ import './app.css'
 import './doc.css'
 import { createRoot } from 'react-dom/client'
 import { loadPrefs } from '../platform/prefs'
+import { loadConfig } from '../translate/config'
 import { App } from './App'
 import { start } from './handoff'
 import { shell } from './shell'
 import { Tabs, tabs } from './tabs'
+import { LOCALE } from '../platform/i18n'
 
+document.documentElement.lang = LOCALE
 await loadPrefs()
 const params = new URLSearchParams(location.search)
 const asked = params.get('file')
@@ -28,4 +31,6 @@ if (!moved) {
     if (file && !saved?.tabs.some((t) => t.url === asked)) void tabs.openUrl(file)
   })
   createRoot(document.getElementById('root')!).render(<App opening={!!file || !!saved?.tabs.length} />)
+  // 旧版本存的密钥没有加密，读一次就会换成加密的；不翻译的人也不会一直留着明文。
+  setTimeout(() => void loadConfig().catch(() => undefined), 1000)
 }

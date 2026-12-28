@@ -5,6 +5,7 @@ import { scanFolder, type Scan } from '../platform/tree'
 import { setPrefs } from '../platform/prefs'
 import { shell } from './shell'
 import { Store, useStore } from './store'
+import { msg } from '../platform/i18n'
 
 export interface ProjectState {
   id: string
@@ -24,12 +25,12 @@ class ProjectStore extends Store<ProjectState> {
   onUnlock?: () => void
 
   async pick(): Promise<void> {
-    if (!('showDirectoryPicker' in window)) return shell.toast('这个浏览器不支持打开文件夹', 'error')
+    if (!('showDirectoryPicker' in window)) return shell.toast(msg('这个浏览器不支持打开文件夹'), 'error')
     try {
       // 一次授权读和写，文件夹里的文档以后都能直接保存。
       await this.open(await window.showDirectoryPicker({ mode: 'readwrite' }))
     } catch (e) {
-      if ((e as DOMException).name !== 'AbortError') shell.toast(`打不开这个文件夹：${(e as Error).message}`, 'error')
+      if ((e as DOMException).name !== 'AbortError') shell.toast(msg`打不开这个文件夹：${(e as Error).message}`, 'error')
     }
   }
 
@@ -100,21 +101,21 @@ class ProjectStore extends Store<ProjectState> {
     if (!isMarkdown(name)) name += '.md'
     // eslint-disable-next-line no-control-regex
     if (/[\\/:*?"<>|\u0000-\u001f]/.test(name) || name.startsWith('.')) {
-      shell.toast('文件名里不能有 \\ / : * ? " < > | ，也不能以点开头', 'error')
+      shell.toast(msg('文件名里不能有 \\ / : * ? " < > | ，也不能以点开头'), 'error')
       return null
     }
     try {
       let at = dir
       for (const p of folder.split('/').filter(Boolean)) at = await at.getDirectoryHandle(p)
       if (await handleAt(at, [name])) {
-        shell.toast(`已经有“${name}”了`, 'error')
+        shell.toast(msg`已经有“${name}”了`, 'error')
         return null
       }
       await at.getFileHandle(name, { create: true })
       await this.rescan()
       return folder ? `${folder}/${name}` : name
     } catch (e) {
-      shell.toast(`没有建成：${(e as Error).message}`, 'error')
+      shell.toast(msg`没有建成：${(e as Error).message}`, 'error')
       return null
     }
   }

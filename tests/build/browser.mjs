@@ -162,7 +162,7 @@ export async function until(test, what, ms = 4000) {
   }
 }
 
-const KEEP = new Set(['window', 'self', 'undefined', 'NaN', 'Infinity', 'globalThis', 'fetch', 'Response', 'Request', 'Headers', 'Blob', 'File', 'TextEncoder', 'TextDecoder', 'performance', 'crypto', 'queueMicrotask', 'structuredClone', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'indexedDB', 'WebAssembly', 'console', 'URL', 'URLSearchParams', 'AbortController', 'AbortSignal', 'DOMException'])
+const KEEP = new Set(['window', 'self', 'undefined', 'NaN', 'Infinity', 'globalThis', 'fetch', 'Response', 'Request', 'Headers', 'Blob', 'File', 'TextEncoder', 'TextDecoder', 'performance', 'atob', 'btoa', 'crypto', 'queueMicrotask', 'structuredClone', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'indexedDB', 'WebAssembly', 'console', 'URL', 'URLSearchParams', 'AbortController', 'AbortSignal', 'DOMException'])
 process.setMaxListeners(50)
 // pdf.js 会探测 Node 并改走另一套代码；这里要测的是浏览器里的那一套。
 globalThis.process = Object.create(process, { [Symbol.toStringTag]: { value: 'browser' } })
@@ -183,7 +183,7 @@ function freshCopy() {
 }
 
 /** 打开一个扩展页面，执行构建出来的入口脚本。 */
-export async function openPage(path, { chromeStorage, fileAccess = true, picker, width = 1280, sessionStorage: kept, others = 0, translator } = {}) {
+export async function openPage(path, { chromeStorage, fileAccess = true, picker, width = 1280, sessionStorage: kept, others = 0, translator, language = 'zh-CN' } = {}) {
   if (chromeStorage) storage = chromeStorage
   const html = readFileSync(join(DIST, path.split(/[?#]/)[0]), 'utf8')
   const errors = []
@@ -234,6 +234,7 @@ export async function openPage(path, { chromeStorage, fileAccess = true, picker,
   const listeners = new Set()
   const chrome = {
     runtime: { id: 'quokkadowntest', getURL: (p) => `${ORIGIN}/${p}`, getManifest: () => JSON.parse(readFileSync(join(DIST, 'manifest.json'), 'utf8')) },
+    i18n: { getUILanguage: () => language },
     extension: { isAllowedFileSchemeAccess: async () => (typeof fileAccess === 'function' ? fileAccess() : fileAccess) },
     storage: {
       local: {

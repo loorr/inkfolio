@@ -1,14 +1,15 @@
 import type { Lang } from '../core/language'
+import { msg } from '../platform/i18n'
 
 export type Paper = 'a4' | 'a5' | 'b5' | 'letter' | 'legal'
 
 /** 单位毫米。 */
 export const PAPERS: Record<Paper, { label: string; width: number; height: number }> = {
-  a4: { label: 'A4（210 × 297）', width: 210, height: 297 },
-  a5: { label: 'A5（148 × 210）', width: 148, height: 210 },
-  b5: { label: 'B5（176 × 250）', width: 176, height: 250 },
-  letter: { label: 'Letter（216 × 279）', width: 215.9, height: 279.4 },
-  legal: { label: 'Legal（216 × 356）', width: 215.9, height: 355.6 },
+  a4: { label: msg('A4（210 × 297）'), width: 210, height: 297 },
+  a5: { label: msg('A5（148 × 210）'), width: 148, height: 210 },
+  b5: { label: msg('B5（176 × 250）'), width: 176, height: 250 },
+  letter: { label: msg('Letter（216 × 279）'), width: 215.9, height: 279.4 },
+  legal: { label: msg('Legal（216 × 356）'), width: 215.9, height: 355.6 },
 }
 
 export interface PdfOptions {

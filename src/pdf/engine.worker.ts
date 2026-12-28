@@ -2,6 +2,7 @@
 import init, { Engine } from '../../vendor/engine/engine.js'
 import wasmUrl from '../../vendor/engine/engine_bg.wasm?url'
 import { fromWoff, gunzipWasm } from './woff'
+import { msg } from '../platform/i18n'
 
 let engine: Promise<Engine> | null = null
 const loaded = new Set<string>()
@@ -15,12 +16,12 @@ const api = {
     const files = await Promise.all(
       missing.map(async (n) => {
         const res = await fetch(base + n.replace(/\.[to]tf$/, '.woff'))
-        if (!res.ok) throw new Error(`字体 ${n} 读取失败`)
+        if (!res.ok) throw new Error(msg`字体 ${n} 读取失败`)
         return fromWoff(new Uint8Array(await res.arrayBuffer()))
       }),
     )
     files.forEach((data, i) => {
-      if (!e.add_font(data)) throw new Error(`字体 ${missing[i]} 无法识别`)
+      if (!e.add_font(data)) throw new Error(msg`字体 ${missing[i]} 无法识别`)
       loaded.add(missing[i])
     })
   },

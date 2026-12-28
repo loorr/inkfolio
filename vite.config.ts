@@ -67,6 +67,6 @@ export default defineConfig(({ mode }) => {
         output: { assetFileNames },
       },
     },
-    test: { environment: 'node', include: ['tests/**/*.test.{ts,tsx}'], testTimeout: 30_000 },
+    test: { environment: 'node', include: ['tests/**/*.test.{ts,tsx}'], setupFiles: ['tests/helpers/zh.ts'], testTimeout: 30_000 },
   }
 })

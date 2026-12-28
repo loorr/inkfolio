@@ -6,6 +6,7 @@
  */
 import type { Nodes } from 'mdast'
 import { softBreak } from '../core/softbreak'
+import { msg } from '../platform/i18n'
 
 export interface Token {
   /** 不成对的记号：整段原样保留 */
@@ -114,20 +115,20 @@ export function checkPieces(got: Piece[], tokens: Token[]): string | null {
   for (const p of got) {
     if (typeof p === 'string') continue
     const token = tokens[p.t]
-    if (!token || token.void !== (p.k === 'void')) return `多出不认识的记号 ${p.t + 1}`
+    if (!token || token.void !== (p.k === 'void')) return msg`多出不认识的记号 ${p.t + 1}`
     const key = p.k + p.t
-    if (seen.has(key)) return `记号 ${p.t + 1} 重复出现`
+    if (seen.has(key)) return msg`记号 ${p.t + 1} 重复出现`
     seen.set(key, 1)
     if (token.html) {
-      if (p.t < html) return 'HTML 标签的顺序变了'
+      if (p.t < html) return msg('HTML 标签的顺序变了')
       html = p.t
     }
     if (p.k === 'open') stack.push(p.t)
-    else if (p.k === 'close' && stack.pop() !== p.t) return `记号 ${p.t + 1} 没有正确配对`
+    else if (p.k === 'close' && stack.pop() !== p.t) return msg`记号 ${p.t + 1} 没有正确配对`
   }
-  if (stack.length) return `记号 ${stack[0] + 1} 没有结束`
+  if (stack.length) return msg`记号 ${stack[0] + 1} 没有结束`
   const need = tokens.reduce((n, t) => n + (t.void ? 1 : 2), 0)
-  return seen.size === need ? null : `少了 ${need - seen.size} 个记号`
+  return seen.size === need ? null : msg`少了 ${need - seen.size} 个记号`
 }
 
 /** 强调记号里侧不能有空格，挪到外面去；连续的文字合并。 */

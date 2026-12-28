@@ -4,6 +4,7 @@ import { countText, type Lang } from '../core/language'
 import { alertOf, captionOf, headingText } from '../core/outline'
 import { blockEnd, blockStart, parseDocument, type Block, type ParsedDoc } from '../core/parse'
 import { canonical, checkPieces, encodeInline, plainOf, tidy, writeInline, type Encoded, type Piece } from './pieces'
+import { msg } from '../platform/i18n'
 
 export type SegmentKind = 'paragraph' | 'heading' | 'cell' | 'alt' | 'title'
 
@@ -149,7 +150,7 @@ export function renderSegment(seg: Segment, got: Piece[]): { markdown: string } 
   if (problem) return { error: problem }
   const pieces = tidy(got)
   const text = plainOf(pieces)
-  if (!text) return { error: '译文是空的' }
+  if (!text) return { error: msg('译文是空的') }
   if (seg.kind === 'title') return { markdown: /[:#"'[\]{}&*!|>%@`]|^[-?]/.test(text) ? (text.includes('"') ? `'${text}'` : `"${text}"`) : text }
   if (seg.kind === 'alt') return { markdown: text.replace(/[\\[\]]/g, '') }
   const want = { pieces, tokens: seg.tokens }
@@ -158,7 +159,7 @@ export function renderSegment(seg: Segment, got: Piece[]): { markdown: string } 
     const target = level === 2 ? { pieces: spaced(pieces), tokens: seg.tokens } : want
     if (reparses(markdown, target, seg.kind)) return { markdown }
   }
-  return { error: '译文放回原文后结构对不上' }
+  return { error: msg('译文放回原文后结构对不上') }
 }
 
 /** 与 writeInline 的第 2 级对应：强调记号外侧多出来的空格算正常。 */

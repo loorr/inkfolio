@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """把交付物打成一个压缩包：可以直接加载的扩展、文档、样例和导出的 PDF。加 --source 时附上完整源码（体积翻倍）。
+加 --store 时改为只打一个上传应用商店用的包，根目录直接是 manifest.json。
 用法：npm run zip [-- 输出目录]。先运行 npm run build 和 npm run samples。"""
 import json, pathlib, sys, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 version = json.loads((ROOT / 'public/manifest.json').read_text('utf8'))['version']
 source = '--source' in sys.argv
-args = [a for a in sys.argv[1:] if a != '--source']
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
 out = pathlib.Path(args[0] if args else ROOT.parent)
 out.mkdir(parents=True, exist_ok=True)
 SKIP = {'node_modules', 'dist', 'tmp', 'target', 'release', 'todo', '__pycache__', '.git', '.DS_Store'}
@@ -20,6 +21,14 @@ def walk(folder):
 built = ROOT / 'dist/manifest.json'
 if not built.exists(): sys.exit('先运行 npm run build')
 if json.loads(built.read_text('utf8'))['version'] != version: sys.exit('dist 不是当前版本，先运行 npm run build')
+
+if '--store' in sys.argv:
+    target = out / f'quokkadown-store-{version}.zip'
+    with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for p in sorted((ROOT / 'dist').rglob('*')):
+            if p.is_file() and p.name != '.DS_Store': z.write(p, p.relative_to(ROOT / 'dist').as_posix())
+        z.write(ROOT / 'LICENSE', 'LICENSE')
+    sys.exit(print(f'{target}  {target.stat().st_size / 1048576:.1f} MB'))
 
 INTRO = f"""# Quokkadown {version}
 

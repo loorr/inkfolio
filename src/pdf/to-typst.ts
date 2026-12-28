@@ -14,6 +14,7 @@ import { collectMacros, macroPrefix, type MacroDefs } from '../math/macros'
 import { foldInlineHtml, htmlToBlocks, type Styled } from './html-to-mdast'
 import { measureInline, monoColumns, planColumns } from './measure'
 import type { Metrics } from './template'
+import { msg } from '../platform/i18n'
 
 export interface ImageAsset {
   path: string
@@ -225,7 +226,7 @@ class Converter {
   }
 
   private badMath(tex: string, display: boolean, index: number, node: Nodes): string {
-    if (this.input.badMath.has(index)) this.issue('math', '排版引擎无法处理这个公式，已保留源码', node)
+    if (this.input.badMath.has(index)) this.issue('math', msg('排版引擎无法处理这个公式，已保留源码'), node)
     const label = this.input.lang === 'zh' ? '公式有误 ' : 'Invalid formula '
     const body = `#missing[${`#${s(label)};`}][#icode[${this.words(tex.replace(/\s+/g, ' '))}]]`
     return display ? `#align(center)[${body}]` : body
@@ -259,7 +260,7 @@ class Converter {
   }
 
   private lost(alt: string, url: string, node: Nodes): string {
-    this.issue('image', `图片没有载入：${url.length > 80 ? url.slice(0, 77) + '…' : url}`, node)
+    this.issue('image', msg`图片没有载入：${url.length > 80 ? url.slice(0, 77) + '…' : url}`, node)
     const label = this.input.lang === 'zh' ? '图片未载入 ' : 'Missing image '
     return `#missing[#${s(label)};][${this.words(alt || url.split('/').pop() || '')}]`
   }
@@ -305,11 +306,11 @@ class Converter {
   private diagram(n: Code): string {
     const a = this.input.diagrams?.get(n.value)
     if (!a || typeof a === 'string') {
-      this.issue('diagram', `图表没有画出来，保留了源码：${a ?? '未知原因'}`, n)
+      this.issue('diagram', msg`图表没有画出来，保留了源码：${a ?? msg('未知原因')}`, n)
       return ''
     }
     if (this.input.badImages.has(a.path)) {
-      this.issue('diagram', '图表没有画出来，保留了源码', n)
+      this.issue('diagram', msg('图表没有画出来，保留了源码'), n)
       return ''
     }
     if (!this.images.includes(a.path)) this.images.push(a.path)
@@ -318,7 +319,7 @@ class Converter {
     const { textWidth, textHeight } = this.input.metrics
     const w = Math.min(a.width * 0.63, textWidth, (textHeight * 0.7 * a.width) / Math.max(1, a.height))
     // 缩到 5pt 以下就提醒一声。
-    if ((w / a.width) * 14 < 5) this.issue('diagram', '图表很大，缩进页面后字会很小，可以换个方向或拆成几张', n)
+    if ((w / a.width) * 14 < 5) this.issue('diagram', msg('图表很大，缩进页面后字会很小，可以换个方向或拆成几张'), n)
     return `#figure(kind: image, supplement: none, numbering: none)[#box(/*i${this.images.indexOf(a.path)}*/image(${s(a.path)}, width: ${Math.round(w * 100) / 100}pt, alt: ${s(alt)}))]`
   }
 

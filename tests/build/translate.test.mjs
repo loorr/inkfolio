@@ -20,8 +20,7 @@ copyFileSync(resolve(import.meta.dirname, '../../samples/图片 素材/存储引
 const page = (f = file) => `app.html?file=${encodeURIComponent(pathToFileURL(f).href)}`
 const setup = async (p, service, fields) => {
   await p.click('翻译')
-  await until(() => p.$('.translate'), '翻译对话框')
-  await sleep(30)
+  await until(() => p.$('.translate[aria-busy=false]'), '翻译对话框')
   await p.click(service)
   for (const [k, v] of Object.entries(fields)) await p.fill(k, v)
 }
@@ -193,11 +192,10 @@ test('密钥：只在设置里；选择“关闭浏览器后忘掉”时不写�
   const f = join(dir, '选中.md')
   const p = await openPage(page(f))
   await until(() => p.$('.doc p'), '渲染结果')
-  const { indexedDB: _ } = globalThis
-  const { translate, ...others } = p.storage()
-  assert.equal(translate.llm.key, 'llm-key')
-  assert.doesNotMatch(JSON.stringify(others), /llm-key|google-key|youdao-secret/)
+  assert.ok(p.storage().translate.sealed.data, '加密保存')
+  assert.doesNotMatch(JSON.stringify(p.storage()), /llm-key|google-key|youdao-secret/)
   await setup(p, '大模型接口', {})
+  assert.equal(p.$$('.translate input[type=password]')[0].value, 'llm-key', '解密后还能用')
   p.$$('.translate input[role=switch]').find((x) => x.getAttribute('aria-label') === '关闭浏览器后忘掉密钥').click()
   await sleep(400)
   assert.doesNotMatch(JSON.stringify(p.storage()), /llm-key|google-key|youdao-secret/)

@@ -1,4 +1,5 @@
 import type { EngineClient } from './typeset'
+import { msg } from '../platform/i18n'
 
 type Reply = { id: number; value?: unknown; error?: string }
 
@@ -19,7 +20,7 @@ export class WorkerEngine implements EngineClient {
         if (e.data.error !== undefined) p?.reject(new Error(e.data.error))
         else p?.resolve(e.data.value)
       }
-      this.worker.onerror = (e) => this.reset(new Error(`排版引擎异常退出：${e.message || '未知原因'}`))
+      this.worker.onerror = (e) => this.reset(new Error(msg`排版引擎异常退出：${e.message || msg('未知原因')}`))
     }
     const id = ++this.seq
     return new Promise<T>((resolve, reject) => {
@@ -29,7 +30,7 @@ export class WorkerEngine implements EngineClient {
   }
 
   /** 终止正在进行的排版并释放内存。 */
-  reset(reason: Error = new DOMException('已取消', 'AbortError')): void {
+  reset(reason: Error = new DOMException(msg('已取消'), 'AbortError')): void {
     this.worker?.terminate()
     this.worker = null
     for (const p of this.pending.values()) p.reject(reason)

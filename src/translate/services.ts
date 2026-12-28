@@ -4,6 +4,7 @@ import { BuiltinError, builtinTranslator } from './builtin'
 import { GOOGLE_URL, SERVICE_NAMES, YOUDAO_URL, type LlmConfig, type TranslateConfig } from './config'
 import { braceCodec, htmlCodec, xmlCodec, type Codec, type Encoded } from './pieces'
 import { systemPrompt, userPrompt, type BatchContext, type Survey } from './prompt'
+import { msg } from '../platform/i18n'
 
 export type ErrorKind = 'auth' | 'quota' | 'rate' | 'network' | 'server' | 'format' | 'toolong' | 'config'
 
@@ -48,9 +49,9 @@ async function request(url: string, init: RequestInit, name: string, signal: Abo
     res = await fetch(url, { ...init, signal: AbortSignal.any([signal, limit]), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' })
     text = await res.text()
   } catch (e) {
-    if (signal.aborted) throw new DOMException('已取消', 'AbortError')
-    if (limit.aborted) throw new TranslateError('network', `${name}超过 ${timeout / 1000} 秒没有响应`)
-    throw new TranslateError('network', `连不上${name}：请检查网络、接口地址，以及是否允许 Quokkadown 访问这个网址（${(e as Error).message}）`)
+    if (signal.aborted) throw new DOMException(msg('已取消'), 'AbortError')
+    if (limit.aborted) throw new TranslateError('network', msg`${name}超过 ${timeout / 1000} 秒没有响应`)
+    throw new TranslateError('network', msg`连不上${name}：请检查网络、接口地址，以及是否允许 Quokkadown 访问这个网址（${(e as Error).message}）`)
   }
   let body: unknown = null
   try {
@@ -62,18 +63,18 @@ async function request(url: string, init: RequestInit, name: string, signal: Abo
     const e = (body as { error?: { message?: string; status?: string; code?: string | number } | string; message?: string } | null) ?? {}
     const detail = (typeof e.error === 'string' ? e.error : (e.error?.message ?? e.message ?? '')).replace(/\s+/g, ' ').slice(0, 200)
     const after = Number(res.headers.get('retry-after')) * 1000 || 0
-    const say = (s: string) => `${name}${s}${detail ? `：${detail}` : `（${res.status}）`}`
-    if (res.status === 402 || (/quota|balance|billing|daily limit|insufficient/i.test(detail) && !/rate/i.test(detail) && res.status !== 503)) throw new TranslateError('quota', say('提示额度或余额不足'), after)
-    if (res.status === 429 || /rate limit|too many/i.test(detail)) throw new TranslateError('rate', say('提示请求太频繁'), after)
-    if (res.status === 401 || res.status === 403) throw new TranslateError('auth', say('拒绝了请求，请检查密钥和权限'))
-    if (res.status === 404) throw new TranslateError('config', say('找不到这个地址或模型'))
-    if (res.status === 413) throw new TranslateError('toolong', say('认为内容太长'))
-    if (res.status >= 500 || res.status === 408) throw new TranslateError('server', say('暂时出错'), after)
+    const say = (s: string) => `${name}${s}${detail ? msg`：${detail}` : msg`（${res.status}）`}`
+    if (res.status === 402 || (/quota|balance|billing|daily limit|insufficient/i.test(detail) && !/rate/i.test(detail) && res.status !== 503)) throw new TranslateError('quota', say(msg('提示额度或余额不足')), after)
+    if (res.status === 429 || /rate limit|too many/i.test(detail)) throw new TranslateError('rate', say(msg('提示请求太频繁')), after)
+    if (res.status === 401 || res.status === 403) throw new TranslateError('auth', say(msg('拒绝了请求，请检查密钥和权限')))
+    if (res.status === 404) throw new TranslateError('config', say(msg('找不到这个地址或模型')))
+    if (res.status === 413) throw new TranslateError('toolong', say(msg('认为内容太长')))
+    if (res.status >= 500 || res.status === 408) throw new TranslateError('server', say(msg('暂时出错')), after)
     // 谷歌的密钥错误也用 400。
-    if (/api key/i.test(detail)) throw new TranslateError('auth', say('拒绝了请求'))
-    throw new TranslateError('config', say('不接受这个请求'))
+    if (/api key/i.test(detail)) throw new TranslateError('auth', say(msg('拒绝了请求')))
+    throw new TranslateError('config', say(msg('不接受这个请求')))
   }
-  if (body === null) throw new TranslateError('format', `${name}返回的不是 JSON`)
+  if (body === null) throw new TranslateError('format', msg`${name}返回的不是 JSON`)
   return { status: res.status, body, text }
 }
 
@@ -94,11 +95,11 @@ export function chromeService(target: Lang): Service {
           out.set(it.id, await t.translate(it.text, { signal }))
         }
       } catch (e) {
-        if (signal.aborted) throw new DOMException('已取消', 'AbortError')
+        if (signal.aborted) throw new DOMException(msg('已取消'), 'AbortError')
         if (e instanceof BuiltinError) throw new TranslateError('config', e.message)
         const err = e as DOMException
-        if (err.name === 'QuotaExceededError') throw new TranslateError('toolong', '这一段太长')
-        throw new TranslateError('format', `${name}的翻译出错：${err.message}`)
+        if (err.name === 'QuotaExceededError') throw new TranslateError('toolong', msg('这一段太长'))
+        throw new TranslateError('format', msg`${name}的翻译出错：${err.message}`)
       }
       return out
     },
@@ -127,7 +128,7 @@ export function googleService(key: string, target: Lang): Service {
         name, signal, TIMEOUT.mt,
       )
       const list = (body as { data?: { translations?: { translatedText?: string }[] } }).data?.translations
-      if (!Array.isArray(list) || list.length !== items.length) throw new TranslateError('format', `${name}返回的段落数量不对`)
+      if (!Array.isArray(list) || list.length !== items.length) throw new TranslateError('format', msg`${name}返回的段落数量不对`)
       return new Map(items.map((it, i) => [it.id, list[i].translatedText ?? '']))
     },
   }
@@ -137,10 +138,10 @@ export function googleService(key: string, target: Lang): Service {
 
 const YOUDAO_LANG: Record<Lang, string> = { zh: 'zh-CHS', en: 'en' }
 const YOUDAO_ERRORS: Record<string, [ErrorKind, string]> = {
-  101: ['config', '缺少必填参数'], 102: ['config', '不支持这个语言方向'], 103: ['toolong', '文字太长'], 108: ['auth', '应用 ID 无效'], 110: ['auth', '这个应用没有绑定文本翻译服务，请到控制台绑定'],
-  111: ['auth', '开发者账号无效'], 112: ['auth', '请求的服务无效'], 202: ['auth', '签名校验失败，请检查应用 ID 和应用密钥'], 203: ['auth', '当前 IP 不在应用的白名单里'], 205: ['auth', '应用的接入方式不是 API'],
-  206: ['config', '时间戳无效，请检查电脑的时间'], 207: ['server', '请求重复'], 302: ['server', '翻译查询失败'], 303: ['server', '服务端异常'], 304: ['server', '翻译失败'],
-  401: ['quota', '账户已欠费，请到控制台充值'], 411: ['rate', '请求太频繁'], 412: ['rate', '长文本请求太频繁'],
+  101: ['config', msg('缺少必填参数')], 102: ['config', msg('不支持这个语言方向')], 103: ['toolong', msg('文字太长')], 108: ['auth', msg('应用 ID 无效')], 110: ['auth', msg('这个应用没有绑定文本翻译服务，请到控制台绑定')],
+  111: ['auth', msg('开发者账号无效')], 112: ['auth', msg('请求的服务无效')], 202: ['auth', msg('签名校验失败，请检查应用 ID 和应用密钥')], 203: ['auth', msg('当前 IP 不在应用的白名单里')], 205: ['auth', msg('应用的接入方式不是 API')],
+  206: ['config', msg('时间戳无效，请检查电脑的时间')], 207: ['server', msg('请求重复')], 302: ['server', msg('翻译查询失败')], 303: ['server', msg('服务端异常')], 304: ['server', msg('翻译失败')],
+  401: ['quota', msg('账户已欠费，请到控制台充值')], 411: ['rate', msg('请求太频繁')], 412: ['rate', msg('长文本请求太频繁')],
 }
 
 /** v3 签名里的 input：超过 20 个字符时取首尾各 10 个，中间放长度。 */
@@ -164,8 +165,8 @@ export function youdaoService({ appKey, secret, vocabId }: TranslateConfig['youd
     const r = body as { errorCode?: string | number; errorIndex?: number[]; translateResults?: { translation?: string }[]; translation?: string[] }
     const code = String(r.errorCode ?? '')
     if (code !== '0' && !r.translateResults?.length) {
-      const [kind, text] = YOUDAO_ERRORS[code] ?? ['server', '返回错误']
-      throw new TranslateError(kind, `${name}：${text}（错误码 ${code || '未知'}）`)
+      const [kind, text] = YOUDAO_ERRORS[code] ?? ['server', msg('返回错误')]
+      throw new TranslateError(kind, msg`${name}：${text}（错误码 ${code || msg('未知')}）`)
     }
     return r
   }
@@ -183,7 +184,7 @@ export function youdaoService({ appKey, secret, vocabId }: TranslateConfig['youd
       const failed = new Set(r.errorIndex ?? [])
       const ok = items.filter((_, i) => !failed.has(i))
       const list = r.translateResults ?? []
-      if (list.length !== ok.length) throw new TranslateError('format', `${name}返回的段落数量不对`)
+      if (list.length !== ok.length) throw new TranslateError('format', msg`${name}返回的段落数量不对`)
       return new Map(ok.map((it, i) => [it.id, list[i].translation ?? '']))
     },
   }
@@ -236,11 +237,11 @@ export async function chat(c: LlmConfig, messages: { role: 'system' | 'user'; co
     throw e
   }
   const choice = (r.body as { choices?: { message?: { content?: string | { text?: string }[] | null }; finish_reason?: string }[] }).choices?.[0]
-  if (!choice) throw new TranslateError('format', `${name} 的回答里没有内容`)
+  if (!choice) throw new TranslateError('format', msg`${name} 的回答里没有内容`)
   const content = choice.message?.content
   const text = Array.isArray(content) ? content.map((x) => x.text ?? '').join('') : (content ?? '')
-  if (choice.finish_reason === 'content_filter') throw new TranslateError('format', `${name} 因内容审核没有给出译文`)
-  if (choice.finish_reason === 'insufficient_system_resource') throw new TranslateError('server', `${name} 暂时资源不足`)
+  if (choice.finish_reason === 'content_filter') throw new TranslateError('format', msg`${name} 因内容审核没有给出译文`)
+  if (choice.finish_reason === 'insufficient_system_resource') throw new TranslateError('server', msg`${name} 暂时资源不足`)
   return { content: text, truncated: choice.finish_reason === 'length' }
 }
 
@@ -253,7 +254,7 @@ export function llmService(config: TranslateConfig, target: Lang, survey: () => 
       const { content, truncated } = await chat(c, [{ role: 'system', content: systemPrompt(target, config.style, survey()) }, { role: 'user', content: userPrompt(target, items, ctx) }], signal)
       const data = extractJson(content) as { items?: { id?: number | string; text?: unknown }[] } | null
       const list = Array.isArray(data) ? data : data?.items
-      if (!Array.isArray(list)) throw new TranslateError(truncated ? 'toolong' : 'format', truncated ? '回答太长被截断' : '回答不是约定的 JSON 格式')
+      if (!Array.isArray(list)) throw new TranslateError(truncated ? 'toolong' : 'format', truncated ? msg('回答太长被截断') : msg('回答不是约定的 JSON 格式'))
       const known = new Set(items.map((i) => i.id))
       const out = new Map<number, string>()
       for (const x of list) if (known.has(Number(x?.id)) && typeof x.text === 'string' && !out.has(Number(x.id))) out.set(Number(x.id), x.text)

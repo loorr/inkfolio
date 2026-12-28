@@ -5,6 +5,7 @@
  */
 import type { Mermaid } from 'mermaid'
 import type { FontTable } from '@mermaid-js/core/text'
+import { msg } from '../platform/i18n'
 
 export type DiagramTheme = 'light' | 'dark'
 
@@ -64,7 +65,7 @@ export function renderDiagram(code: string, theme: DiagramTheme): Promise<Diagra
 }
 
 async function draw(code: string, theme: DiagramTheme): Promise<DiagramResult> {
-  if (!code.trim()) return { error: '图表是空的', line: null }
+  if (!code.trim()) return { error: msg('图表是空的'), line: null }
   const mermaid = await load()
   try {
     const { svg, width, height } = await mermaid.render(`mermaid-${++serial}`, code, { config: { theme: theme === 'dark' ? 'dark' : 'default' } })

@@ -1,6 +1,7 @@
 /** 用 pdf.js 显示将要导出的那份 PDF。只画可视区附近的页，几百页的文档也不会占满内存。 */
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
+import { msg } from '../platform/i18n'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
@@ -49,7 +50,7 @@ export class PdfPreview {
     this.pages = sizes.map((s, i) => {
       const el = document.createElement('div')
       el.className = 'pdf-page'
-      el.setAttribute('aria-label', `第 ${i + 1} 页`)
+      el.setAttribute('aria-label', msg`第 ${i + 1} 页`)
       return { ...s, el, task: null, drawn: 0 }
     })
     this.host.replaceChildren(...this.pages.map((p) => p.el))
