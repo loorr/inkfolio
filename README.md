@@ -92,6 +92,8 @@ These documents are in Chinese:
 - [Test results and known limitations](docs/验收清单.md)
 - [Changelog](CHANGELOG.md)
 
+The [privacy policy](PRIVACY.md) is in English and Chinese.
+
 ## Contributing
 
 Issues and pull requests are welcome in English or Chinese. See [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md) for vulnerabilities.

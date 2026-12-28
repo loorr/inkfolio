@@ -89,6 +89,7 @@ PDF 引擎（Rust 编译成的 WASM）和字体已经放在仓库里，平时不
 - [开发文档](docs/开发文档.md)：设计说明，以及改动时要留意什么。
 - [验收清单](docs/验收清单.md)：测试结果和已知限制。
 - [更新记录](CHANGELOG.md)
+- [隐私政策](PRIVACY.md)
 - [参与贡献](CONTRIBUTING.md)、[报告安全问题](SECURITY.md)
 
 ## 许可
