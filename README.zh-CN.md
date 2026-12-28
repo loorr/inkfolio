@@ -1,4 +1,4 @@
-<p align="center"><img src="public/icons/icon-128.png" width="88" alt="Quokkadown 图标"></p>
+<p align="center"><img src="public/icons/icon-128.png" width="116" alt="Quokkadown 图标"></p>
 <h1 align="center">Quokkadown：Markdown 阅读、编辑与 PDF 排版</h1>
 <p align="center">在 Chrome 里阅读、编辑和排版本地 Markdown，支持 LaTeX 公式、Mermaid 图表、PDF 导出和中英互译。</p>
 <p align="center">

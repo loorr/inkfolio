@@ -3,6 +3,7 @@ import { parseDocument } from '../core/parse'
 import { BROWSER } from '../platform/browser'
 import { builtinStatus, downloadProgress, onDownload, type BuiltinStatus } from '../translate/builtin'
 import { DEFAULT_CONFIG, effective, LLM_PRESETS, loadConfig, missing, parseGlossary, saveConfig, SERVICE_NAMES, SERVICE_NOTES, type DocStyle, type ServiceId, type TranslateConfig } from '../translate/config'
+import { consentText, needsConsent, receiverOf, setConsent } from '../translate/consent'
 import { STYLE_NAMES } from '../translate/prompt'
 import { estimate, targetOf, translateText } from '../translate/run'
 import { tabs, useSession, useTranslation } from './tabs'
@@ -70,10 +71,24 @@ export function TranslateDialog({ onClose }: { onClose(): void }) {
   const note = SERVICE_NOTES[config.service]
   const terms = parseGlossary(config.glossary).length
 
-  const run = async () => {
+  /** 正文要发给谁；null 表示不离开这台电脑 */
+  const to = lack ? null : receiverOf(config)
+  const [consent, setConsented] = useState<'unknown' | 'needed' | 'given'>('unknown')
+  const [asking, setAsking] = useState(false)
+  useEffect(() => {
+    let live = true
+    setAsking(false)
+    setConsented('unknown')
+    void needsConsent(config).then((needed) => live && setConsented(needed ? 'needed' : 'given'))
+    return () => void (live = false)
+  }, [to?.origin])
+
+  const run = async (agree = false) => {
+    if (to && consent !== 'given' && !agree) return setAsking(true)
     // 先申请权限：必须紧跟着点击，中间不能等待别的事情。
     const allowed = allowService(config)
     dirty.current = true
+    if (to && agree) await setConsent(to, true)
     await saveConfig(config)
     if (!(await allowed)) return setTest({ state: 'bad', text: msg`没有得到访问许可，${BROWSER.name} 不会放行对翻译服务的请求。` })
     if (tr.edited && !confirm(msg('重新翻译会覆盖你对译文的修改，确定继续吗？'))) return
@@ -111,7 +126,16 @@ export function TranslateDialog({ onClose }: { onClose(): void }) {
       wide
       onClose={onClose}
       actions={
-        <>
+        asking && to ? (
+          <div className="consent" role="alertdialog" aria-label={msg('发送前确认')}>
+            <p><strong>{msg('发送前确认')}</strong></p>
+            <p>{consentText(to)}{GAP}{msg('对方如何处理由它的隐私政策决定，Quokkadown 的开发者收不到这些内容。同意后，以后发给它不再询问。')}</p>
+            <div className="consent-actions">
+              <button type="button" onClick={() => setAsking(false)}>{msg('取消')}</button>
+              <button type="button" className="primary" autoFocus onClick={() => void run(true)}>{msg('同意并翻译')}</button>
+            </div>
+          </div>
+        ) : <>
           <button type="button" disabled={!!lack || test.state === 'running'} onClick={() => void tryOut()}>{test.state === 'running' ? msg('测试中…') : msg('测试连接')}</button>
           {doc && <button type="button" className="primary" disabled={!!lack || tr.running || !size?.segments} onClick={() => void run()}>{tr.running ? msg('正在翻译') : msg`译成${target === 'zh' ? msg('中文') : msg('英文')}`}</button>}
         </>
@@ -182,6 +206,7 @@ export function TranslateDialog({ onClose }: { onClose(): void }) {
           <section>
             <p>{size.segments ? msg`${size.segments} 段需要翻译，${price()}` : msg`没有需要译成${target === 'zh' ? msg('中文') : msg('英文')}的内容。`}</p>
             <p className="hint">{real.service === 'chrome' ? msg('正文只在这台电脑上处理，不会发送出去。') : msg`开始后，正文会发送给${real.service === 'llm' ? msg('你填写的接口') : SERVICE_NAMES[real.service]}。`}{GAP}{msg('公式、代码和网址会原样保留，原文件不会改动。')}</p>
+            {to && consent === 'given' && <p className="hint">{msg`你已同意把正文发送给 ${to.name}。`}{GAP}<button type="button" className="link" onClick={() => void setConsent(to, false).then(() => setConsented('needed'))}>{msg('撤回同意')}</button></p>}
           </section>
         )}
       </div>

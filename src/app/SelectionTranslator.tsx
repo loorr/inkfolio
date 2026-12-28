@@ -6,11 +6,12 @@ import type { Editor } from '../editor/view'
 import { getPrefs } from '../platform/prefs'
 import { downloadProgress, onDownload } from '../translate/builtin'
 import { effective, loadConfig, missing, SERVICE_NAMES } from '../translate/config'
+import { consentText, needsConsent, receiverOf, setConsent, type Receiver } from '../translate/consent'
 import { translateDocument, translateText } from '../translate/run'
 import { shell } from './shell'
 import { allowService } from './translation'
 import { Icon, Tool } from './ui'
-import { msg } from '../platform/i18n'
+import { GAP, msg } from '../platform/i18n'
 
 interface Pick {
   text: string
@@ -23,8 +24,9 @@ interface Box {
   pick: Pick
   x: number
   y: number
-  /** idle：只有按钮，还没有开始 */
-  phase: 'idle' | 'busy' | 'done'
+  /** idle：只有按钮，还没有开始；ask：等用户同意把文字发给 ask 里的服务 */
+  phase: 'idle' | 'ask' | 'busy' | 'done'
+  ask?: Receiver
   result: string
   error: string
   service: string
@@ -98,16 +100,18 @@ export function SelectionTranslator({ preview, editor, title }: { preview: React
     return make({ text, sentence: around && around.text.length > text.length ? around : null, range: null }, sel.getRangeAt(sel.rangeCount - 1).getBoundingClientRect())
   }, [preview, editor])
 
-  const run = useCallback(async (b: Box) => {
+  const run = useCallback(async (b: Box, agree?: Receiver) => {
     abort.current?.abort()
     const mine = new AbortController()
     abort.current = mine
-    setBox({ ...b, phase: 'busy', result: '', error: '' })
+    setBox({ ...b, phase: 'busy', result: '', error: '', ask: undefined })
     const finish = (patch: Partial<Box>) => abort.current === mine && setBox((x) => x && { ...x, phase: 'done', ...patch })
     try {
       const config = effective(await loadConfig())
       const lack = missing(config)
       if (lack) throw new Error(msg`${lack}。`)
+      if (agree) await setConsent(agree, true)
+      if (await needsConsent(config)) return finish({ phase: 'ask', ask: receiverOf(config)! })
       const { han, words } = countText(b.pick.text)
       const own = classify(han, words).lang
       // 选中的文字已经是目标语言时，译成另一种。
@@ -184,10 +188,12 @@ export function SelectionTranslator({ preview, editor, title }: { preview: React
     <div ref={self} className="sel-box" role="dialog" aria-label={msg('翻译选中的文字')} style={{ left: Math.max(222, Math.min(box.x, innerWidth - 222)), top: Math.min(box.y, innerHeight * 0.62) }}>
       {pick.text.length <= 300 && <p className="sel-source">{pick.text}</p>}
       {box.phase === 'busy' && <p className="hint">{download === null ? msg('翻译中…') : msg`第一次使用，正在下载语言包 ${Math.round(download * 100)}%`}</p>}
+      {box.phase === 'ask' && box.ask && <p className="hint">{consentText(box.ask)}{GAP}{msg('同意后，以后发给它不再询问。')}</p>}
       {box.error && <p className="bad">{box.error}</p>}
       {box.result && <div className="sel-result">{box.result}</div>}
       <footer>
         {box.service && <small>{box.service}</small>}
+        {box.phase === 'ask' && <button type="button" className="primary" onClick={() => void run(box, box.ask)}>{msg('同意并翻译')}</button>}
         {box.phase === 'done' && pick.sentence && <button type="button" onClick={() => void run({ ...box, pick: pick.sentence! })}>{msg('翻译整句')}</button>}
         {box.result && pick.range && <button type="button" onClick={replace}>{msg('替换原文')}</button>}
         {box.result && <button type="button" onClick={() => void navigator.clipboard.writeText(box.result).then(() => shell.toast(msg('已复制译文')))}>{msg('复制')}</button>}

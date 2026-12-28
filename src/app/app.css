@@ -299,6 +299,9 @@ input[type="text"], input[type="password"], input[type="url"], input[type="numbe
 .glossary { display: block; padding: 6px 0; }
 .glossary textarea { display: block; width: 100%; margin-top: 6px; resize: vertical; line-height: 1.6; }
 .test-result { margin: 8px 0 0; padding: 8px 12px; border-radius: 7px; background: var(--accent-soft); overflow-wrap: anywhere; }
+.consent { flex: 1; }
+.consent p { margin: 0 0 8px; line-height: 1.6; }
+.consent-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .test-result.bad { background: var(--warn-soft); color: var(--danger); }
 .settings-links { display: flex; gap: 20px; }
 .sel-button, .sel-box { position: fixed; z-index: 40; transform: translateX(-50%); }

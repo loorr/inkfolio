@@ -3,6 +3,7 @@ import { parseDocument } from '../core/parse'
 import { translations } from '../platform/db'
 import { encodeText, MD_TYPES, readHandle, saveAs, writeHandle } from '../platform/files'
 import { onDownload, downloadProgress } from '../translate/builtin'
+import { needsConsent } from '../translate/consent'
 import { effective, loadConfig, missing, originOf, type TranslateConfig } from '../translate/config'
 import { targetOf, translateDocument, type Failure } from '../translate/run'
 import type { Session } from './session'
@@ -96,6 +97,8 @@ export class TranslationStore extends Store<TranslationState> {
     const config = effective(input)
     const { doc, text } = this.session.state
     if (!doc || this.state.running) return
+    // 没有同意过就回到对话框，那里会说明发给谁。
+    if (await needsConsent(config)) return shell.open('translate')
     const parsed = parseDocument(text)
     const target = targetOf(config, parsed)
     const key = signature(config, target)
@@ -139,6 +142,7 @@ export class TranslationStore extends Store<TranslationState> {
     if (this.state.edited && !confirm(msg('重新生成译文会覆盖你对译文的修改，确定继续吗？'))) return
     const config = effective(await loadConfig())
     if (missing(config)) return shell.open('translate')
+    if (await needsConsent(config)) return shell.open('translate')
     if (!(await this.allow(config))) return shell.toast(msg('没有得到访问翻译服务的许可'), 'error')
     await this.start(config)
   }

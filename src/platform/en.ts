@@ -334,6 +334,17 @@ export const EN: Record<string, string> = {
   '商务公文': 'Business',
   '文学随笔': 'Literary',
   '日常文字': 'Everyday',
+  '发送前确认': 'Confirm before sending',
+  '要翻译的文字会直接发送给 {0}，为了保持前后一致，还会附上标题、目录、前后文和部分节选。':
+    'The text to translate is sent directly to {0}. To keep the translation consistent, the title, outline, surrounding text and some excerpts are sent too.',
+  '要翻译的文字会直接发送给{0}。': 'The text to translate is sent directly to {0}.',
+  '对方如何处理由它的隐私政策决定，Quokkadown 的开发者收不到这些内容。同意后，以后发给它不再询问。':
+    'Its own privacy policy governs how it handles the text. The developer of Quokkadown receives none of it. If you agree, you will not be asked again for this service.',
+  '同意后，以后发给它不再询问。': 'If you agree, you will not be asked again for this service.',
+  '取消': 'Cancel',
+  '同意并翻译': 'Agree and translate',
+  '你已同意把正文发送给 {0}。': 'You agreed to send text to {0}.',
+  '撤回同意': 'Withdraw',
   '先通读全文': 'Read the whole text first',
   '多发一次请求，统一全文的术语和语气': 'Sends one extra request to keep terms and tone consistent',
   '术语表': 'Glossary',

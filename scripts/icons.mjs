@@ -74,16 +74,17 @@ const SMALL = [
   '..wwwwww',
 ]
 
-function draw(half, size, overlay) {
+/** pad：四周的透明边。商店要求 128×128 的图标图案占 96×96。 */
+function draw(half, size, overlay, pad = 0) {
   const n = half.length
-  const px = size / n
+  const px = (size - pad * 2) / n
   if (!Number.isInteger(px)) throw new Error(`${size} 不是 ${n} 的整数倍`)
   const canvas = createCanvas(size, size)
   const ctx = canvas.getContext('2d')
   const put = (x, y, key) => {
     if (key === '.') return
     ctx.fillStyle = COLORS[key]
-    ctx.fillRect(x * px, y * px, px, px)
+    ctx.fillRect(pad + x * px, pad + y * px, px, px)
   }
   half.forEach((row, y) => {
     if (row.length !== n / 2) throw new Error(`第 ${y} 行长度不对`)
@@ -95,5 +96,5 @@ function draw(half, size, overlay) {
 
 const out = resolve(import.meta.dirname, '../public/icons')
 const mark = { rows: MARK, x: 10, y: 25 }
-for (const [size, half, overlay] of [[16, SMALL], [32, LARGE, mark], [48, SMALL], [128, LARGE, mark]])
-  writeFileSync(resolve(out, `icon-${size}.png`), draw(half, size, overlay))
+for (const [size, half, overlay, pad] of [[16, SMALL], [32, LARGE, mark], [48, SMALL], [128, LARGE, mark, 16]])
+  writeFileSync(resolve(out, `icon-${size}.png`), draw(half, size, overlay, pad))

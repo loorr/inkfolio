@@ -13,11 +13,12 @@ The following stays in your browser and is used only to make the extension work:
 - Settings such as theme, font size and translation options.
 - Recently opened files and folders: names, locations and the access you granted. At most 30 recent files are kept.
 - Unsaved changes (drafts) and generated translations.
+- Which online translation services you agreed to send text to.
 - API keys you enter for translation services. They are encrypted before being stored. You can also choose to forget them when the browser closes, in which case they are never written to disk.
 
 ## When data leaves your computer
 
-1. **When you use an online translation service.** The default is the browser's built-in translator, which works on your device. Only if you select and configure one of the services below, and then translate or test the connection, is data sent directly to that service over an encrypted connection. Local or private network addresses you enter may be unencrypted.
+1. **When you use an online translation service.** The default is the browser's built-in translator, which works on your device. Only if you select and configure one of the services below, and then translate or test the connection, is data sent directly to that service over an encrypted connection. Local or private network addresses you enter may be unencrypted. Before text goes to a service for the first time, Quokkadown names the service and asks for your consent. You can withdraw it in the translation window. A model running on this computer is not asked about.
    - Google Cloud Translation: the text to translate and your API key.
    - Youdao: the text to translate, your app ID, a signature computed from your app secret, and any glossary ID you entered.
    - The LLM endpoint you enter: the text to translate, document title, section names, surrounding text, the outline and excerpts, relevant glossary terms, and your API key.
@@ -61,11 +62,12 @@ Quokkadown 是在你的电脑上阅读、编辑和排版 Markdown 文档的浏�
 - 设置，例如主题、字号和翻译选项。
 - 最近打开的文件和文件夹：名称、位置，以及你授予的访问许可。最近文件最多保留 30 条。
 - 没有保存的修改（草稿）和已经生成的译文。
+- 你同意过把正文发送给哪些在线翻译服务。
 - 你填写的翻译服务密钥。密钥加密后保存；也可以选择“关闭浏览器后忘掉密钥”，这样不会写入磁盘。
 
 ### 什么时候会有数据离开你的电脑
 
-1. **你主动使用在线翻译时。** 默认使用浏览器自带的翻译，正文在本机处理。只有你自己选择并配置了下面的服务，并且使用翻译或测试连接时，数据才会通过加密连接直接发给它；你填写的本机或内网地址可以不加密。
+1. **你主动使用在线翻译时。** 默认使用浏览器自带的翻译，正文在本机处理。只有你自己选择并配置了下面的服务，并且使用翻译或测试连接时，数据才会通过加密连接直接发给它；你填写的本机或内网地址可以不加密。正文第一次发给某个服务之前，Quokkadown 会说明发给谁，并征得你的同意；可以在翻译窗口里撤回。在这台电脑上运行的模型不会询问。
    - 谷歌云翻译：要翻译的文字、你的 API 密钥。
    - 有道智云：要翻译的文字、你的应用 ID、用应用密钥算出的签名、你填写的术语表 ID。
    - 你填写的大模型接口：要翻译的文字、文档标题、章节名、前后文、目录和部分节选、相关术语、你的 API 密钥。

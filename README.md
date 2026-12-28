@@ -1,4 +1,4 @@
-<p align="center"><img src="public/icons/icon-128.png" width="88" alt="Quokkadown icon"></p>
+<p align="center"><img src="public/icons/icon-128.png" width="116" alt="Quokkadown icon"></p>
 <h1 align="center">Quokkadown: Markdown Viewer, Editor &amp; PDF Exporter</h1>
 <p align="center">Read, edit and typeset local Markdown in Chrome, with LaTeX math, Mermaid diagrams, PDF export and Chinese–English translation.</p>
 <p align="center">
