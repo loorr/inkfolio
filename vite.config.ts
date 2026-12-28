@@ -1,6 +1,5 @@
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { gzipSync } from 'node:zlib'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { toWoff } from './scripts/woff'
@@ -17,7 +16,7 @@ const woff2Only: Plugin = {
   },
 }
 
-/** 引擎和字体占了扩展的九成体积，在产物里无损压缩存放，用的时候由浏览器解开（src/pdf/woff.ts）。 */
+/** 字体在产物里无损压缩成 WOFF，用的时候由浏览器解开（src/pdf/woff.ts）。引擎不能照办：Edge 商店拒收套着压缩文件的安装包。 */
 const packed: Plugin = {
   name: 'packed-assets',
   generateBundle: {
@@ -33,13 +32,11 @@ const packed: Plugin = {
       writeFileSync(join(fonts, f.replace(/\.[to]tf$/, '.woff')), toWoff(readFileSync(join(fonts, f))))
       rmSync(join(fonts, f))
     }
-    const assets = join(dir!, 'assets')
-    for (const f of readdirSync(assets).filter((f) => f.endsWith('.wasm.gz'))) writeFileSync(join(assets, f), gzipSync(readFileSync(join(assets, f)), { level: 9 }))
   },
 }
 
 const assetFileNames = (a: { names: string[] }) =>
-  /\.mjs$/.test(a.names[0] ?? '') ? 'assets/[name]-[hash].js' : /\.wasm$/.test(a.names[0] ?? '') ? 'assets/[name]-[hash][extname].gz' : 'assets/[name]-[hash][extname]'
+  /\.mjs$/.test(a.names[0] ?? '') ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]'
 
 /** 默认构建扩展页面；--mode background / redirect 各构建一个不含 import 的脚本。 */
 export default defineConfig(({ mode }) => {

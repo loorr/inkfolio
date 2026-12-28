@@ -1,13 +1,13 @@
 /** 排版引擎跑在 Worker 里，长文档排版时界面不卡顿。 */
 import init, { Engine } from '../../vendor/engine/engine.js'
 import wasmUrl from '../../vendor/engine/engine_bg.wasm?url'
-import { fromWoff, gunzipWasm } from './woff'
+import { fromWoff } from './woff'
 import { msg } from '../platform/i18n'
 
 let engine: Promise<Engine> | null = null
 const loaded = new Set<string>()
 
-const start = () => (engine ??= init({ module_or_path: gunzipWasm(wasmUrl) }).then(() => new Engine()))
+const start = () => (engine ??= init({ module_or_path: wasmUrl }).then(() => new Engine()))
 
 const api = {
   async fonts(base: string, names: string[]) {

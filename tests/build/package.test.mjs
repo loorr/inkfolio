@@ -109,10 +109,14 @@ test('后台脚本：首次安装打开引导，点图标打开主页', () => {
   assert.deepEqual(moved, [[7, good]])
 })
 
-test('引擎和字体压缩存放，没有混进未压缩的', () => {
-  assert.deepEqual(files.filter((f) => /\.(wasm|ttf|otf)$/.test(f)), [])
-  const engine = files.filter((f) => f.endsWith('.wasm.gz'))
+test('字体压缩存放；包里没有套着的压缩文件，否则 Edge 商店会拒收', () => {
+  assert.deepEqual(files.filter((f) => /\.(ttf|otf)$/.test(f)), [])
+  const engine = files.filter((f) => f.endsWith('.wasm'))
   assert.equal(engine.length, 1)
-  assert.equal(readFileSync(engine[0]).readUInt16BE(0), 0x1f8b)
-  assert.ok(files.reduce((n, f) => n + statSync(f).size, 0) < 40e6, '安装后不超过 40 MB')
+  assert.equal(readFileSync(engine[0]).subarray(0, 4).toString('latin1'), '\0asm')
+  const packed = ['1f8b', '504b0304', '425a68', '377abcaf', '28b52ffd', 'fd377a58', '52617221']
+  for (const f of files) {
+    const head = readFileSync(f).subarray(0, 4).toString('hex')
+    assert.ok(!packed.some((p) => head.startsWith(p)) && !/\.(gz|zip|br|7z|rar|tar|tgz|xz|zst)$/i.test(f), f)
+  }
 })

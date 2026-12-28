@@ -252,7 +252,6 @@ export const EN: Record<string, string> = {
   '排版': 'Typesetting',
   '排版失败：{0}': 'Typesetting failed: {0}',
   '未知错误': 'unknown error',
-  '排版引擎读取失败': 'Could not read the typesetting engine',
   '不是 WOFF 字体': 'Not a WOFF font',
 
   // 翻译
